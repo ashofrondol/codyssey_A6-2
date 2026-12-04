@@ -1,0 +1,32 @@
+# compare_frameworks 실행 시각: 2026-12-04 23:01:55
+torch 2.2.2, CPU 스레드 4
+== 1. Additive Attention(직접 구현) vs nn.MultiheadAttention ==
+  입력 h: (64, 60, 32) (배치, 시점, hidden)
+  직접 구현    context (64, 32), 가중치 (64, 60), 가중치 합 1.0000, 파라미터 1,088, 0.364 ms
+  MultiheadAttention context (64, 1, 32), 가중치 (64, 1, 60), 가중치 합 1.0000, 파라미터 4,224, 0.466 ms
+
+== 2. nn.LSTM(라이브러리) vs 같은 가중치의 반복문 LSTM ==
+  weight_ih_l0 (128, 5), weight_hh_l0 (128, 32) (4H = 128: 게이트 4개를 한 행렬에)
+  두 출력의 최대 차이 1.19e-07 (같은 계산)
+  nn.LSTM 0.984 ms, 반복문 4.025 ms (배치 64, 창 30일, 특성 5, hidden 32, CPU)
+
+== 3. 직접 만든 SMA/EMA vs pandas ==
+  SMA( 5) vs Series.rolling(5).mean().shift(1): 최대 차이 5.68e-14
+  SMA(10) vs Series.rolling(10).mean().shift(1): 최대 차이 5.68e-14
+  SMA(20) vs Series.rolling(20).mean().shift(1): 최대 차이 5.68e-14
+  EMA(0.1) vs Series.ewm(alpha=0.1, adjust=False).mean().shift(1): 최대 차이 0.00e+00
+  EMA(0.3) vs Series.ewm(alpha=0.3, adjust=False).mean().shift(1): 최대 차이 0.00e+00
+  EMA(0.5) vs Series.ewm(alpha=0.5, adjust=False).mean().shift(1): 최대 차이 0.00e+00
+  참고: pandas 기본값 adjust=True는 초기값 처리가 달라 EMA(0.1)과 최대 6.69e-01 차이(처음 며칠, 예: 둘째 예측에서 0.299)
+
+== 4. statsmodels: SimpleExpSmoothing(α 추정), ARIMA(1,1,1) ==
+  SES가 Train으로 추정한 α = 0.9814 (직접 만든 EMA는 명세 가이드대로 0.1, 0.3, 0.5만 시험)
+  SES   Validation MAE 3.028  Test MAE 3.120  RMSE 4.404  MAPE 1.102%
+  ARIMA(1,1,1) 계수 [0.5746, -0.5991, 7.0309] (ar, ma, 분산), 맞추는 데 0.15초
+  ARIMA Validation MAE 3.039  Test MAE 3.116  RMSE 4.403  MAPE 1.101%
+  참고: Naive Test MAE 3.120
+
+== 5. 직접 만든 평가용 전처리 vs ResNet18_Weights.IMAGENET1K_V1.transforms() ==
+  출력 모양 (3, 224, 224) vs (3, 224, 224), 최대 차이 0.00e+00
+  torchvision 설정: ImageClassification(     crop_size=[224]     resize_size=[256]     mean=[0.485, 0.456, 0.406]     std=[0.229, 0.224, 0.225]     interpolation=InterpolationMode.BILINEAR )
+[결과 저장] results/compare_frameworks.json
