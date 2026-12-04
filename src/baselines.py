@@ -15,7 +15,7 @@ from sklearn.linear_model import LinearRegression
 
 from datetime import datetime
 
-from common import RESULTS, Tee, save_json, set_seed
+from common import Tee, save_json, set_seed
 from ts_data import (
     FIRST_TARGET,
     END,
@@ -121,13 +121,7 @@ def main():
     result["params"] = params
     print(f"\nValidation MAE 기준 최고 베이스라인: {best}")
     print(f"선형회귀(지연5) 계수: {np.round(params['선형회귀(지연5)']['weights'], 3).tolist()}")
-    save_json(result, "baselines")
-    # 예측값 자체도 저장해 두고 그림에서 재사용한다
-    np.savez(
-        RESULTS / "baseline_predictions.npz",
-        names=np.array(list(preds)),
-        values=np.stack([preds[k] for k in preds]),
-    )
+    save_json(result, "baselines")  # 지표와 계수만 저장한다. 예측값(=Yahoo 종가를 하루 민 값)은 저장하지 않는다
     tee.close()
 
 

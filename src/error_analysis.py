@@ -5,6 +5,9 @@
 - results/error_tables.md         : reports/error_analysis.md에 그대로 붙이는 표(전체 목록 포함)
 - figures/pet_error_gallery.png   : 태그별로 묶은 오분류 사진 (필수 시각화 4)
 
+reports/error_analysis.md는 이 스크립트가 다시 만들지 않는다. 그 안의 통계표는 results/error_tables.md를
+옮겨 붙인 것이고, 해석 문장은 사람이 썼다. 태그를 고치면 표를 다시 옮기고 해석 숫자를 손으로 고친다.
+
 실행: uv run python src/error_analysis.py
 """
 
