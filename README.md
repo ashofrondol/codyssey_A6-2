@@ -274,7 +274,7 @@ codyssey_A6-2/
 | 딥러닝 | **v2 GRU-수익률** | **3.017** | **3.132** | **4.391** | **1.107** | **-0.38%** |
 | 딥러닝 | v4 LSTM-규제 | 3.026 | 3.116 | 4.394 | 1.101 | +0.16% |
 
-딥러닝 숫자는 시드 3개의 평균이다(표준편차와 v3은 [리포트](reports/baseline_comparison.md#성능-비교표-test-348일)에 있다). 모든 모델은 같은 Test 348일(2025-07-15 ~ 2026-11-30)에서 평가했다.
+딥러닝 숫자는 시드 3개의 평균이다(표준편차와 v3은 [리포트](reports/baseline_comparison.md#성능-비교표-test-348일)에 있다). 일반 RNN 대신 게이트가 있는 LSTM/GRU를 쓴 이유는 [리포트의 해당 절](reports/baseline_comparison.md#왜-일반-rnn이-아니라-lstmgru를-썼나)에 있다. 30일 전 신호의 기울기가 일반 RNN에서는 0.9³⁰ ≈ 0.042배로 줄지만, LSTM 기억 칸에서는 망각 문 f = 0.99일 때 0.74배가 남는다. 모든 모델은 같은 Test 348일(2025-07-15 ~ 2026-11-30)에서 평가했다.
 
 **해석**
 - 딥러닝은 평균형 베이스라인(SMA, EMA)보다 15~67% 좋지만, **Naive와는 사실상 같다**. Validation으로 고른 GRU는 Naive보다 0.38% 나쁘고, v4가 0.16% 좋은 것은 시드 간 흔들림(약 0.4%)보다 작다.
@@ -408,7 +408,7 @@ LSTM의 모든 시점 은닉 상태에 점수 eᵢ = vᵀ tanh(W hᵢ)를 매긴
 | Look-ahead Bias와 코드의 방지 처리 | [leakage.md 체크포인트 3](reports/leakage.md#3-윈도우-생성-규칙-look-ahead-bias-방지), `make_windows`의 `assert` |
 | 가장 치명적인 실패 패턴과 조치 | [error_analysis.md 패턴 2](reports/error_analysis.md#2-가장-치명적인-패턴-확신하며-틀림-신뢰도-09-이상-37건), [조치와 결과](reports/error_analysis.md#가장-큰-실패-패턴에-대한-조치와-결과) |
 | 딥러닝이 베이스라인보다 낮은 원인을 데이터 특성과 연결 | [baseline_comparison.md](reports/baseline_comparison.md#왜-딥러닝이-naive를-이기지-못했나-데이터-특성과-연결) |
-| LSTM이 RNN보다 긴 시퀀스에 유리한 이유 | [보너스 2](#보너스-2-attention), [STUDY.md 7단계](STUDY.md#7단계-rnn-lstm-gru) |
+| LSTM이 RNN보다 긴 시퀀스에 유리한 이유 | [baseline_comparison.md: 왜 일반 RNN이 아니라 LSTM/GRU를 썼나](reports/baseline_comparison.md#왜-일반-rnn이-아니라-lstmgru를-썼나) (게이트 식, 기울기 숫자 예시, 실험 근거, 선택 이유), `src/ts_models.py` 모듈 설명, [보너스 2](#보너스-2-attention), [STUDY.md 7단계](STUDY.md#7단계-rnn-lstm-gru) |
 | 누수 구간 열거와 코드의 방지 방법 | [leakage.md](reports/leakage.md), [누수 방지](#누수-방지) |
 | 모델 구조 문제 vs 데이터 품질 문제 분리 | [diagnosis.md 교차 분석](reports/diagnosis.md#모델-구조-문제인가-데이터-문제인가-교차-분석) |
 | 베이스라인보다 낮다면 무엇을 의심하고 시도하나 | [baseline_comparison.md](reports/baseline_comparison.md#딥러닝이-베이스라인보다-낮을-때-의심할-것과-다음-시도) |
