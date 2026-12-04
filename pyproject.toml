@@ -1,0 +1,16 @@
+[project]
+name = "codyssey-a6-2"
+version = "0.1.0"
+description = "Few-shot 전이 학습 오차 분석과 시계열 베이스라인 비교"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy<2",
+    "pandas>=3.0.6",
+    "pillow>=13.0.0",
+    "pyarrow<20",
+    "scikit-learn>=1.9.1",
+    "torch==2.2.2",
+    "torchvision==0.17.2",
+    "yfinance>=1.8.0",
+]

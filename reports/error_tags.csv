@@ -1,0 +1,94 @@
+no,file,true,pred,confidence,p_true,tag,subtag,note
+1,ragdoll/Ragdoll_35.jpg,ragdoll,birman,0.9988,0.0011,클래스 유사성,포인트 장모(발 안 보임),발이 몸에 가려 버만의 흰 장갑 여부를 볼 수 없음
+2,british_shorthair/British_Shorthair_34.jpg,british_shorthair,russian_blue,0.9978,0.0002,클래스 유사성,회색 단모(눈·얼굴 안 보임),"눈 덮인 정원, 옆모습이라 둥근 얼굴과 구리색 눈이 안 보임"
+3,birman/Birman_197.jpg,birman,ragdoll,0.9966,0.0028,모델 한계,구분 단서가 선명한데 틀림,앞발의 흰 장갑이 보이는데 1.00으로 랙돌
+4,ragdoll/Ragdoll_235.jpg,ragdoll,birman,0.9964,0.0018,배경/잡음,복잡한 배경,화려한 무늬 카펫 위에 작게 웅크림
+5,bengal/Bengal_27.jpg,bengal,egyptian_mau,0.9940,0.0060,클래스 유사성,새끼 고양이(무늬 미발달),"주황 줄무늬 새끼, 로제트가 아직 없음"
+6,birman/Birman_3.jpg,birman,ragdoll,0.9933,0.0061,클래스 유사성,새끼 고양이(무늬 미발달),포인트 색이 덜 발달한 흰 새끼
+7,ragdoll/Ragdoll_53.jpg,ragdoll,birman,0.9900,0.0086,클래스 유사성,새끼 고양이(무늬 미발달),"얼굴 근접, 발 안 보임"
+8,ragdoll/Ragdoll_208.jpg,ragdoll,birman,0.9838,0.0056,클래스 유사성,포인트 장모(발 안 보임),"앉은 자세, 발이 털에 가림"
+9,british_shorthair/British_Shorthair_92.jpg,british_shorthair,russian_blue,0.9837,0.0141,모델 한계,구분 단서가 선명한데 틀림,구리색 눈과 둥근 얼굴이 선명
+10,egyptian_mau/Egyptian_Mau_84.jpg,egyptian_mau,bengal,0.9829,0.0134,클래스 유사성,새끼 고양이(무늬 미발달),"점무늬 새끼, 세로로 긴 사진"
+11,russian_blue/Russian_Blue_264.jpg,russian_blue,british_shorthair,0.9825,0.0170,배경/잡음,복잡한 배경,"노란 민들레 꽃밭, 옆모습"
+12,birman/Birman_20.jpg,birman,ragdoll,0.9824,0.0160,클래스 유사성,포인트 장모(발 안 보임),"철망 앞, 발 안 보임"
+13,bengal/Bengal_31.jpg,bengal,egyptian_mau,0.9817,0.0182,모델 한계,구분 단서가 선명한데 틀림,두 색으로 된 로제트 무늬가 선명
+14,british_shorthair/British_Shorthair_47.jpg,british_shorthair,ragdoll,0.9747,0.0202,클래스 유사성,털색 변종,회색-흰색 바이컬러가 랙돌 바이컬러와 비슷
+15,ragdoll/Ragdoll_204.jpg,ragdoll,birman,0.9727,0.0245,클래스 유사성,포인트 장모(발 안 보임),"누운 자세, 흰 앞발이 버만 장갑처럼 보임"
+16,egyptian_mau/Egyptian_Mau_214.jpg,egyptian_mau,bengal,0.9712,0.0093,배경/잡음,소품·사람 손,요정 날개 옷을 입어 몸이 가림
+17,bengal/Bengal_91.jpg,bengal,egyptian_mau,0.9688,0.0309,모델 한계,구분 단서가 선명한데 틀림,"얼굴 근접, 로제트 선명"
+18,british_shorthair/British_Shorthair_239.jpg,british_shorthair,egyptian_mau,0.9650,0.0347,클래스 유사성,털색 변종,은회색 줄무늬(실버 태비) 브리티시
+19,ragdoll/Ragdoll_228.jpg,ragdoll,birman,0.9620,0.0328,클래스 유사성,새끼 고양이(무늬 미발달),얼굴 근접
+20,birman/Birman_36.jpg,birman,ragdoll,0.9599,0.0229,클래스 유사성,새끼 고양이(무늬 미발달),옅은 포인트 새끼
+21,egyptian_mau/Egyptian_Mau_85.jpg,egyptian_mau,bengal,0.9578,0.0349,배경/잡음,복잡한 배경,"뒷발로 선 자세, 의자와 창문이 많은 실내"
+22,ragdoll/Ragdoll_95.jpg,ragdoll,birman,0.9576,0.0374,배경/잡음,객체 가림(자세),자면서 얼굴을 담요에 묻음
+23,british_shorthair/British_Shorthair_230.jpg,british_shorthair,russian_blue,0.9491,0.0437,데이터 품질,대상이 작게 찍힘,"강한 햇빛 명암, 날짜 각인"
+24,ragdoll/Ragdoll_52.jpg,ragdoll,birman,0.9450,0.0462,클래스 유사성,새끼 고양이(무늬 미발달),사람 손에 들린 새끼
+25,british_shorthair/British_Shorthair_74.jpg,british_shorthair,russian_blue,0.9400,0.0353,클래스 유사성,털색 변종,"초콜릿색, 하품하며 눈 감음"
+26,british_shorthair/British_Shorthair_79.jpg,british_shorthair,ragdoll,0.9323,0.0614,클래스 유사성,털색 변종,크림색 브리티시
+27,egyptian_mau/Egyptian_Mau_210.jpg,egyptian_mau,bengal,0.9306,0.0691,클래스 유사성,점·마블 무늬 단모,점보다 줄무늬가 많은 은색 태비
+28,british_shorthair/British_Shorthair_56.jpg,british_shorthair,russian_blue,0.9287,0.0638,모델 한계,구분 단서가 선명한데 틀림,"둥근 얼굴, 노란 눈 선명"
+29,ragdoll/Ragdoll_203.jpg,ragdoll,birman,0.9272,0.0681,클래스 유사성,포인트 장모(발 안 보임),"파란 배경, 발이 옅어 구분 어려움"
+30,bengal/Bengal_48.jpg,bengal,egyptian_mau,0.9228,0.0751,클래스 유사성,점·마블 무늬 단모,누운 옆모습
+31,bengal/Bengal_46.jpg,bengal,egyptian_mau,0.9224,0.0775,클래스 유사성,점·마블 무늬 단모,마블 무늬가 일반 줄무늬처럼 보임
+32,bengal/Bengal_54.jpg,bengal,egyptian_mau,0.9189,0.0699,클래스 유사성,점·마블 무늬 단모,"어린 개체, 옆모습"
+33,ragdoll/Ragdoll_252.jpg,ragdoll,birman,0.9124,0.0812,클래스 유사성,새끼 고양이(무늬 미발달),장모 새끼
+34,egyptian_mau/Egyptian_Mau_201.jpg,egyptian_mau,russian_blue,0.9100,0.0626,클래스 유사성,털색 변종,"스모크(짙은 회색) 이집션마우, 점이 흐림"
+35,egyptian_mau/Egyptian_Mau_40.jpg,egyptian_mau,bengal,0.9091,0.0908,라벨 오류,라벨 의심,흰 배·흰 발 태비 새끼. 이집션마우 표준에 없는 흰 무늬
+36,british_shorthair/British_Shorthair_48.jpg,british_shorthair,ragdoll,0.9059,0.0635,클래스 유사성,털색 변종,"회색-흰색 바이컬러, 얼굴 일부만"
+37,british_shorthair/British_Shorthair_85.jpg,british_shorthair,egyptian_mau,0.9052,0.0026,클래스 유사성,털색 변종,"크림색, 얼굴 반만 보임"
+38,bengal/Bengal_94.jpg,bengal,egyptian_mau,0.8984,0.1010,클래스 유사성,점·마블 무늬 단모,마블 무늬
+39,birman/Birman_198.jpg,birman,ragdoll,0.8971,0.0993,클래스 유사성,포인트 장모(발 안 보임),"얼굴 근접, 워터마크"
+40,british_shorthair/British_Shorthair_38.jpg,british_shorthair,russian_blue,0.8798,0.1195,클래스 유사성,회색 단모(눈·얼굴 안 보임),"눈 내린 나뭇가지 위, 얼굴이 작게 보임"
+41,bengal/Bengal_192.jpg,bengal,egyptian_mau,0.8741,0.1171,클래스 유사성,점·마블 무늬 단모,물가에 선 전신
+42,ragdoll/Ragdoll_219.jpg,ragdoll,birman,0.8667,0.1177,데이터 품질,플래시(적목·눈 반사),적목 현상으로 눈이 빨갛게 찍힘
+43,birman/Birman_94.jpg,birman,russian_blue,0.8551,0.0279,데이터 품질,어두운 조명,"어두운 실내, 낮은 각도"
+44,ragdoll/Ragdoll_245.jpg,ragdoll,birman,0.8408,0.0045,클래스 유사성,포인트 장모(발 안 보임),얼굴만 근접
+45,egyptian_mau/Egyptian_Mau_19.jpg,egyptian_mau,bengal,0.8376,0.1592,클래스 유사성,털색 변종,"브론즈색, 블라인드 줄무늬 그림자"
+46,egyptian_mau/Egyptian_Mau_31.jpg,egyptian_mau,bengal,0.8228,0.1767,모델 한계,구분 단서가 선명한데 틀림,전형적인 은색 점무늬
+47,bengal/Bengal_2.jpg,bengal,egyptian_mau,0.8147,0.1834,배경/잡음,소품·사람 손,"사람 손이 몸을 잡음, 전시장 케이지"
+48,bengal/Bengal_42.jpg,bengal,egyptian_mau,0.8074,0.1582,클래스 유사성,털색 변종,"스노우 벵갈(옅은 색, 파란 눈)"
+49,british_shorthair/British_Shorthair_223.jpg,british_shorthair,egyptian_mau,0.8042,0.0644,클래스 유사성,털색 변종,회색 줄무늬 브리티시
+50,birman/Birman_46.jpg,birman,ragdoll,0.8014,0.1906,클래스 유사성,포인트 장모(발 안 보임),앉은 자세 근접
+51,bengal/Bengal_34.jpg,bengal,russian_blue,0.7803,0.1374,배경/잡음,소품·사람 손,"사람 손, 옆얼굴만, 눈 감음"
+52,bengal/Bengal_197.jpg,bengal,egyptian_mau,0.7781,0.1787,클래스 유사성,점·마블 무늬 단모,바닥에 누운 전신
+53,egyptian_mau/Egyptian_Mau_57.jpg,egyptian_mau,bengal,0.7598,0.2353,배경/잡음,객체 가림(자세),"웅크려 자며 얼굴 가림, 담요 주름"
+54,bengal/Bengal_80.jpg,bengal,egyptian_mau,0.7400,0.2584,데이터 품질,어두운 조명,어두운 배경과 낮은 조명
+55,british_shorthair/British_Shorthair_53.jpg,british_shorthair,egyptian_mau,0.7367,0.0069,클래스 유사성,새끼 고양이(무늬 미발달),크림색 새끼
+56,birman/Birman_85.jpg,birman,ragdoll,0.7336,0.2538,클래스 유사성,새끼 고양이(무늬 미발달),"누운 새끼, 원색 장난감"
+57,british_shorthair/British_Shorthair_258.jpg,british_shorthair,russian_blue,0.7203,0.0001,데이터 품질,어두운 조명,검은 고양이처럼 보일 만큼 어두움
+58,british_shorthair/British_Shorthair_78.jpg,british_shorthair,egyptian_mau,0.7195,0.1062,클래스 유사성,새끼 고양이(무늬 미발달),크림색 새끼
+59,ragdoll/Ragdoll_58.jpg,ragdoll,british_shorthair,0.7136,0.2420,클래스 유사성,털색 변종,포인트가 아주 옅은 크림색 랙돌
+60,birman/Birman_9.jpg,birman,ragdoll,0.7108,0.2866,데이터 품질,대상이 작게 찍힘,"TV 위에 멀리, 창문 역광"
+61,russian_blue/Russian_Blue_20.jpg,russian_blue,egyptian_mau,0.7104,0.2265,배경/잡음,객체 가림(자세),식물 잎에 몸 절반이 가림
+62,bengal/Bengal_87.jpg,bengal,egyptian_mau,0.7092,0.1945,배경/잡음,복잡한 배경,"빨간 벽·소파·담요, 대상이 작음"
+63,british_shorthair/British_Shorthair_54.jpg,british_shorthair,egyptian_mau,0.7076,0.0169,데이터 품질,플래시(적목·눈 반사),"눈이 하얗게 반사, 흑백에 가까운 색"
+64,bengal/Bengal_53.jpg,bengal,egyptian_mau,0.6930,0.2863,모델 한계,구분 단서가 선명한데 틀림,로제트 선명
+65,british_shorthair/British_Shorthair_44.jpg,british_shorthair,russian_blue,0.6845,0.2601,모델 한계,구분 단서가 선명한데 틀림,구리색 눈 선명
+66,bengal/Bengal_41.jpg,bengal,egyptian_mau,0.6819,0.3159,데이터 품질,위아래 검은 띠,레터박스(검은 띠)가 사진의 1/3
+67,birman/Birman_38.jpg,birman,ragdoll,0.6640,0.2967,클래스 유사성,새끼 고양이(무늬 미발달),자는 새끼
+68,bengal/Bengal_98.jpg,bengal,egyptian_mau,0.6553,0.3422,클래스 유사성,점·마블 무늬 단모,창가 역광
+69,birman/Birman_82.jpg,birman,ragdoll,0.6506,0.3480,클래스 유사성,포인트 장모(발 안 보임),엎드린 정면
+70,ragdoll/Ragdoll_57.jpg,ragdoll,birman,0.6500,0.1403,클래스 유사성,포인트 장모(발 안 보임),"어린 개체, 강한 조명"
+71,british_shorthair/British_Shorthair_269.jpg,british_shorthair,russian_blue,0.6397,0.3476,클래스 유사성,새끼 고양이(무늬 미발달),"회색 새끼, 흰 배경"
+72,bengal/Bengal_57.jpg,bengal,egyptian_mau,0.6128,0.3859,모델 한계,구분 단서가 선명한데 틀림,로제트 선명
+73,bengal/Bengal_196.jpg,bengal,egyptian_mau,0.6012,0.3955,클래스 유사성,새끼 고양이(무늬 미발달),점무늬 새끼
+74,ragdoll/Ragdoll_96.jpg,ragdoll,birman,0.5903,0.3957,클래스 유사성,포인트 장모(발 안 보임),바이컬러 랙돌의 흰 발이 버만 장갑처럼 보임
+75,bengal/Bengal_198.jpg,bengal,egyptian_mau,0.5860,0.4135,클래스 유사성,점·마블 무늬 단모,"줄무늬형, 흰 배경"
+76,bengal/Bengal_4.jpg,bengal,egyptian_mau,0.5837,0.4102,클래스 유사성,점·마블 무늬 단모,잔디 위 전신
+77,birman/Birman_79.jpg,birman,ragdoll,0.5717,0.3942,클래스 유사성,포인트 장모(발 안 보임),"누운 자세, 어두운 실내"
+78,bengal/Bengal_60.jpg,bengal,egyptian_mau,0.5635,0.4335,클래스 유사성,점·마블 무늬 단모,줄무늬형
+79,british_shorthair/British_Shorthair_87.jpg,british_shorthair,egyptian_mau,0.5570,0.3111,클래스 유사성,털색 변종,"크림색, 의자 위에 작게"
+80,british_shorthair/British_Shorthair_57.jpg,british_shorthair,russian_blue,0.5498,0.4494,모델 한계,구분 단서가 선명한데 틀림,"노란 눈, 둥근 얼굴 선명"
+81,birman/Birman_54.jpg,birman,ragdoll,0.5468,0.4451,모델 한계,구분 단서가 선명한데 틀림,흰 장갑이 선명
+82,birman/Birman_74.jpg,birman,ragdoll,0.5349,0.4538,클래스 유사성,포인트 장모(발 안 보임),"얼굴 근접, 액자 테두리"
+83,british_shorthair/British_Shorthair_9.jpg,british_shorthair,egyptian_mau,0.5292,0.3577,데이터 품질,색 왜곡,"채도 과다, 청록색 배경"
+84,bengal/Bengal_8.jpg,bengal,egyptian_mau,0.5179,0.4745,배경/잡음,복잡한 배경,창밖 거리 풍경
+85,ragdoll/Ragdoll_81.jpg,ragdoll,birman,0.5171,0.4759,클래스 유사성,새끼 고양이(무늬 미발달),분홍 담요 위 새끼
+86,british_shorthair/British_Shorthair_39.jpg,british_shorthair,russian_blue,0.5115,0.4833,모델 한계,구분 단서가 선명한데 틀림,구리색 눈 선명
+87,bengal/Bengal_47.jpg,bengal,egyptian_mau,0.5023,0.4972,클래스 유사성,점·마블 무늬 단모,상자 옆에 누움
+88,egyptian_mau/Egyptian_Mau_218.jpg,egyptian_mau,bengal,0.4867,0.4865,배경/잡음,복잡한 배경,뒤에 표범 무늬 천
+89,ragdoll/Ragdoll_56.jpg,ragdoll,birman,0.4634,0.4455,클래스 유사성,포인트 장모(발 안 보임),누운 자세
+90,bengal/Bengal_97.jpg,bengal,egyptian_mau,0.4598,0.4239,배경/잡음,객체 가림(자세),고개를 숙여 얼굴이 안 보임
+91,egyptian_mau/Egyptian_Mau_47.jpg,egyptian_mau,bengal,0.4341,0.2065,배경/잡음,객체 가림(자세),그루밍하며 얼굴 일부 가림
+92,british_shorthair/British_Shorthair_61.jpg,british_shorthair,egyptian_mau,0.4272,0.2829,클래스 유사성,털색 변종,라일락(연회색) 브리티시
+93,russian_blue/Russian_Blue_205.jpg,russian_blue,british_shorthair,0.3546,0.3198,배경/잡음,객체 가림(자세),"소파에 늘어져 잠, 얼굴 일부만"

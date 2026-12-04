@@ -1,0 +1,45 @@
+# timeseries_rnn 실행 시각: 2026-12-04 19:27:46
+베이스라인 측정 시각(딥러닝보다 먼저): 2026-12-04 19:27:39
+
+[v0 LSTM-가격(150ep)] {'kind': 'level', 'window': 30, 'cell': 'LSTM', 'hidden': 64, 'layers': 1, 'dropout': 0.0, 'lr': 0.001, 'weight_decay': 0.0, 'patience': 20, 'epochs': 150}
+  seed 42: best epoch 149/150  Loss Train 0.0004 / Validation 0.0011  | 가격 MAE Train 2.669  Validation 4.298  Test 5.725  RMSE 7.380  MAPE 1.967%
+  seed 43: best epoch 150/150  Loss Train 0.0004 / Validation 0.0011  | 가격 MAE Train 2.738  Validation 4.387  Test 4.739  RMSE 6.523  MAPE 1.664%
+  seed 44: best epoch 148/150  Loss Train 0.0004 / Validation 0.0012  | 가격 MAE Train 2.713  Validation 4.359  Test 5.129  RMSE 6.710  MAPE 1.786%
+
+[v1 LSTM-가격] {'kind': 'level', 'window': 30, 'cell': 'LSTM', 'hidden': 64, 'layers': 1, 'dropout': 0.0, 'lr': 0.001, 'weight_decay': 0.0, 'patience': 30, 'epochs': 400}
+  seed 42: best epoch 333/363  Loss Train 0.0002 / Validation 0.0006  | 가격 MAE Train 2.025  Validation 3.051  Test 3.396  RMSE 4.765  MAPE 1.188%
+  seed 43: best epoch 398/400  Loss Train 0.0002 / Validation 0.0006  | 가격 MAE Train 2.041  Validation 3.052  Test 3.385  RMSE 4.714  MAPE 1.186%
+  seed 44: best epoch 327/357  Loss Train 0.0002 / Validation 0.0006  | 가격 MAE Train 2.031  Validation 3.099  Test 3.546  RMSE 4.926  MAPE 1.236%
+
+[v2 LSTM-수익률] {'kind': 'return', 'window': 30, 'cell': 'LSTM', 'hidden': 32, 'layers': 1, 'dropout': 0.2, 'lr': 0.001, 'weight_decay': 0.0001, 'patience': 20, 'epochs': 150}
+  seed 42: best epoch  44/ 64  Loss Train 0.7422 / Validation 1.1365  | 가격 MAE Train 1.993  Validation 3.012  Test 3.146  RMSE 4.412  MAPE 1.113%
+  seed 43: best epoch  29/ 49  Loss Train 0.7643 / Validation 1.1701  | 가격 MAE Train 2.001  Validation 3.040  Test 3.127  RMSE 4.397  MAPE 1.106%
+  seed 44: best epoch  58/ 78  Loss Train 0.7019 / Validation 1.1454  | 가격 MAE Train 1.952  Validation 3.029  Test 3.150  RMSE 4.399  MAPE 1.118%
+
+[v2 GRU-수익률] {'kind': 'return', 'window': 30, 'cell': 'GRU', 'hidden': 32, 'layers': 1, 'dropout': 0.2, 'lr': 0.001, 'weight_decay': 0.0001, 'patience': 20, 'epochs': 150}
+  seed 42: best epoch  31/ 51  Loss Train 0.7754 / Validation 1.1688  | 가격 MAE Train 2.006  Validation 3.030  Test 3.134  RMSE 4.387  MAPE 1.108%
+  seed 43: best epoch   1/ 21  Loss Train 0.8014 / Validation 1.1911  | 가격 MAE Train 2.018  Validation 2.981  Test 3.115  RMSE 4.386  MAPE 1.100%
+  seed 44: best epoch  37/ 57  Loss Train 0.7689 / Validation 1.1693  | 가격 MAE Train 2.000  Validation 3.041  Test 3.147  RMSE 4.402  MAPE 1.113%
+
+[v3 LSTM-과적합] {'kind': 'return', 'window': 30, 'cell': 'LSTM', 'hidden': 128, 'layers': 2, 'dropout': 0.0, 'lr': 0.001, 'weight_decay': 0.0, 'patience': None, 'epochs': 150}
+  seed 42: best epoch   5/150  Loss Train 0.7940 / Validation 1.1922  | 가격 MAE Train 2.014  Validation 3.024  Test 3.108  RMSE 4.391  MAPE 1.098%
+
+[v4 LSTM-규제] {'kind': 'return', 'window': 30, 'cell': 'LSTM', 'hidden': 128, 'layers': 2, 'dropout': 0.3, 'lr': 0.001, 'weight_decay': 0.001, 'patience': 20, 'epochs': 150}
+  seed 42: best epoch   5/ 25  Loss Train 0.7961 / Validation 1.1908  | 가격 MAE Train 2.015  Validation 3.019  Test 3.106  RMSE 4.389  MAPE 1.097%
+  seed 43: best epoch 102/122  Loss Train 0.7433 / Validation 1.1389  | 가격 MAE Train 1.993  Validation 3.035  Test 3.133  RMSE 4.400  MAPE 1.108%
+  seed 44: best epoch   7/ 27  Loss Train 0.7956 / Validation 1.1932  | 가격 MAE Train 2.015  Validation 3.025  Test 3.107  RMSE 4.392  MAPE 1.098%
+
+베이스라인 대비 Test 개선율(%) (+면 딥러닝 우수, 시드 평균 기준)
+모델                 vs Naive MAE     RMSE     MAPE  vs SMA(5) MAE  vs EMA(0.5) MAE
+v0 LSTM-가격(150ep)         -66.57   -56.15   -63.83          -5.12           -40.33
+v1 LSTM-가격               -10.31    -9.12    -9.15          30.39             7.07
+v2 LSTM-수익률               -0.65    -0.05    -0.91          36.48            15.20
+v2 GRU-수익률                -0.38     0.20    -0.44          36.65            15.43
+v3 LSTM-과적합                0.40     0.21     0.36          37.14            16.09
+v4 LSTM-규제                 0.16     0.15     0.10          36.99            15.89
+
+Validation MAE 기준 최고 딥러닝 모델: v2 GRU-수익률
+[결과 저장] results/timeseries_rnn.json
+[그림 저장] figures/ts_loss_curves.png
+[그림 저장] figures/ts_pred_vs_actual.png
+[그림 저장] figures/ts_baseline_comparison.png

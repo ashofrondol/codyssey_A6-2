@@ -1,0 +1,19 @@
+# improve_pet 실행 시각: 2026-12-04 18:34:38
+K=40, FT-layer4에 처방을 하나씩 더한다
+  K=40 기준 (224)     best epoch  4/20  Loss Train 0.013 Validation 0.349  Acc Train 0.996 Validation 0.870 Test 0.799  (264s, 학습 파라미터 8,396,806)
+  K=40 고해상도 (320)   best epoch 11/20  Loss Train 0.001 Validation 0.325  Acc Train 1.000 Validation 0.877 Test 0.853  (516s, 학습 파라미터 8,396,806)
+  K=40 강한 증강 (224)  best epoch 20/20  Loss Train 0.001 Validation 0.324  Acc Train 1.000 Validation 0.880 Test 0.851  (242s, 학습 파라미터 8,396,806)
+  K=40 고해상도 + 강한 증강 (320) best epoch 15/20  Loss Train 0.001 Validation 0.326  Acc Train 1.000 Validation 0.883 Test 0.839  (445s, 학습 파라미터 8,396,806)
+
+Validation 정확도로 고른 설정: 고해상도 + 강한 증강 (320) (Validation 0.870 → 0.883, Test 0.799 → 0.839, +4.0%p, 오분류 120 → 96)
+[예측 저장] results/pet_improved_test_predictions.csv
+
+처음 오분류된 사진이 개선 후 맞은 수 (태그별)
+  데이터 품질     9건 중   1건 해결
+  배경/잡음     15건 중   8건 해결
+  클래스 유사성   56건 중  22건 해결
+  라벨 오류      1건 중   1건 해결
+  모델 한계     12건 중   7건 해결
+  새로 틀린 사진: 42건 (처음에는 맞았는데 개선 후 틀림)
+[결과 저장] results/improve_pet.json
+[그림 저장] figures/pet_improvement.png

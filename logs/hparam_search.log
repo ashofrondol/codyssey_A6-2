@@ -1,0 +1,55 @@
+# hparam_search 실행 시각: 2026-12-04 17:07:46
+1단계 Coarse: 24회
+  [coarse  0] GRU  win 30 hid  17 L1 drop 0.01 lr 4.2e-03 wd 4.5e-03 → Validation Loss 1.1946  MAE 3.037
+  [coarse  1] LSTM win 30 hid  60 L2 drop 0.27 lr 7.4e-03 wd 1.8e-03 → Validation Loss 1.1914  MAE 3.018
+  [coarse  2] GRU  win 10 hid  86 L2 drop 0.36 lr 2.2e-04 wd 2.8e-03 → Validation Loss 1.1934  MAE 3.016
+  [coarse  3] LSTM win 10 hid  18 L2 drop 0.21 lr 1.1e-04 wd 3.1e-06 → Validation Loss 1.1953  MAE 3.016
+  [coarse  4] LSTM win 30 hid  48 L1 drop 0.19 lr 9.9e-03 wd 8.4e-03 → Validation Loss 1.1840  MAE 3.032
+  [coarse  5] GRU  win 20 hid  49 L2 drop 0.34 lr 6.0e-04 wd 3.5e-06 → Validation Loss 1.1847  MAE 3.019
+  [coarse  6] GRU  win 30 hid  34 L1 drop 0.24 lr 6.0e-03 wd 5.4e-03 → Validation Loss 1.1943  MAE 3.024
+  [coarse  7] LSTM win 30 hid  39 L1 drop 0.16 lr 1.5e-03 wd 2.2e-05 → Validation Loss 1.1595  MAE 3.027
+  [coarse  8] GRU  win 20 hid  94 L1 drop 0.31 lr 1.5e-04 wd 2.1e-03 → Validation Loss 1.1845  MAE 3.034
+  [coarse  9] LSTM win 20 hid  16 L2 drop 0.44 lr 1.3e-04 wd 2.2e-05 → Validation Loss 1.1828  MAE 3.031
+  [coarse 10] GRU  win 10 hid  28 L2 drop 0.12 lr 1.3e-04 wd 4.2e-05 → Validation Loss 1.1995  MAE 3.030
+  [coarse 11] GRU  win 60 hid  10 L1 drop 0.29 lr 4.0e-04 wd 4.9e-04 → Validation Loss 1.1841  MAE 2.993
+  [coarse 12] GRU  win 10 hid 109 L1 drop 0.05 lr 1.8e-03 wd 5.1e-03 → Validation Loss 1.1961  MAE 3.033
+  [coarse 13] LSTM win 20 hid 113 L1 drop 0.25 lr 7.1e-04 wd 3.0e-04 → Validation Loss 1.1570  MAE 3.030
+  [coarse 14] LSTM win 60 hid 111 L1 drop 0.38 lr 9.9e-04 wd 1.3e-04 → Validation Loss 1.1654  MAE 3.049
+  [coarse 15] LSTM win 10 hid  25 L2 drop 0.37 lr 2.6e-03 wd 5.3e-03 → Validation Loss 1.1909  MAE 3.019
+  [coarse 16] LSTM win 10 hid  60 L2 drop 0.48 lr 1.1e-04 wd 2.8e-03 → Validation Loss 1.1958  MAE 3.014
+  [coarse 17] GRU  win 10 hid 114 L2 drop 0.07 lr 8.8e-03 wd 3.6e-03 → Validation Loss 1.1793  MAE 3.029
+  [coarse 18] LSTM win 60 hid  30 L1 drop 0.40 lr 7.0e-03 wd 1.2e-05 → Validation Loss 1.1483  MAE 3.076
+  [coarse 19] LSTM win 20 hid  27 L2 drop 0.47 lr 1.2e-04 wd 8.5e-04 → Validation Loss 1.1906  MAE 3.025
+  [coarse 20] LSTM win 30 hid   9 L2 drop 0.01 lr 3.3e-03 wd 1.1e-04 → Validation Loss 1.1598  MAE 3.060
+  [coarse 21] GRU  win 60 hid  10 L2 drop 0.42 lr 1.4e-04 wd 2.4e-05 → Validation Loss 1.1937  MAE 3.005
+  [coarse 22] LSTM win 20 hid 117 L1 drop 0.13 lr 3.0e-04 wd 3.6e-03 → Validation Loss 1.1974  MAE 3.024
+  [coarse 23] GRU  win 10 hid  11 L1 drop 0.14 lr 1.5e-03 wd 1.6e-04 → Validation Loss 1.1976  MAE 2.996
+
+2단계 Fine: 상위 5개로 좁힌 범위 {'cell': ('choice', ['LSTM']), 'window': ('choice', [20, 30, 60]), 'hidden': ('log_int', (9, 113)), 'layers': ('choice', [1, 2]), 'dropout': ('uniform', (0.007995864761785987, 0.40094028935915393)), 'lr': ('log', (0.0007086915421096954, 0.007031699770378616)), 'weight_decay': ('log', (1.1601685521086465e-05, 0.0003025894681859518))}
+  [fine   24] LSTM win 60 hid  37 L2 drop 0.12 lr 1.8e-03 wd 1.7e-04 → Validation Loss 1.1557  MAE 3.039
+  [fine   25] LSTM win 60 hid 102 L2 drop 0.15 lr 2.5e-03 wd 8.0e-05 → Validation Loss 1.1934  MAE 3.027
+  [fine   26] LSTM win 20 hid  13 L2 drop 0.17 lr 5.7e-03 wd 1.3e-05 → Validation Loss 1.1488  MAE 3.037
+  [fine   27] LSTM win 30 hid  26 L2 drop 0.33 lr 7.3e-04 wd 3.8e-05 → Validation Loss 1.1720  MAE 3.053
+  [fine   28] LSTM win 20 hid  47 L1 drop 0.12 lr 3.6e-03 wd 2.5e-04 → Validation Loss 1.1529  MAE 3.010
+  [fine   29] LSTM win 60 hid  80 L1 drop 0.03 lr 1.7e-03 wd 4.7e-05 → Validation Loss 1.1865  MAE 3.053
+  [fine   30] LSTM win 20 hid 106 L1 drop 0.31 lr 1.4e-03 wd 2.8e-05 → Validation Loss 1.1629  MAE 3.033
+  [fine   31] LSTM win 30 hid  84 L2 drop 0.21 lr 1.6e-03 wd 3.0e-04 → Validation Loss 1.1748  MAE 3.033
+  [fine   32] LSTM win 60 hid  14 L1 drop 0.35 lr 4.6e-03 wd 1.0e-04 → Validation Loss 1.1787  MAE 3.032
+  [fine   33] LSTM win 30 hid  94 L2 drop 0.30 lr 5.1e-03 wd 2.6e-05 → Validation Loss 1.1884  MAE 3.025
+  [fine   34] LSTM win 30 hid  49 L1 drop 0.29 lr 1.0e-03 wd 4.2e-05 → Validation Loss 1.1635  MAE 3.041
+  [fine   35] LSTM win 60 hid  37 L2 drop 0.24 lr 1.1e-03 wd 6.4e-05 → Validation Loss 1.1531  MAE 3.038
+
+파라미터별 영향 (Validation Loss 기준)
+  weight_decay  랜덤포레스트 중요도 0.309   순위상관 +0.343
+  lr            랜덤포레스트 중요도 0.254   순위상관 -0.316
+  hidden        랜덤포레스트 중요도 0.125   순위상관 +0.020
+  cell          랜덤포레스트 중요도 0.121   순위상관 +0.502
+  window        랜덤포레스트 중요도 0.086   순위상관 -0.417
+  dropout       랜덤포레스트 중요도 0.078   순위상관 -0.047
+  layers        랜덤포레스트 중요도 0.028   순위상관 +0.094
+
+최고 설정 (trial 18, coarse): Validation Loss 1.1483
+최고 설정 Test (시드 3개 평균): MAE 3.123 RMSE 4.393 MAPE 1.104%
+Naive 대비 MAE 개선율 -0.07%
+[결과 저장] results/hparam_search.json
+[그림 저장] figures/bonus_hparam_search.png

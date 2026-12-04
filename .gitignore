@@ -4,3 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 data/
+
+# 학습한 모델 가중치(약 45MB), 진행 막대만 담긴 표준 오류 로그, Yahoo 종가가 그대로 들어 있는 베이스라인 예측값
+results/*.pt
+logs/*.err
+results/baseline_predictions.npz

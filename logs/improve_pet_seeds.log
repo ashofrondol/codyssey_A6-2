@@ -1,0 +1,11 @@
+# improve_pet_seeds 실행 시각: 2026-12-04 19:00:17
+  K=40 기준 (224) s43 best epoch  1/20  Loss Train 0.155 Validation 0.408  Acc Train 0.942 Validation 0.830 Test 0.824  (243s, 학습 파라미터 8,396,806)
+  K=40 기준 (224) s44 best epoch  2/20  Loss Train 0.033 Validation 0.357  Acc Train 0.988 Validation 0.877 Test 0.861  (227s, 학습 파라미터 8,396,806)
+  K=40 고해상도 + 강한 증강 (320) s43 best epoch 17/20  Loss Train 0.001 Validation 0.351  Acc Train 1.000 Validation 0.903 Test 0.851  (458s, 학습 파라미터 8,396,806)
+  K=40 고해상도 + 강한 증강 (320) s44 best epoch  2/20  Loss Train 0.081 Validation 0.275  Acc Train 0.963 Validation 0.887 Test 0.839  (432s, 학습 파라미터 8,396,806)
+
+시드 42, 43, 44 평균 ± 표준편차
+  기준 (224)               Validation 0.859 ± 0.021   Test 0.828 ± 0.025   (시드별 Test 0.799, 0.824, 0.861)
+  고해상도 + 강한 증강 (320)     Validation 0.891 ± 0.009   Test 0.843 ± 0.006   (시드별 Test 0.839, 0.851, 0.839)
+  평균 Test 차이: +1.5%p
+[결과 저장] results/improve_pet_seeds.json
