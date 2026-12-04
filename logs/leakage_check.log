@@ -1,0 +1,37 @@
+# leakage_check 실행 시각: 2026-12-04 16:53:21
+== 체크포인트 1: 시간순 분할 (shuffle 금지) ==
+[PASS] 날짜가 오름차순으로 정렬되어 있다
+[PASS] Train 마지막 날 < Validation 첫날 < Validation 마지막 날 < Test 첫날  (2024-10-29 < 2024-10-30 ~ 2025-07-14 < 2025-07-15)
+[PASS] 분할 비율 7/1/2 (행 기준)  (Train 1215행, Validation 174행, Test 348행 / 전체 1737행)
+
+== 체크포인트 2: 스케일러 fit은 Train 구간에서만 ==
+[PASS] [level] TrainOnlyMinMax fit 행이 모두 Train 구간(< 1215)  (fit 행 20~1214)
+[PASS] [return] TrainOnlyScaler fit 행이 모두 Train 구간(< 1215)  (fit 행 20~1214)
+[PASS] [return] TrainOnlyScaler fit 행이 모두 Train 구간(< 1215)  (fit 행 20~1214)
+  참고: Train 최고가 $234.34, 전체 최고가 $358.54. 전체로 fit했다면 MinMax의 1.0이 $359가 되어 Test 최고가 정보가 Train에 새어 들어간다.
+
+== 체크포인트 3: 입력 창에 미래 값이 없다 (Look-ahead Bias 방지) ==
+[PASS] window  10, Train     : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  10, Validation: 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  10, Test      : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  30, Train     : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  30, Validation: 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  30, Test      : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  60, Train     : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  60, Validation: 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window  60, Test      : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window 120, Train     : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window 120, Validation: 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+[PASS] window 120, Test      : 모든 창의 마지막 입력 행 = 예측 대상 행 - 1
+  참고: Validation 첫 예측(2024-10-30)의 입력 창은 2024-09-18~2024-10-29 (Train 끝부분, 과거 값이므로 허용)
+
+== 체크포인트 4: 피쳐는 분할 전에, 과거 값만으로 만든다 ==
+[PASS] make_features: d일까지 자른 데이터로 만든 d일 피쳐 = 전체로 만든 d일 피쳐  (최대 차이 0.00e+00)
+[PASS] 검사기 자체 확인: 누수 피쳐(가운데 정렬 이동평균)는 이 검사에서 걸린다  (잘린 데이터에는 d+1, d+2일 값이 없어 결과가 달라짐)
+
+== 누수가 있으면 얼마나 좋아 보이나 (일부러 만든 반례) ==
+  지연값 3개 선형 회귀           Test MAE 3.133  MAPE 1.107%
+  + 가운데 정렬 SMA5(누수) 추가   Test MAE 1.942  MAPE 0.688%
+  → 누수 피쳐 하나로 오차가 38% 줄어든 것처럼 보인다. 실제 운영에서는 내일·모레 값을 알 수 없으므로 이 성능은 가짜다.
+
+총 20개 검사 중 20개 PASS

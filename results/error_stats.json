@@ -1,0 +1,162 @@
+{
+  "n": 93,
+  "category": {
+    "데이터 품질": 9,
+    "배경/잡음": 15,
+    "클래스 유사성": 56,
+    "라벨 오류": 1,
+    "모델 한계": 12
+  },
+  "subtag": [
+    {
+      "tag": "클래스 유사성",
+      "subtag": "새끼 고양이(무늬 미발달)",
+      "count": 15
+    },
+    {
+      "tag": "클래스 유사성",
+      "subtag": "포인트 장모(발 안 보임)",
+      "count": 14
+    },
+    {
+      "tag": "클래스 유사성",
+      "subtag": "털색 변종",
+      "count": 13
+    },
+    {
+      "tag": "모델 한계",
+      "subtag": "구분 단서가 선명한데 틀림",
+      "count": 12
+    },
+    {
+      "tag": "클래스 유사성",
+      "subtag": "점·마블 무늬 단모",
+      "count": 12
+    },
+    {
+      "tag": "배경/잡음",
+      "subtag": "복잡한 배경",
+      "count": 6
+    },
+    {
+      "tag": "배경/잡음",
+      "subtag": "객체 가림(자세)",
+      "count": 6
+    },
+    {
+      "tag": "배경/잡음",
+      "subtag": "소품·사람 손",
+      "count": 3
+    },
+    {
+      "tag": "데이터 품질",
+      "subtag": "어두운 조명",
+      "count": 3
+    },
+    {
+      "tag": "클래스 유사성",
+      "subtag": "회색 단모(눈·얼굴 안 보임)",
+      "count": 2
+    },
+    {
+      "tag": "데이터 품질",
+      "subtag": "대상이 작게 찍힘",
+      "count": 2
+    },
+    {
+      "tag": "데이터 품질",
+      "subtag": "플래시(적목·눈 반사)",
+      "count": 2
+    },
+    {
+      "tag": "라벨 오류",
+      "subtag": "라벨 의심",
+      "count": 1
+    },
+    {
+      "tag": "데이터 품질",
+      "subtag": "위아래 검은 띠",
+      "count": 1
+    },
+    {
+      "tag": "데이터 품질",
+      "subtag": "색 왜곡",
+      "count": 1
+    }
+  ],
+  "pairs": [
+    {
+      "true": "bengal",
+      "pred": "egyptian_mau",
+      "count": 24
+    },
+    {
+      "true": "ragdoll",
+      "pred": "birman",
+      "count": 16
+    },
+    {
+      "true": "birman",
+      "pred": "ragdoll",
+      "count": 13
+    },
+    {
+      "true": "british_shorthair",
+      "pred": "russian_blue",
+      "count": 11
+    },
+    {
+      "true": "egyptian_mau",
+      "pred": "bengal",
+      "count": 10
+    },
+    {
+      "true": "british_shorthair",
+      "pred": "egyptian_mau",
+      "count": 9
+    },
+    {
+      "true": "british_shorthair",
+      "pred": "ragdoll",
+      "count": 3
+    },
+    {
+      "true": "russian_blue",
+      "pred": "british_shorthair",
+      "count": 2
+    },
+    {
+      "true": "egyptian_mau",
+      "pred": "russian_blue",
+      "count": 1
+    },
+    {
+      "true": "birman",
+      "pred": "russian_blue",
+      "count": 1
+    },
+    {
+      "true": "bengal",
+      "pred": "russian_blue",
+      "count": 1
+    },
+    {
+      "true": "ragdoll",
+      "pred": "british_shorthair",
+      "count": 1
+    },
+    {
+      "true": "russian_blue",
+      "pred": "egyptian_mau",
+      "count": 1
+    }
+  ],
+  "confidence_mean": {
+    "데이터 품질": 0.7511888888888889,
+    "배경/잡음": 0.7262000000000002,
+    "클래스 유사성": 0.8019678571428572,
+    "라벨 오류": 0.9091,
+    "모델 한계": 0.7733916666666666
+  },
+  "high_conf_errors": 37
+}

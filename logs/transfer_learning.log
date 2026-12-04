@@ -1,0 +1,24 @@
+# transfer_learning 실행 시각: 2026-12-04 16:52:00
+클래스(6품종): bengal(벵갈), egyptian_mau(이집션마우), birman(버만), ragdoll(랙돌), british_shorthair(브리티시쇼트헤어), russian_blue(러시안블루)
+분할(K=40): Train 240장, Validation 300장, Test 597장
+  K= 5 LP           best epoch 36/60  Loss Train 0.039 Validation 0.709  Acc Train 1.000 Validation 0.713 Test 0.621  (18s, 학습 파라미터 3,078)
+  K=10 LP           best epoch 60/60  Loss Train 0.040 Validation 0.502  Acc Train 1.000 Validation 0.800 Test 0.729  (0s, 학습 파라미터 3,078)
+  K=20 LP           best epoch 57/60  Loss Train 0.031 Validation 0.371  Acc Train 1.000 Validation 0.847 Test 0.787  (1s, 학습 파라미터 3,078)
+  K=40 LP           best epoch 23/60  Loss Train 0.046 Validation 0.335  Acc Train 1.000 Validation 0.867 Test 0.834  (1s, 학습 파라미터 3,078)
+  K= 5 FT-layer4    best epoch 15/20  Loss Train 0.000 Validation 0.753  Acc Train 1.000 Validation 0.687 Test 0.578  (55s, 학습 파라미터 8,396,806)
+  K=10 FT-layer4    best epoch  6/20  Loss Train 0.003 Validation 0.436  Acc Train 1.000 Validation 0.810 Test 0.734  (60s, 학습 파라미터 8,396,806)
+  K=20 FT-layer4    best epoch 17/20  Loss Train 0.000 Validation 0.293  Acc Train 1.000 Validation 0.867 Test 0.814  (135s, 학습 파라미터 8,396,806)
+  K=40 FT-layer4    best epoch  6/20  Loss Train 0.009 Validation 0.340  Acc Train 1.000 Validation 0.880 Test 0.844  (263s, 학습 파라미터 8,396,806)
+  K= 5 FT-full      best epoch  8/20  Loss Train 0.007 Validation 0.727  Acc Train 1.000 Validation 0.653 Test 0.583  (297s, 학습 파라미터 11,179,590)
+  K=10 FT-full      best epoch 15/20  Loss Train 0.004 Validation 0.378  Acc Train 1.000 Validation 0.843 Test 0.772  (340s, 학습 파라미터 11,179,590)
+  K=20 FT-full      best epoch 19/20  Loss Train 0.001 Validation 0.270  Acc Train 1.000 Validation 0.877 Test 0.827  (430s, 학습 파라미터 11,179,590)
+  K=40 FT-full      best epoch  6/20  Loss Train 0.007 Validation 0.259  Acc Train 1.000 Validation 0.877 Test 0.846  (732s, 학습 파라미터 11,179,590)
+  K=10 Scratch      best epoch 25/40  Loss Train 0.189 Validation 2.289  Acc Train 0.967 Validation 0.410 Test 0.348  (1316s, 학습 파라미터 11,179,590)
+  K=40 Scratch      best epoch 37/40  Loss Train 0.164 Validation 1.183  Acc Train 0.975 Validation 0.550 Test 0.531  (2236s, 학습 파라미터 11,179,590)
+
+K=40에서 Validation 정확도가 가장 높은 전략: FT-layer4 → 오차 분석에 사용
+[예측 저장] results/pet_main_test_predictions.csv
+[결과 저장] results/transfer_learning.json
+[그림 저장] figures/pet_loss_curves.png
+[그림 저장] figures/pet_shots_vs_strategy.png
+[그림 저장] figures/pet_confusion_matrix.png

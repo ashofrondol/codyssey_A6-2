@@ -1,0 +1,22 @@
+# attention_experiment 실행 시각: 2026-12-04 17:14:43
+실험 1: Adding Problem (평균만 맞히는 모델의 MSE = 0.167)
+  T= 20 RNN             Test MSE 0.0122  (best epoch 39)
+  T= 20 LSTM            Test MSE 0.0008  (best epoch 40)
+  T= 20 LSTM+Attention  Test MSE 0.0001  (best epoch 40)
+  T= 60 RNN             Test MSE 0.1550  (best epoch 14)
+  T= 60 LSTM            Test MSE 0.0020  (best epoch 40)
+  T= 60 LSTM+Attention  Test MSE 0.0000  (best epoch 40)
+  T=120 RNN             Test MSE 0.1579  (best epoch 3)
+  T=120 LSTM            Test MSE 0.1578  (best epoch 5)
+  T=120 LSTM+Attention  Test MSE 0.0001  (best epoch 40)
+
+실험 2: AAPL 수익률 (v2 설정, 시드 3개 평균)
+  window  20 LSTM            Validation MAE 3.027  Test MAE 3.132 ± 0.006
+  window  20 LSTM+Attention  Validation MAE 3.027  Test MAE 3.135 ± 0.008
+  window  60 LSTM            Validation MAE 3.025  Test MAE 3.141 ± 0.010
+  window  60 LSTM+Attention  Validation MAE 3.028  Test MAE 3.136 ± 0.004
+  window 120 LSTM            Validation MAE 3.025  Test MAE 3.141 ± 0.010
+  window 120 LSTM+Attention  Validation MAE 3.028  Test MAE 3.141 ± 0.011
+  참고: Naive Test MAE 3.120
+[결과 저장] results/attention_experiment.json
+[그림 저장] figures/bonus_attention.png
