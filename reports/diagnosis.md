@@ -24,6 +24,12 @@
 
 ## 트랙 A: Few-shot 전이 학습
 
+### 모델 구조
+
+![트랙 A 모델 구조](../figures/arch_track_a_resnet18.png)
+
+AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다. 이 리포트의 진단은 모두 이 그림의 학습 범위(LP, FT-layer4, FT-full, Scratch)를 비교한 것이다.
+
 ### 실험 결과 (최저 Validation Loss epoch 기준)
 
 | K | 전략 | 학습 파라미터 | best/총 epoch | Train Loss | Validation Loss | Train 정확도 | Validation 정확도 | Test 정확도 |
@@ -160,6 +166,8 @@ Loss 단위: v0·v1은 Train MinMax로 0~1로 바꾼 종가의 MSE, v2~v4는 Tra
 - 이 남은 오차를 모델 복잡도를 올려 줄일 수 있을까? v3이 이미 답했다. 복잡도를 올리면 Train만 좋아지고 Validation은 나빠진다. 보너스 1의 36번 탐색에서도 Validation Loss가 1.148~1.200 안에 갇혀 있었다. 남은 오차는 **줄일 수 없는 오차(신호가 없는 잡음)** 로 판단한다.
 
 ### 모델 구조 선택: 왜 LSTM/GRU인가
+
+![트랙 B 모델 구조](../figures/arch_track_b_lstm.png)
 
 입력 창이 30일(보너스에서는 120일까지)이라 일반 RNN은 기울기 소실 때문에 먼 날을 배우기 어렵다. 그래서 기억 칸과 게이트가 있는 LSTM/GRU를 기본으로 썼다(게이트 식과 근거: [baseline_comparison.md](baseline_comparison.md#왜-일반-rnn이-아니라-lstmgru를-썼나)). 다만 v4에서 본 것처럼 AAPL의 남은 오차는 구조가 아니라 신호 부족에서 온다. 그래서 셀을 바꾸거나(LSTM ↔ GRU) 창을 늘려도(20 → 120일) Test MAE가 3.13~3.14에서 움직이지 않았다.
 

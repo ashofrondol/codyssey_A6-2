@@ -15,7 +15,6 @@
 - [7단계: RNN, LSTM, GRU](#7단계-rnn-lstm-gru)
 - [8단계: 데이터 누수](#8단계-데이터-누수)
 - [9단계 (보너스): 하이퍼파라미터 탐색과 Attention](#9단계-보너스-하이퍼파라미터-탐색과-attention)
-- [평가 질문과 답이 있는 곳](#평가-질문과-답이-있는-곳)
 - [용어 사전](#용어-사전)
 
 ---
@@ -115,7 +114,7 @@
 - **데이터 증강**: 사진을 자르고 뒤집어 "다른 사진처럼" 보이게 해 사실상 데이터를 늘린다.
 - **얼리기 (freezing)**: 학습하는 파라미터 수를 줄여 외울 여지를 줄인다(4단계).
 
-**모델 문제인지 데이터 문제인지 나누는 법** (평가 문항)
+**모델 문제인지 데이터 문제인지 나누는 법**
 - 학습 곡선이 High Variance인데 오분류 태그가 "데이터 품질·라벨 오류"에 몰려 있다 → 데이터부터 정제·증강
 - 학습 곡선이 High Bias이고 태그가 "클래스 유사성·모델 한계"에 몰려 있다 → 모델 구조·학습 범위 변경
 - Train도 Validation도 베이스라인과 같다 → 입력에 예측할 신호가 있는지부터 의심(트랙 B의 수익률이 이 경우)
@@ -159,7 +158,7 @@ ImageNet(사진 120만 장, 1000종)으로 이미 학습한 ResNet18을 가져�
 
 **얼린 층의 BatchNorm**: BatchNorm은 배치 평균·분산을 저장해 둔다. 얼린 층인데 학습 모드로 두면 16장짜리 작은 배치의 통계가 ImageNet 통계를 덮어써 "얼렸다"는 뜻이 깨진다. 그래서 얼린 앞부분은 항상 평가 모드로 둔다.
 
-### 사전 학습 모델의 입력 규격 (평가 문항)
+### 사전 학습 모델의 입력 규격
 
 ResNet18은 ImageNet 사진을 아래처럼 다듬어 학습했으므로 우리 사진도 똑같이 다듬는다.
 
@@ -238,7 +237,7 @@ ResNet18은 ImageNet 사진을 아래처럼 다듬어 학습했으므로 우리 
 
 ## 7단계: RNN, LSTM, GRU
 
-### CNN과 RNN의 차이 (평가 문항)
+### CNN과 RNN의 차이
 
 | | CNN | RNN 계열 |
 |---|---|---|
@@ -310,23 +309,6 @@ LSTM은 마지막 은닉 상태 h(T) 하나에 모든 과거를 눌러 담는다
 **softmax 숫자 예시**: 점수 (2, 0, 0) → e² = 7.39, e⁰ = 1 → 가중치 (7.39, 1, 1) ÷ 9.39 = (0.79, 0.11, 0.11). 첫 시점에 79% 집중한다.
 
 멀리 떨어진 시점도 한 번에 직접 가져오므로, 기억을 60걸음 동안 들고 갈 필요가 없다. 다만 **가져올 정보가 실제로 있어야** 효과가 있다. 보너스 2는 정보가 있는 합성 데이터와 거의 없는 주가 수익률에서 이 차이를 비교한다.
-
----
-
-## 평가 질문과 답이 있는 곳
-
-| 평가 질문 | 답이 있는 곳 |
-|---|---|
-| Linear Probing vs Fine-tuning 비교 | [README 트랙 A 결과](README.md#트랙-a-few-shot-전이-학습), [reports/diagnosis.md](reports/diagnosis.md) |
-| 베이스라인 2개 이상과 개선율(%) | [reports/baseline_comparison.md](reports/baseline_comparison.md) |
-| Loss 곡선과 편향/분산 진단 | [reports/diagnosis.md](reports/diagnosis.md) |
-| 오차 분석표 30건 이상 | [reports/error_analysis.md](reports/error_analysis.md) |
-| 누수 없는 분할, Fit 구간, Look-ahead Bias | [reports/leakage.md](reports/leakage.md), 이 문서 [8단계](#8단계-데이터-누수) |
-| 사전 학습 모델 입력 규격 | 이 문서 [4단계](#4단계-cnn과-전이-학습) |
-| 베이스라인을 별도 모듈로 나눈 이유 | [reports/baseline_comparison.md](reports/baseline_comparison.md) |
-| Scratch 대비 전이 학습의 이점 | [reports/diagnosis.md](reports/diagnosis.md), 이 문서 [4단계](#4단계-cnn과-전이-학습) |
-| LSTM이 RNN보다 긴 수열에 유리한 이유 | 이 문서 [7단계](#7단계-rnn-lstm-gru), [보너스 2 결과](README.md#보너스-2-attention) |
-| 모델 문제와 데이터 문제 분리 | 이 문서 [3단계](#3단계-편향과-분산-진단), [reports/diagnosis.md](reports/diagnosis.md) |
 
 ---
 

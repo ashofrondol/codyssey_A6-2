@@ -24,7 +24,6 @@
 - [필수 시각화 4종](#필수-시각화-4종)
 - [보너스 1: Hyperparameter Tuning](#보너스-1-hyperparameter-tuning)
 - [보너스 2: Attention](#보너스-2-attention)
-- [평가 문항과 답이 있는 곳](#평가-문항과-답이-있는-곳)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [참고 자료와 출처](#참고-자료와-출처)
 
@@ -51,7 +50,7 @@
 | Few-shot 데이터 크기 | 클래스당 50장 미만 | 클래스당 Train 5, 10, 20, 40장 (`make_splits`가 `k < 50`을 검사) | ✅ |
 | CNN 사전 학습 모델 | ResNet, EfficientNet 등 | ResNet18 (ImageNet1K_V1) | ✅ |
 | Linear Probing vs Fine-tuning | 두 방식 성능 비교 | LP, FT-layer4, FT-full × K 4개 = 12개 실험 + Scratch 2개 | ✅ |
-| 오차 분석표 | 최소 30건, 실패 원인 태깅과 통계 | 93건 태깅, 카테고리·세부 원인·혼동 쌍 통계 ([reports/error_analysis.md](reports/error_analysis.md)) | ✅ (태그는 사용자 검토 필요, [아래](#명세에서-확인할-점)) |
+| 오차 분석표 | 최소 30건, 실패 원인 태깅과 통계 | 93건 태깅, 카테고리·세부 원인·혼동 쌍 통계 ([reports/error_analysis.md](reports/error_analysis.md)) | ✅ (태그는 AI가 붙이고 사용자가 검토, [아래](#명세에서-확인할-점)) |
 | 시계열 데이터 | 1개 티커, 최소 3년 일봉 | AAPL 1,737거래일 (2020-01-02 ~ 2026-11-30, 약 6.9년) | ✅ |
 | 분할 | Train/Validation/Test = 7/1/2, 시간순 | 1,215 / 174 / 348행, 시간순 (검사 PASS) | ✅ |
 | 정규화 | Train 통계로만 fit | `TrainOnlyScaler`, fit 행 20~1214 (검사 PASS) | ✅ |
@@ -102,7 +101,7 @@ uv run python src/transfer_learning.py
 uv run python src/error_review.py
 ```
 
-`error_review.py`가 만든 `data/error_review/sheet_*.png`를 보며 `reports/error_tags.csv`의 `tag`, `subtag`, `note` 칸을 채운 뒤 통계와 갤러리를 만든다.
+`error_review.py`가 만든 `data/error_review/sheet_*.png`를 보며 `reports/error_tags.csv`의 `tag`, `subtag`, `note` 칸을 채운 뒤 통계와 갤러리를 만든다. 태그가 있으면 시트의 사진 위에 파란 글씨로 함께 표시된다. `error_analysis.py`는 `results/error_tables.md`(표)와 갤러리만 다시 만들고 `reports/error_analysis.md`는 다시 쓰지 않으므로, 태그를 고쳤다면 표를 리포트에 옮겨 붙인다.
 
 ```bash
 uv run python src/error_analysis.py
@@ -130,9 +129,15 @@ uv run python src/attention_experiment.py
 uv run python src/make_tables.py
 ```
 
+모델 구조 그림 3장:
+
+```bash
+uv run python src/draw_architectures.py
+```
+
 | 스크립트 | 걸린 시간 (이 컴퓨터, 다른 작업과 CPU를 나눠 쓴 상태) |
 |---|---|
-| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py | 각 30초 이내 |
+| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py | 각 30초 이내 |
 | timeseries_rnn.py | 약 15~25분 |
 | hparam_search.py | 약 15분 |
 | attention_experiment.py | 약 10분 |
@@ -144,9 +149,10 @@ uv run python src/make_tables.py
 
 - **시드**: 모든 실험의 기본 시드는 42다(`common.SEED`). 트랙 B 딥러닝은 시드 42, 43, 44로 세 번 돌려 평균 ± 표준편차를 낸다. 트랙 A의 개선 효과도 시드 3개로 확인했다.
 - **트랙 B는 같은 숫자가 다시 나온다**: `timeseries_rnn.py`를 두 번 돌려 모든 실험의 MAE가 소수점 셋째 자리까지 같은 것을 확인했다.
-- **트랙 A는 같은 시드에서도 흔들린다**: CPU 멀티스레드 합성곱은 덧셈 순서가 실행마다 달라 결과가 비트 단위로 같지 않다. K=40 FT-layer4를 같은 시드로 다시 돌렸을 때 Test가 0.844와 0.799로 달랐다(Validation 곡선이 출렁여 최저 epoch가 6 → 4로 바뀜). 그래서 트랙 A에서 몇 %p 이내의 차이는 결론으로 삼지 않고, 처방 효과는 시드 3개 평균으로 판단했다([diagnosis.md](reports/diagnosis.md#오차-분석-후-개선)).
+- **트랙 A는 같은 시드에서도 흔들린다**: CPU 멀티스레드 합성곱은 덧셈 순서가 실행마다 달라 결과가 비트 단위로 같지 않다. K=40 FT-layer4를 같은 시드로 다시 돌렸을 때 Test가 0.844(`logs/transfer_learning.log`, 오차 분석 모델, 오분류 93장)와 0.799(`logs/improve_pet.log`의 "기준 (224)", 오분류 120장)로 달랐다(Validation 곡선이 출렁여 최저 epoch가 6 → 4로 바뀜). 그래서 `transfer_learning.py`를 다시 돌리면 트랙 A의 표와 오분류 목록이 조금 달라질 수 있다. 그래서 트랙 A에서 몇 %p 이내의 차이는 결론으로 삼지 않고, 처방 효과는 시드 3개 평균으로 판단했다([diagnosis.md](reports/diagnosis.md#오차-분석-후-개선)).
 - **Few-shot 표본 고정**: `make_splits(k, seed=42)`가 품종마다 파일을 같은 순서로 섞고, 뽑힌 파일 목록을 `results/pet_split_k{5,10,20,40}.json`에 저장한다. K가 작은 Train은 큰 Train의 부분집합이다.
 - **주가 고정**: 처음 받은 AAPL 데이터를 `data/AAPL_2020-01-01_2026-11-30.csv`로 저장하고 이후에는 이 파일만 쓴다. 끝 날짜를 2026-11-30으로 고정했다. 받은 시각은 `data/AAPL_2020-01-01_2026-11-30.downloaded_at.txt`에 남는다(2026-12-04 16:36:35). 나중에 받으면 Yahoo의 수정주가 보정 때문에 숫자가 조금 다를 수 있다.
+- **로그 시각**: `logs/baselines.log`(19:27:39)와 `logs/timeseries_rnn.log`(19:27:46)는 로그 표의 열 이름을 "Val MAE"에서 "Validation MAE"로 고친 뒤 다시 실행한 것이다. 처음 실행(베이스라인 16:36:35 → 딥러닝 16:38:23)과 숫자가 완전히 같았다. 보너스 로그(`hparam_search.log` 17:07, `attention_experiment.log` 17:14)는 처음 베이스라인 결과(같은 숫자)를 읽어서 만든 것이라, 지금 저장된 베이스라인 로그보다 시각이 앞선다. 베이스라인이 딥러닝보다 먼저라는 순서는 두 실행 모두 지켰다.
 - **숫자의 출처**: 리포트의 표는 `src/make_tables.py`가 `results/*.json`에서 만든 `results/tables.md`, `src/error_analysis.py`가 만든 `results/error_tables.md`, 그리고 각 `logs/*.log`에서 옮겼다.
 
 ## 프로젝트 구조
@@ -168,14 +174,15 @@ codyssey_A6-2/
 │   ├── leakage_check.py        # 트랙 B 누수 자동 검사 20개 + 누수 반례
 │   ├── hparam_search.py        # 보너스 1
 │   ├── attention_experiment.py # 보너스 2
-│   └── make_tables.py          # results/*.json → 리포트용 표
+│   ├── make_tables.py          # results/*.json → 리포트용 표
+│   └── draw_architectures.py   # 모델 구조 그림 3장 (AlexNet Figure 2 방식)
 ├── reports/
 │   ├── diagnosis.md            # 편향/분산 진단과 해결 전략
 │   ├── error_analysis.md       # 오차 분석표 93건, 통계, 처방과 결과
 │   ├── error_tags.csv          # 태그 원본 (사람이 채우는 표)
 │   ├── baseline_comparison.md  # 베이스라인 vs 딥러닝 비교표와 개선율
 │   └── leakage.md              # 누수 방지 근거
-├── figures/                    # 그림 10장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 보조 3장, 보너스 2장)
+├── figures/                    # 그림 13장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 모델 구조 3장, 보조 3장, 보너스 2장)
 ├── logs/                       # 스크립트별 실행 로그
 ├── results/                    # 숫자 결과(JSON, CSV), 분할 목록, 예측값 (모델 가중치 .pt는 git 제외)
 ├── data/                       # 원본 데이터 (git 제외)
@@ -207,6 +214,12 @@ codyssey_A6-2/
 > 자세한 내용: [reports/diagnosis.md](reports/diagnosis.md#트랙-a-few-shot-전이-학습), [reports/error_analysis.md](reports/error_analysis.md)
 
 **모델과 전처리**: ImageNet1K로 학습한 ResNet18의 마지막 fc(1000종)를 6품종용 fc로 바꿨다. 입력은 사전 학습 때와 같은 규격으로 맞췄다. 평가할 때는 짧은 변을 256으로 줄이고 가운데 224×224를 자른 뒤, ImageNet 평균 (0.485, 0.456, 0.406)과 표준편차 (0.229, 0.224, 0.225)로 정규화한다. 학습할 때는 무작위 크기·위치로 잘라(RandomResizedCrop 0.5~1) 224로 맞추고 좌우로 뒤집는다.
+
+**모델 구조**
+
+![트랙 A 모델 구조: ResNet18과 학습 범위](figures/arch_track_a_resnet18.png)
+
+AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다.
 
 **학습 범위 (Layer Freezing Strategy)**
 
@@ -252,10 +265,15 @@ codyssey_A6-2/
 
 - 평균 Test +1.5%p, Validation +3.2%p. 시드 간 흔들림은 4분의 1로 줄었다. 평균 차이가 기준의 흔들림(±2.5%p)보다 작아서 "분명한 향상"보다는 **"조금 높고 훨씬 안정적"** 이 정직한 결론이다.
 - 처음 틀린 93장 중 39장이 풀렸다. 겨냥한 곳이 잘 풀렸다: 모델 한계 7/12, 점·마블 무늬 8/12, 자세로 가림 6/6. 겨냥하지 않은 데이터 품질은 1/9, 새끼·드문 털색은 7/28만 풀렸다. 이 둘은 Train에 그런 사진을 더 모아야 풀린다.
+- 주의: 이 해결 수는 오차 분석 모델(실행 1회)과 처방 모델(시드 42, 실행 1회)을 사진 한 장씩 비교한 것이라 실행 간 흔들림이 섞여 있다. 처방 없이 같은 설정을 다시 돌려도 오분류가 93장에서 120장으로 달라졌다(아래 [재현 방법](#재현-방법)). 그래서 효과의 결론은 위 시드 3개 평균으로 내고, 태그별 해결 수는 어느 원인이 풀리는 경향인지 보는 참고로만 쓴다.
 
 ## 트랙 B: 시계열 예측과 베이스라인 비교
 
 > 자세한 내용: [reports/baseline_comparison.md](reports/baseline_comparison.md)
+
+**모델 구조**: 최근 30일 × 특성 5개(로그 수익률, 거래량 변화, 하루 변동폭, SMA5·SMA20과의 거리) 창을 LSTM 셀 하나(hidden 32)에 하루씩 넣고, 마지막 은닉 상태를 Dropout 0.2 → FC(32→1)에 통과시켜 내일 로그 수익률을 낸다. 가격은 어제 종가 × e^(예측 수익률)로 되돌린다. 아래 표는 v0~v4의 설정과 학습 파라미터 수다.
+
+![트랙 B 모델 구조: 시간 방향으로 펼친 LSTM](figures/arch_track_b_lstm.png)
 
 | 구분 | 모델 | Validation MAE | Test MAE | Test RMSE | Test MAPE(%) | vs Naive (MAE) |
 |---|---|---|---|---|---|---|
@@ -345,6 +363,9 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 | [figures/pet_shots_vs_strategy.png](figures/pet_shots_vs_strategy.png) | K에 따른 Test 정확도와 Train-Validation 격차 |
 | [figures/pet_confusion_matrix.png](figures/pet_confusion_matrix.png) | 오차 분석 모델의 Test 혼동 행렬 |
 | [figures/pet_improvement.png](figures/pet_improvement.png) | 처방별 정확도와 태그별 해결 수 (시드 42) |
+| [figures/arch_track_a_resnet18.png](figures/arch_track_a_resnet18.png) | 트랙 A 모델 구조 (ResNet18, 얼린 층과 학습한 층, 전략별 학습 범위) |
+| [figures/arch_track_b_lstm.png](figures/arch_track_b_lstm.png) | 트랙 B 모델 구조 (시간 방향으로 펼친 LSTM, v0~v4 설정표) |
+| [figures/arch_bonus_lstm_attention.png](figures/arch_bonus_lstm_attention.png) | 보너스 2 모델 구조 (LSTM + Additive Attention) |
 
 ## 보너스 1: Hyperparameter Tuning
 
@@ -375,6 +396,8 @@ v2 수익률 모델의 파라미터 7개(셀 종류, 창 길이, hidden, 층 수
 
 LSTM의 모든 시점 은닉 상태에 점수 eᵢ = vᵀ tanh(W hᵢ)를 매긴다. 이 점수를 softmax 가중치로 바꿔 섞은 context를 마지막 은닉 상태와 이어 붙여 예측한다.
 
+![보너스 2 모델 구조: LSTM + Additive Attention](figures/arch_bonus_lstm_attention.png)
+
 ![보너스 2](figures/bonus_attention.png)
 
 | 실험 | 모델 | 길이 20 | 길이 60 | 길이 120 |
@@ -389,33 +412,9 @@ LSTM의 모든 시점 은닉 상태에 점수 eᵢ = vᵀ tanh(W hᵢ)를 매긴
 - **LSTM이 RNN보다 긴 수열에 강한 이유**도 여기서 보인다. RNN은 60걸음에서 이미 실패했지만 LSTM은 60걸음까지 버텼다. 기억 칸(cell state)이 덧셈으로 이어져 기울기가 덜 사라지기 때문이다([STUDY.md 7단계](STUDY.md#7단계-rnn-lstm-gru)).
 - **AAPL**에서는 창을 늘려도, Attention을 붙여도 Naive를 넘지 못했다. 평균 Attention 가중치는 모든 날에 거의 균등했다(그림 (라)에서 점선 1/창 길이 근처). 가져올 정보가 없으면 Attention도 고를 것이 없다.
 
-## 평가 문항과 답이 있는 곳
-
-| 평가 문항 | 답 |
-|---|---|
-| LP, Fine-tuning이 동작하고 비교 결과가 있는가 | [트랙 A](#트랙-a-few-shot-전이-학습), [diagnosis.md](reports/diagnosis.md#linear-probing-vs-fine-tuning) |
-| 베이스라인 2개 이상과 개선율(%) | [baseline_comparison.md](reports/baseline_comparison.md#개선율-딥러닝이-베이스라인보다-몇--나은가) |
-| Loss 곡선과 편향/분산 진단 | [diagnosis.md](reports/diagnosis.md), [시각화 1](#1-trainvalidation-loss-곡선) |
-| 오차 분석표 30건 이상 | [error_analysis.md](reports/error_analysis.md) (93건) |
-| 필수 시각화 4종 | [필수 시각화 4종](#필수-시각화-4종) |
-| 누수 방지 근거 섹션 | [leakage.md](reports/leakage.md) |
-| 분할을 누수 없이 어떻게 했나 | [leakage.md 체크포인트 1](reports/leakage.md#1-시간순-분할-shuffle-금지). 트랙 A는 [데이터](#데이터)의 파일 단위 중복 검사 |
-| 사전 학습 모델 입력 규격(크기, 정규화) | [트랙 A](#트랙-a-few-shot-전이-학습), [STUDY.md 4단계](STUDY.md#사전-학습-모델의-입력-규격-평가-문항) |
-| 베이스라인을 별도 모듈로 나눈 이유 | [baseline_comparison.md](reports/baseline_comparison.md#베이스라인을-별도-모듈로-나눈-이유와-구조) |
-| Scaling Fit이 Train에만 한정된 것을 코드에서 | `src/ts_data.py`의 `TrainOnlyScaler.fit(x, rows)`, `src/timeseries_rnn.py`의 `build_dataset`에서 `train_fit_rows = np.arange(20, split.train_end)`. 검사는 `src/leakage_check.py` |
-| High Variance에서 적용한 해결책과 이유 | [diagnosis.md 트랙 B v4](reports/diagnosis.md#실험별-진단), [트랙 A 처방](reports/diagnosis.md#적용한-처방과-이유) |
-| Scratch 대비 전이 학습의 이점 | [diagnosis.md](reports/diagnosis.md#scratch-대비-전이-학습의-이점) |
-| Look-ahead Bias와 코드의 방지 처리 | [leakage.md 체크포인트 3](reports/leakage.md#3-윈도우-생성-규칙-look-ahead-bias-방지), `make_windows`의 `assert` |
-| 가장 치명적인 실패 패턴과 조치 | [error_analysis.md 패턴 2](reports/error_analysis.md#2-가장-치명적인-패턴-확신하며-틀림-신뢰도-09-이상-37건), [조치와 결과](reports/error_analysis.md#가장-큰-실패-패턴에-대한-조치와-결과) |
-| 딥러닝이 베이스라인보다 낮은 원인을 데이터 특성과 연결 | [baseline_comparison.md](reports/baseline_comparison.md#왜-딥러닝이-naive를-이기지-못했나-데이터-특성과-연결) |
-| LSTM이 RNN보다 긴 시퀀스에 유리한 이유 | [baseline_comparison.md: 왜 일반 RNN이 아니라 LSTM/GRU를 썼나](reports/baseline_comparison.md#왜-일반-rnn이-아니라-lstmgru를-썼나) (게이트 식, 기울기 숫자 예시, 실험 근거, 선택 이유), `src/ts_models.py` 모듈 설명, [보너스 2](#보너스-2-attention), [STUDY.md 7단계](STUDY.md#7단계-rnn-lstm-gru) |
-| 누수 구간 열거와 코드의 방지 방법 | [leakage.md](reports/leakage.md), [누수 방지](#누수-방지) |
-| 모델 구조 문제 vs 데이터 품질 문제 분리 | [diagnosis.md 교차 분석](reports/diagnosis.md#모델-구조-문제인가-데이터-문제인가-교차-분석) |
-| 베이스라인보다 낮다면 무엇을 의심하고 시도하나 | [baseline_comparison.md](reports/baseline_comparison.md#딥러닝이-베이스라인보다-낮을-때-의심할-것과-다음-시도) |
-
 ## 명세에서 확인할 점
 
-- **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 제출 전에 사용자가 `data/error_review/sheet_01~08.png`를 보며 `reports/error_tags.csv`를 검토·수정해야 명세를 온전히 만족한다. 수정했다면 `uv run python src/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
+- **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 처음에 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(`data/error_review/sheet_01~08.png`, 사진 위 파란 글씨)로 93건을 검토했고 고친 태그는 없었다(2026-12-04). 처음 판단을 AI가 했다는 점을 밝혀 둔다. 나중에 태그를 고친다면(`reports/error_analysis.md`는 자동으로 다시 만들어지지 않는다) `uv run python src/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
 - **오차 분석에 Test를 쓴 것**: 30건 이상을 모으려면 Validation(300장, 오분류 약 36건)보다 Test(597장, 93건)가 넉넉해서 Test 오분류를 분석했다. 대신 처방은 Validation 정확도로 골랐고, Test는 고른 뒤 비교에만 썼다. 그래도 Test 사진을 본 사람이 처방 후보를 정했으므로 Test 개선 폭은 조금 낙관적일 수 있다.
 - **용어 통일 규칙과 명세 자체의 표기**: 제약 사항은 Train/Validation/Test로 통일하라고 하지만, 명세 본문은 "Train/Dev/Test"(과제 목표), "Train/Val Loss"(결과물, 시각화 가이드)를 쓴다. 이 저장소는 규칙대로 Validation으로 적었다.
 - **피쳐 생성 시점**: 체크포인트 4는 "분할 전에 생성"하라고 한다. 분할 전에 만들어도 안전한 것은 과거 값만 쓰는 피쳐뿐이라, 이 저장소는 "잘라 보기 검사"로 그 조건을 확인했다([leakage.md](reports/leakage.md#4-피쳐-생성-시점-분할-전에-과거-값만으로)).
