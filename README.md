@@ -20,11 +20,14 @@
 - [트랙 A: Few-shot 전이 학습](#트랙-a-few-shot-전이-학습)
 - [트랙 B: 시계열 예측과 베이스라인 비교](#트랙-b-시계열-예측과-베이스라인-비교)
 - [편향/분산 진단](#편향분산-진단)
+- [규제 종류별 설명과 비교 실험](#규제-종류별-설명과-비교-실험)
 - [누수 방지](#누수-방지)
 - [필수 시각화 4종](#필수-시각화-4종)
 - [보너스 1: Hyperparameter Tuning](#보너스-1-hyperparameter-tuning)
 - [보너스 2: Attention](#보너스-2-attention)
+- [활성화 함수의 모양과 쓰임](#활성화-함수의-모양과-쓰임)
 - [실제 프레임워크와 비교](#실제-프레임워크와-비교)
+- [관련 논문](#관련-논문)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [참고 자료와 출처](#참고-자료와-출처)
 
@@ -43,6 +46,7 @@
 | 누수 검사 | **20개 검사 모두 PASS**. 일부러 만든 누수 피쳐는 오차를 38% 줄인 것처럼 속인다 |
 | 보너스 1 | Random Search 24회 + Coarse-to-Fine 12회. 가장 큰 영향: weight_decay, 학습률. 최고 설정도 Test MAE 3.123(Naive 대비 -0.07%) |
 | 보너스 2 | Adding Problem 길이 120에서 RNN·LSTM은 MSE 0.158(못 배움), **LSTM+Attention 0.0001**. AAPL 수익률에서는 효과 없음 |
+| 규제 비교 (추가 실험) | 트랙 A LP, 시드 5개. 사진 60장(K=10)에서는 **데이터 증강이 +2.61 ± 0.37%p**로 가장 컸고, 240장(K=40)에서는 조기 종료 +0.44 ± 0.16%p. L2·AdamW·Dropout은 ±0.6%p 안, Label smoothing은 −1.5~−2.5%p로 손해 ([규제 비교](#규제-종류별-설명과-비교-실험)) |
 
 ## 명세 기준 통과 여부
 
@@ -142,9 +146,20 @@ uv run python src/draw_architectures.py
 uv run --with statsmodels python src/compare_frameworks.py
 ```
 
+규제 비교 실험과 활성화 함수 그림:
+
+```bash
+uv run python src/experiment_regularization.py
+```
+
+```bash
+uv run python src/draw_activations.py
+```
+
 | 스크립트 | 걸린 시간 (이 컴퓨터, 다른 작업과 CPU를 나눠 쓴 상태) |
 |---|---|
-| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py, compare_frameworks.py | 각 30초 이내 |
+| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py, compare_frameworks.py, draw_activations.py | 각 30초 이내 |
+| experiment_regularization.py | 약 2분 30초 |
 | timeseries_rnn.py | 약 15~25분 |
 | hparam_search.py | 약 15분 |
 | attention_experiment.py | 약 10분 |
@@ -183,7 +198,9 @@ codyssey_A6-2/
 │   ├── attention_experiment.py # 보너스 2
 │   ├── make_tables.py          # results/*.json → 리포트용 표
 │   ├── draw_architectures.py   # 모델 구조 그림 3장 (AlexNet Figure 2 방식)
-│   └── compare_frameworks.py   # 직접 만든 부분과 실제 라이브러리 비교 측정
+│   ├── compare_frameworks.py   # 직접 만든 부분과 실제 라이브러리 비교 측정
+│   ├── experiment_regularization.py # 규제 종류·세기 비교 실험 (트랙 A LP, 시드 5개)
+│   └── draw_activations.py     # 활성화 함수 모양과 autograd 미분 그림
 ├── reports/
 │   ├── diagnosis.md            # 편향/분산 진단과 해결 전략
 │   ├── error_analysis.md       # 오차 분석표 93건, 통계, 처방과 결과
@@ -228,6 +245,8 @@ codyssey_A6-2/
 ![트랙 A 모델 구조: ResNet18과 학습 범위](figures/arch_track_a_resnet18.png)
 
 AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다.
+
+**층 이름 규칙**: torchvision 모듈 이름(conv1, layer1~layer4)을 그대로 쓰고 ResNet 논문 Table 1의 단계 이름(conv2_x~conv5_x)을 괄호로 붙였다. 일반 연산은 관례대로 Input, Conv, BN, ReLU, MaxPool, AvgPool, 시계열 모델은 Input, LSTM(GRU), Attention, Concat으로 쓰고, 마지막 층은 역할대로 Output이라 했다(계산은 fc·FC와 같다). 출력층 앞에 은닉 FC가 있으면 FC1, FC2로 번호를 붙이는 규칙인데, 이 과제 모델에는 은닉 FC가 없다.
 
 **학습 범위 (Layer Freezing Strategy)**
 
@@ -321,6 +340,63 @@ AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구�
 | B: v3 LSTM-과적합 | Loss 0.0024 | Loss 2.137 (Naive 1.191) | High Variance | Dropout 0.3 + L2 + 조기 종료(v4) → 격차 사라짐 |
 | B: v4 LSTM-규제 | Loss 0.796 ≈ Naive | Loss 1.191 = Naive | 줄일 수 없는 오차 | 복잡도를 올리면 v3처럼 과적합 → 새 정보가 필요 |
 
+## 규제 종류별 설명과 비교 실험
+
+> 코드: [src/experiment_regularization.py](src/experiment_regularization.py) · 로그: [logs/experiment_regularization.log](logs/experiment_regularization.log) · 숫자: `results/experiment_regularization.json`
+
+**규제(regularization)란**: 모델이 Train 데이터를 "외우지" 못하게 일부러 제약을 거는 방법이다. 이 과제의 전이 학습 모델은 Train 정확도가 거의 모두 1.000인데 Validation은 0.65~0.88이다([편향/분산 진단](#편향분산-진단)). 이 차이가 외운 몫(High Variance)이고, 규제는 이 차이를 줄여 처음 보는 사진에서 더 잘 맞히려는 것이다.
+
+### 규제 정리
+
+| 규제 | 식 | 숫자 예시 | 하는 일 | 언제 쓰나 | 이 과제에서 |
+|---|---|---|---|---|---|
+| **L2 (Adam의 weight_decay)** | 기울기에 λw를 더한다(손실 + (λ/2)Σw²) | λ = 0.01, w = 2면 기울기에 0.02가 더해진다 | 큰 가중치일수록 세게 0 쪽으로 끈다 | SGD와 함께 쓸 때 가장 기본 | 트랙 B 모든 실험(`torch.optim.Adam(weight_decay=...)`) |
+| **AdamW (분리된 weight decay)** | 기울기와 따로, 매 걸음 w ← (1 − ηλ)w | 학습률 η = 0.003, λ = 1이면 한 걸음에 0.3%씩. 240걸음 뒤 0.997²⁴⁰ ≈ 0.49배 | Adam이 기울기를 나누는 과정과 상관없이 모든 가중치를 같은 비율로 줄인다 | Adam으로 학습하면서 가중치를 줄이고 싶을 때 | 트랙 A 모든 실험(`torch.optim.AdamW(weight_decay=1e-4)`) |
+| **Dropout** | 학습 때 값을 확률 p로 0으로 만들고 남은 값을 1/(1 − p)배 | p = 0.5면 512개 특징 중 약 256개만 쓰고 2배로 키운다 | 특정 뉴런·특징 몇 개에 기대 외우는 것을 막는다 | 큰 은닉층, 데이터가 적을 때 | 트랙 B v2(0.2), v4(0.3) |
+| **조기 종료** | Validation Loss가 가장 낮은 epoch의 가중치를 쓴다 | 아래 실험 K=40에서 60 epoch 중 평균 20번째 | 외우기 시작하기 전에 멈춘다 | 거의 언제나(공짜에 가깝다) | 트랙 A·B 모든 실험 |
+| **데이터 증강** | 학습 사진을 무작위로 자르고 뒤집어 매번 다른 사진처럼 쓴다 | 사진 60장 × 증강 10가지 = 사실상 600가지 | 같은 사진을 두 번 보지 않게 해 외우기 어렵게 한다 | 이미지처럼 "바꿔도 정답이 같은" 데이터 | 트랙 A 미세 조정, [오차 분석 후 처방](#트랙-a-few-shot-전이-학습). 트랙 B에는 쓰지 않음([이유](reports/leakage.md#시계열-증강-명세-주의-사항)) |
+| **층 얼리기(동결)** | 사전 학습 층의 `requires_grad = False` | LP는 학습 파라미터가 11,179,590개 → 3,078개(약 3,600분의 1) | 바꿀 수 있는 것을 줄여 외울 여지를 줄인다. 사전 학습 특징을 그대로 지킨다 | 데이터가 아주 적을 때 | 트랙 A: K=5에서 LP 0.621 > FT 0.578·0.583 |
+| **Label smoothing** | 정답 확률 목표를 1 대신 1 − ε + ε/C, 나머지는 ε/C로 | ε = 0.1, 6품종이면 목표가 정답 0.917, 나머지 각 0.017 | 정답에 100% 확신하지 않게 해 점수(logit)가 끝없이 커지는 것을 막는다 | 클래스가 많고 학습을 오래 할 때(대규모 이미지 분류) | 이 실험에서만 시험 |
+| **기울기 클리핑** (규제라기보다 안정화) | 기울기 전체 길이가 1.0을 넘으면 같은 비율로 줄인다 | 길이 4인 기울기 → 4분의 1로 | 한 번에 너무 큰 걸음을 막는다(RNN 기울기 폭발) | RNN, 학습이 출렁일 때 | 트랙 B 모든 실험 |
+
+### 비교 실험
+
+**설정**: 트랙 A의 Linear Probing(얼린 ResNet18이 만든 512차원 특징 + fc 512→6)에서 규제를 하나씩 바꿨다. LP는 한 번 학습이 1초 안팎이라 규제 7가지(그중 4종은 세기 3가지씩) × 시드 5개 × K 2개, 모두 150번을 돌릴 수 있다(약 2분 30초, 대부분 증강 특징 계산).
+- Train/Validation/Test는 기존과 같다. 시드(0~4)는 가중치 초기값, 미니배치 순서, Dropout, 증강 선택만 바꾼다.
+- Adam(학습률 0.003), 배치 16, 60 epoch. "조기 종료"만 Validation Loss가 가장 낮은 epoch를 쓰고, 나머지는 모두 60번째 epoch를 써서 효과가 조기 종료와 섞이지 않게 했다.
+- **세기는 Validation 정확도(시드 5개 평균)로 고르고, Test는 고른 뒤에만 봤다.** 기존 실험 숫자는 바꾸지 않았다.
+
+| 규제 | 시도한 세기 | K=10: 고른 값 | K=10 Test | 없음 대비 | K=40: 고른 값 | K=40 Test | 없음 대비 |
+|---|---|---|---|---|---|---|---|
+| 없음 | - | - | 0.735 ± 0.002 | - | - | 0.841 ± 0.001 | - |
+| L2 (Adam) | 0.001, 0.01, 0.1 | 0.1 | 0.733 ± 0.003 | −0.20 ± 0.15%p | 0.001 | 0.841 ± 0.001 | +0.00 ± 0.05%p |
+| AdamW | 0.1, 1, 10 | 1 | 0.741 ± 0.003 | +0.57 ± 0.35%p | 0.1 | 0.843 ± 0.001 | +0.17 ± 0.12%p |
+| Dropout (특징에) | 0.2, 0.5, 0.8 | 0.2 | 0.730 ± 0.004 | −0.50 ± 0.25%p | 0.5 | 0.837 ± 0.004 | −0.40 ± 0.48%p |
+| Label smoothing | 0.05, 0.1, 0.2 | 0.05 | 0.720 ± 0.002 | **−1.51 ± 0.14%p** | 0.05 | 0.816 ± 0.003 | **−2.48 ± 0.33%p** |
+| 조기 종료 | - | - | 0.738 ± 0.001 | +0.23 ± 0.19%p | - | **0.845 ± 0.001** | **+0.44 ± 0.16%p** |
+| 데이터 증강 (10가지) | - | - | **0.761 ± 0.003** | **+2.61 ± 0.37%p** | - | 0.837 ± 0.005 | −0.37 ± 0.56%p |
+
+값은 시드 5개의 평균 ± 표준오차(표준편차 ÷ √5)다. "없음 대비"는 같은 시드끼리 뺀 차이의 평균 ± 표준오차다.
+
+![규제 종류별 비교](figures/reg_comparison.png)
+
+**결과에서 배운 것**
+
+- **데이터가 가장 적을 때(K=10, 60장) 가장 효과가 큰 규제는 데이터 증강이었다(+2.61%p).** 그림 오른쪽에서도 증강(빨강)만 Validation Loss가 뚜렷이 낮다. 사진 60장으로는 어떤 가중치 규제로도 Train 정확도 1.000을 막지 못했지만, 증강은 "다른 사진"을 보여 줘 일반화 자체를 늘린다.
+- **데이터가 늘면(K=40) 증강 효과가 사라지고 조기 종료가 가장 나았다(+0.44%p, 평균 20번째 epoch).** 240장이면 원본만으로도 꽤 다양해서, 증강한 사진이 원본 특징과 조금 다른 분포가 되는 손해가 이득과 비슷해진 것으로 보인다(원인은 따로 확인하지 않음).
+- **가중치 규제(L2, AdamW)와 Dropout은 ±0.6%p 안이었다.** 분류기 하나(파라미터 3,078개)만 학습하는 LP는 이미 강하게 규제된 상태라 더 누를 여지가 작다. 너무 세게 걸면 오히려 나빴다(K=40, AdamW λ = 10: 0.780, Train 정확도도 0.907로 떨어짐 = High Bias 쪽으로 넘어감).
+- **Label smoothing은 두 K 모두에서 나빠졌다(−1.5, −2.5%p).** 가장 약한 0.05에서도 나빴다. 이 기법은 클래스가 많고 오래 학습하는 대규모 분류에서 주로 쓰이는데, 6품종·60~240장·분류기 하나만 학습하는 이 설정에는 맞지 않았다. 정확한 원인은 따로 확인하지 않았다.
+- **Validation으로 고른 값이 Test에서도 최선은 아니었다.** K=10에서 L2는 λ = 0.1이 Validation 0.823으로 가장 높아 골랐지만, Test는 λ = 0.01(0.736)보다 낮은 0.733이었다. Validation 300장의 정확도 82%는 사진 표본 때문에 ±2.2%p쯤 흔들리므로(이항 표준오차 √(0.82 × 0.18 ÷ 300)), 1%p 안팎의 Validation 차이로는 세기를 확실히 고를 수 없다.
+- **불확실성을 정직하게 보면**: 위 ±는 시드(초기값·순서)에 따른 흔들림만 잰 것이다. Test 597장 자체도 표본이라 정확도 0.74~0.84는 ±1.5~1.8%p쯤 흔들린다. 같은 Test 사진에서 비교한 차이라 이 흔들림이 차이에 그대로 더해지지는 않지만, 다른 고양이 사진에서도 같은 순서가 나올지는 이 실험만으로 장담할 수 없다. 표준오차의 2배를 넘는 차이(K=10 증강 +2.61 ± 0.37, 두 K의 label smoothing, K=40 조기 종료 +0.44 ± 0.16)만 "효과가 있다/없다"고 말할 수 있다.
+- **층 얼리기도 규제다.** 기존 실험에서 K=5(30장)일 때 학습 파라미터를 3,078개로 줄인 LP가 Test 0.621로, 840만~1,120만 개를 학습한 FT(0.578, 0.583)보다 높았다([트랙 A](#트랙-a-few-shot-전이-학습)). 데이터가 적을수록 "덜 바꾸게 하는 것"이 강한 규제가 된다.
+
+**언제 무엇을 쓰나** (이 과제에서 확인한 것 + 실무 관례)
+- 이미지가 아주 적다 → **데이터 증강**과 **층 얼리기**부터.
+- 데이터가 조금 있다 → **조기 종료**는 거의 공짜이니 늘 쓴다.
+- Adam으로 가중치를 줄이고 싶다 → L2보다 **AdamW**. 세기는 Validation으로 고르되, 1%p 안팎 차이는 믿지 않는다.
+- 큰 은닉층이 있다 → **Dropout**(트랙 B v4처럼 큰 LSTM에서 과적합을 없앴다).
+- 클래스가 많고 학습이 길다 → **Label smoothing**을 시험해 볼 만하지만, 작은 Few-shot 분류에서는 이 실험처럼 손해일 수 있다.
+
 ## 누수 방지
 
 > 자세한 내용: [reports/leakage.md](reports/leakage.md) · 검사 로그: [logs/leakage_check.log](logs/leakage_check.log)
@@ -374,6 +450,8 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 | [figures/arch_track_a_resnet18.png](figures/arch_track_a_resnet18.png) | 트랙 A 모델 구조 (ResNet18, 얼린 층과 학습한 층, 전략별 학습 범위) |
 | [figures/arch_track_b_lstm.png](figures/arch_track_b_lstm.png) | 트랙 B 모델 구조 (시간 방향으로 펼친 LSTM, v0~v4 설정표) |
 | [figures/arch_bonus_lstm_attention.png](figures/arch_bonus_lstm_attention.png) | 보너스 2 모델 구조 (LSTM + Additive Attention) |
+| [figures/reg_comparison.png](figures/reg_comparison.png) | 규제 종류별 Test 정확도와 Validation Loss 곡선 |
+| [figures/activations.png](figures/activations.png) | 활성화 함수의 모양과 autograd 미분 |
 
 ## 보너스 1: Hyperparameter Tuning
 
@@ -420,6 +498,33 @@ LSTM의 모든 시점 은닉 상태에 점수 eᵢ = vᵀ tanh(W hᵢ)를 매긴
 - **LSTM이 RNN보다 긴 수열에 강한 이유**도 여기서 보인다. RNN은 60걸음에서 이미 실패했지만 LSTM은 60걸음까지 버텼다. 기억 칸(cell state)이 덧셈으로 이어져 기울기가 덜 사라지기 때문이다([STUDY.md 7단계](STUDY.md#7단계-rnn-lstm-gru)).
 - **AAPL**에서는 창을 늘려도, Attention을 붙여도 Naive를 넘지 못했다. 평균 Attention 가중치는 모든 날에 거의 균등했다(그림 (라)에서 점선 1/창 길이 근처). 가져올 정보가 없으면 Attention도 고를 것이 없다.
 
+## 활성화 함수의 모양과 쓰임
+
+> 코드: [src/draw_activations.py](src/draw_activations.py) · 로그: [logs/draw_activations.log](logs/draw_activations.log)
+
+![활성화 함수의 모양과 미분](figures/activations.png)
+
+실선이 함수, 점선이 미분이다. 미분은 손으로 쓴 식이 아니라 PyTorch autograd(`backward()`)로 구한 값이다.
+
+**왜 활성화 함수가 필요한가**: 활성화 없이 선형 층만 쌓으면 아무리 깊어도 선형 층 하나와 같다. 예를 들어 2배 한 뒤 다시 3배 하면 6배 한 번과 같다. 활성화가 중간에서 값을 "꺾어" 줘야 고양이 품종처럼 복잡한 경계를 배울 수 있다.
+
+**미분 모양이 학습을 정한다**: 역전파에서 기울기는 층(또는 RNN의 시점)을 지날 때마다 활성화의 미분이 곱해진다. Sigmoid 미분의 최댓값은 0.25라, 10번 지나면 많아야 0.25¹⁰ ≈ 0.000001배(100만분의 1)로 줄어든다(그림 오른쪽 아래). Tanh와 ReLU는 최댓값이 1이다. 그래서 은닉층에는 ReLU를, 게이트처럼 "0~1 비율"이 필요한 곳에만 Sigmoid를 쓴다.
+
+| 함수 | 식 | 출력 범위 | 미분 최댓값 (autograd) | 이 과제에서 쓰는 곳 | 왜 여기에 쓰나 |
+|---|---|---|---|---|---|
+| **ReLU** | max(0, x) | 0 ~ ∞ | 1 (x > 0), 0 (x ≤ 0) | 트랙 A: ResNet18의 conv1 뒤, 모든 BasicBlock 안(합성곱 → BN → ReLU) | 계산이 가장 싸고, 양수 쪽 미분이 정확히 1이라 18층을 지나도 기울기가 줄지 않는다. 음수를 0으로 만들어 "이 무늬가 없다"를 표현한다 |
+| **Sigmoid** σ | 1 / (1 + e⁻ˣ) | 0 ~ 1 | 0.25 (x = 0) | 트랙 B: LSTM의 입력 문 i·망각 문 f·출력 문 o, GRU의 리셋 문 r·갱신 문 z | 게이트는 "얼마나 통과시킬지"를 곱하는 **비율**이라 0(닫힘)~1(열림) 사이여야 한다. 예: f = 0.9면 어제 기억의 90%를 남긴다. 음수나 1보다 큰 값이 나오면 기억을 뒤집거나 키워 버린다 |
+| **Tanh** | (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ) | −1 ~ 1 | 1 (x = 0) | 트랙 B: LSTM의 후보값 g와 출력 tanh(c), GRU의 후보값 h̃, 일반 RNN의 은닉 상태. 보너스 2: Attention 점수 vᵀ tanh(W h) | 후보값은 기억에 **더하거나 빼야** 하므로 부호가 있어야 한다(−1 ~ 1). 0을 중심으로 대칭이라 학습이 고르고, 범위가 정해져 있어 매일 더해도 값이 폭발하지 않는다 |
+| **Softmax** | eᶻⁱ / Σⱼ eᶻʲ | 각 0 ~ 1, 합 1 | 0.25 (그림: 3개 중 첫째, 나머지 점수 0) | 트랙 A: 6품종 점수 → 확률(평가할 때 `softmax`, 학습은 `CrossEntropyLoss`가 내부에서 처리). 보너스 2: 점수 eᵢ → 가중치 aᵢ | 여러 점수를 **합이 1인 확률·비율**로 바꾼다. 큰 점수를 더 크게 강조한다 |
+| **항등 (활성화 없음)** | x | −∞ ~ ∞ | 1 | 트랙 B 출력층: FC 32→1이 낸 값을 그대로 "내일 수익률"로 쓴다 | 회귀는 음수도 양수도 나와야 하므로 범위를 자르면 안 된다 |
+
+**LSTM 게이트가 Sigmoid이고 후보값이 Tanh인 이유를 숫자로**: 기억 칸은 c(t) = f ⊙ c(t−1) + i ⊙ g다.
+- 망각 문 f와 입력 문 i는 Sigmoid라 0~1이다. f = 0.9, i = 0.2면 "어제 기억 90% + 오늘 후보 20%"처럼 **섞는 비율**이 된다.
+- 후보값 g는 Tanh라 −1~1이다. g = −0.8이면 기억을 **줄이는** 방향, g = 0.8이면 **늘리는** 방향이다. Sigmoid(0~1)였다면 기억을 늘리기만 할 수 있다.
+- 출력은 h = o ⊙ tanh(c)다. 기억 c가 여러 날 쌓여 3이 되어도 tanh(3) ≈ 0.995라, 밖으로 내보내는 값은 −1~1로 유지된다.
+
+**이 과제 결과와 연결**: 보너스 2의 Adding Problem에서 게이트가 없는 일반 RNN(tanh만 매일 곱해짐)은 길이 60에서 실패했고(Test MSE 0.155), Sigmoid 게이트와 덧셈 기억 칸이 있는 LSTM은 성공했다(0.002). Tanh 미분(최대 1, 대부분 1보다 작음)을 60번 곱하면 기울기가 사라지지만, LSTM 기억 칸은 망각 문 f를 곱할 뿐이라 f가 1에 가까우면 기울기가 남는다([LSTM/GRU를 쓴 이유](reports/baseline_comparison.md#왜-일반-rnn이-아니라-lstmgru를-썼나)).
+
 ## 실제 프레임워크와 비교
 
 > 코드: [src/compare_frameworks.py](src/compare_frameworks.py) · 로그: [logs/compare_frameworks.log](logs/compare_frameworks.log) · 숫자: `results/compare_frameworks.json`
@@ -465,6 +570,118 @@ uv run --with statsmodels python src/compare_frameworks.py
 - **`torch.optim.AdamW`**: L2 규제를 기울기에 더하지 않고 가중치에서 직접 빼는 "분리된 weight decay"다. Adam에 L2를 더하는 방식은 적응 학습률 때문에 규제 세기가 파라미터마다 달라지는데, AdamW는 그 문제를 피한다. 트랙 B의 `torch.optim.Adam(weight_decay=...)`는 L2를 기울기에 더하는 쪽이다.
 - **`nn.utils.clip_grad_norm_`**: 모든 파라미터의 기울기를 한 벡터로 보고 길이(노름)가 1.0을 넘으면 같은 비율로 줄인다. RNN의 기울기 폭발을 막는다.
 
+## 관련 논문
+
+이 과제에서 쓴 모델과 방법의 원 논문을 정리했다. 숫자는 모두 원문(arXiv, 학술지 PDF, 공식 문서)에서 직접 확인한 것이고, 확인하지 못한 것은 쓰지 않았다.
+
+### ResNet: 층을 깊게 쌓아도 학습이 되게 한 지름길 연결
+
+**논문**: K. He, X. Zhang, S. Ren, J. Sun 2016, *Deep Residual Learning for Image Recognition* (CVPR, arXiv 1512.03385). 숫자는 arXiv v1 기준이다.
+
+**문제(degradation)**: 층을 더 쌓으면 더 좋아져야 할 것 같은데, 그냥 쌓은 34층 신경망은 18층보다 오히려 나빴다. 논문은 34층이 Train 오류부터 더 높다는 점을 보였다. 외워서(과적합) 나빠진 것이 아니라 **학습 자체가 잘 안 된** 것이다.
+
+**아이디어**: 층이 출력 전체를 새로 만들지 않고 "입력에 더할 차이"만 배우게 한다. 출력 = 입력 + F(입력)이다. F가 0이면 입력이 그대로 지나가므로, 층을 더 쌓아도 최소한 얕은 모델보다 나빠지지 않는다. 이 그대로 지나가는 길을 지름길(shortcut) 연결이라 한다. 이 과제 ResNet18의 BasicBlock(합성곱 두 번 + 지름길)이 바로 이것이다.
+
+| ImageNet Validation top-1 오류 (10-crop, Table 2) | 그냥 쌓음 (plain) | ResNet |
+|---|---|---|
+| 18층 | 27.94% | 27.88% |
+| 34층 | 28.54% (18층보다 나쁨) | **25.03%** (18층보다 좋음) |
+
+- 18층에서는 둘이 비슷했고(논문은 ResNet이 더 빨리 수렴한다고 적었다), 34층에서 차이가 3.5%p로 벌어졌다.
+- 여러 ResNet을 합친 앙상블은 ImageNet Test top-5 오류 3.57%로 ILSVRC 2015 분류 1위를 했다.
+- 이 과제에서 쓴 torchvision `ResNet18_Weights.IMAGENET1K_V1`은 공식 문서 기준 ImageNet top-1 정확도 69.758%, top-5 89.078%, 파라미터 11,689,512개다. 마지막 fc(1000종)를 6품종용으로 바꾸면 이 과제의 11,179,590개가 된다.
+- 그림의 층 이름은 이 논문 Table 1의 단계 이름(conv1, conv2_x ~ conv5_x, average pool, fc)과 torchvision 모듈 이름(conv1, bn1, relu, maxpool, layer1~layer4, avgpool, fc)을 따랐다.
+
+### 전이 학습: 앞쪽 층은 어디에나 쓸모 있다
+
+**논문**: J. Yosinski, J. Clune, Y. Bengio, H. Lipson 2014, *How transferable are features in deep neural networks?* (NIPS, arXiv 1411.1792).
+
+**실험**: ImageNet 1000종을 500종씩 두 묶음(A, B)으로 나눠 각각 신경망을 학습한 뒤, A 신경망의 앞쪽 n개 층을 B 문제에 옮겨 쓰면 얼마나 잘 되는지 층마다 쟀다(기준 신경망의 top-1 정확도 0.625).
+
+**발견**
+1. **첫 층의 특징은 어디에나 쓸모 있다**(일반적이다). 선, 색 경계처럼 어떤 사진에도 있는 것을 찾기 때문이다.
+2. 옮겨 쓴 성능이 떨어지는 원인은 두 가지다. (가) 뒤쪽 층일수록 원래 문제에 특화되어 있다. (나) 서로 맞춰 학습된 가운데 층을 중간에서 잘라 내면 최적화가 어려워진다.
+3. **옮겨 온 층을 다시 미세 조정하면, 처음부터 학습한 것보다 일반화가 좋아진다.** 층 1~7에 걸쳐 평균 1.6%(5층 이상 남기면 2.1%) 높았고, 이 이득은 미세 조정을 오래 해도 남았다.
+4. 두 문제가 비슷할수록 잘 옮겨진다. 마지막 층까지 옮기면 정확도가 비슷한 문제는 8%, 다른 문제(사람이 만든 물체 vs 자연물)는 25% 떨어졌다.
+
+**이 과제와 연결**: ImageNet 1000종에는 집고양이 종류가 5개(tabby, tiger cat, Persian cat, Siamese cat, Egyptian cat) 들어 있어, 고양이 품종 분류는 "비슷한 문제"다. 그래서 몸통을 모두 얼린 LP만으로도 K=40에서 Test 0.834가 나왔다. 처음부터 학습(Scratch)한 0.531보다 30%p 높다. 데이터가 10장 이상이면 뒤쪽 층(layer4)이나 전체를 미세 조정한 쪽이 더 좋았던 것은 발견 3과 같은 방향이다.
+
+### Oxford-IIIT Pet: 이 과제 데이터의 원 논문
+
+**논문**: O. M. Parkhi, A. Vedaldi, A. Zisserman, C. V. Jawahar 2012, *Cats and Dogs* (CVPR).
+
+- 사진 7,349장, 37품종(개 25, 고양이 12), 품종마다 약 200장이다. 원 논문은 품종마다 Train 50, Validation 50, Test 100장으로 나눴다.
+- **방법**: 딥러닝 이전 방식이다. 얼굴 모양 모델(deformable part model)과 털 무늬 특징(bag-of-words)을 SVM으로 분류했다.
+- **결과**: 37품종 전체 평균 정확도는 자동 분할을 쓰면 56.68%, 정답 분할(사람이 그린 배경 마스크)을 쓰면 59.21%였다. 고양이·개를 알려 준 상태에서 고양이 12품종만 가르면 63.48%(정답 분할 사용 시 66.07%)였다.
+
+**이 과제와 비교할 때 주의**: 이 과제는 고양이 6품종(그중 3쌍은 일부러 비슷한 품종)이고 품종당 Train이 5~40장이라, 원 논문의 12품종·50장과 문제가 다르다. 직접 비교할 수는 없지만, 사전 학습 CNN이 품종 수가 절반인 문제에서 83~85%(LP 0.834, 미세 조정 0.844~0.846)를 낸 것은 2012년 손으로 설계한 특징 방식과의 차이를 짐작하게 한다.
+
+### LSTM과 Adding Problem
+
+**논문**: S. Hochreiter, J. Schmidhuber 1997, *Long Short-Term Memory* (Neural Computation 9(8)).
+
+**아이디어(constant error carousel)**: 자기 자신에게 가중치 1.0으로 이어진 칸은 값이 그대로 유지되어, 오차도 줄지 않고 먼 과거까지 흘러간다. 논문은 이 칸을 "constant error carousel"(일정한 오차가 도는 회전목마)이라 불렀다. 이 칸에 입력 문과 출력 문을 달아 "언제 쓰고 언제 읽을지"를 배우게 한 것이 LSTM이다.
+- **1997년 LSTM에는 망각 문이 없었다.** 망각 문은 F. A. Gers, J. Schmidhuber, F. Cummins의 기술 보고서 *Learning to Forget: Continual Prediction with LSTM*(IDSIA-01-99, 1999)이 추가했다. PyTorch `nn.LSTM`과 이 과제가 쓴 LSTM은 망각 문이 있는 형태다.
+
+**Adding Problem (논문 실험 4)**: 쌍(값, 표시)의 수열에서 값은 −1~1의 실수이고, 두 쌍에만 표시가 있다. 첫 표시는 앞 10쌍 안, 둘째는 앞 T/2−1쌍 안에 있다. 정답은 0.5 + (X1 + X2)/4이고, 마지막 출력의 오차가 0.04보다 작으면 맞힌 것으로 본다. 수열 길이는 T ~ T + T/10이다(Table 7, 가중치 93개, 10번 평균).
+
+| 최소 길이 T | 최소 시간 차 | 학습에 쓴 수열 수 | 2,560개 Test 수열 중 틀린 수 |
+|---|---|---|---|
+| 100 | 50 | 74,000 | 1 |
+| 500 | 250 | 209,000 | 0 |
+| 1000 | 500 | 853,000 | 1 |
+
+논문은 이 문제를 "다른 순환 신경망 알고리즘이 푼 적이 없는 종류"라고 적었다(다른 방법의 결과표는 없다).
+
+**이 과제와 연결**: 보너스 2의 Adding Problem은 이것을 단순하게 바꾼 것이다(값 0~1, 정답 = 두 값의 합, 표시는 앞쪽 절반과 뒤쪽 절반에 하나씩, MSE로 평가). 학습 수열 3,000개 × 최대 40 epoch로, 일반 RNN은 길이 60에서, LSTM은 길이 120에서 실패했다. 논문의 LSTM은 길이 1000도 풀었지만 수열 85만 개를 썼다. 이 과제의 LSTM이 120에서 실패한 것은 LSTM의 한계라기보다 학습량(최대 12만 번)과 설정 차이일 가능성이 크고, 같은 학습량에서 Attention은 세 길이를 모두 풀었다.
+
+### GRU: 문을 2개로 줄인 LSTM
+
+**논문**: K. Cho 외 2014, *Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation* (arXiv 1406.1078). 비교: J. Chung, C. Gulcehre, K. Cho, Y. Bengio 2014, *Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling* (arXiv 1412.3555).
+
+- Cho 외 2014는 번역 모델을 만들며 "LSTM에서 영감을 받은" 새 은닉 단위를 제안했다. **리셋 문 r**과 **갱신 문 z** 두 개로, 기억 칸과 은닉 상태를 하나로 합쳤다. 이 논문에는 "GRU"라는 이름이 없고, Chung 외 2014가 GRU라고 불렀다.
+- 식의 방향이 논문마다 다르다. Cho 외 2014와 PyTorch `nn.GRU`는 h(t) = z ⊙ h(t−1) + (1 − z) ⊙ h̃(t)로 **z가 1이면 어제를 유지**한다. Chung 외 2014는 h(t) = (1 − z) ⊙ h(t−1) + z ⊙ h̃(t)로 반대다. 이 저장소의 설명([리포트](reports/baseline_comparison.md#gru-문-2개로-줄인-lstm))은 Chung 외 2014의 방향으로 적었다. 둘은 z를 1 − z로 바꿔 부른 것일 뿐 같은 모델이다.
+- **Chung 외 2014의 결론**: 음악·음성 데이터에서 게이트가 있는 단위(LSTM, GRU)가 tanh 단위(일반 RNN)보다 분명히 좋았고, GRU는 LSTM과 "비슷했다". 둘 중 어느 것이 낫다는 결론은 내리지 못했다고 적었다.
+
+**이 과제와 연결**: AAPL에서 v2 LSTM(Test MAE 3.141)과 v2 GRU(3.132)는 거의 같았고, Adding Problem에서는 게이트가 없는 RNN만 길이 60에서 실패했다. Chung 외 2014의 결론과 같은 그림이다.
+
+### Attention: 먼 곳을 직접 보는 장치
+
+**논문**: D. Bahdanau, K. Cho, Y. Bengio 2015, *Neural Machine Translation by Jointly Learning to Align and Translate* (ICLR, arXiv 1409.0473).
+
+**문제**: 번역할 문장 전체를 고정된 길이의 벡터 하나에 눌러 담으면, 문장이 길수록 정보가 빠진다.
+
+**아이디어**: 번역할 단어마다 원문 단어 각각에 점수 e = vᵀ tanh(W s + U h)를 매기고, softmax로 가중치를 만들어 원문의 은닉 상태를 가중 평균한다. 이 과제의 `AdditiveAttention`이 이 식에서 질의 s(번역 중인 쪽의 상태)를 뺀 형태 vᵀ tanh(W h)다.
+
+| 영어→프랑스어 BLEU (Table 1) | 전체 문장 | 모르는 단어 없는 문장 |
+|---|---|---|
+| RNNencdec-50 (Attention 없음) | 17.82 | 26.71 |
+| RNNsearch-50 (Attention) | **26.75** | **34.16** |
+
+BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰 점수다. 논문 그림 2에서 Attention 없는 모델은 문장이 길수록 점수가 급격히 떨어졌지만, RNNsearch-50은 50단어 이상 문장에서도 떨어지지 않았다.
+
+**이 과제와 연결**: Adding Problem 길이 120에서 LSTM은 실패하고(Test MSE 0.158) LSTM+Attention은 풀었다(0.0001). "길수록 무너진다 → Attention이 막는다"는 논문의 발견이 작은 문제에서도 그대로 보였다. 반대로 AAPL 수익률에서는 효과가 없었다. 가져올 정보가 없으면 Attention도 고를 것이 없다.
+
+### Random Search: 격자보다 무작위가 나은 이유
+
+**논문**: J. Bergstra, Y. Bengio 2012, *Random Search for Hyper-Parameter Optimization* (JMLR 13:281–305).
+
+- **핵심 주장**: 같은 범위에서 무작위로 고르면 격자(grid)보다 "계산 시간의 일부만으로 같거나 더 좋은" 모델을 찾는다.
+- **이유(낮은 유효 차원)**: 결과를 정말 좌우하는 하이퍼파라미터는 보통 몇 개뿐이다. 격자는 값 3개 × 3개 = 9번을 해도 중요한 파라미터를 3가지 값으로만 보지만, 무작위 9번은 9가지 값으로 본다.
+- **숫자**: 신경망 실험(하이퍼파라미터 7개)에서 무작위 8번이 평균 100번짜리 격자와 같거나 더 좋았다(그림 5). 더 큰 범위에서는 32번이 있어야 격자를 꾸준히 이겼다. 심층 신경망(32차원 탐색 공간)에서는 7개 데이터 중 4개에서 같고 1개에서 더 좋았다.
+
+**이 과제와 연결**: 보너스 1에서 36번 탐색한 결과, Validation Loss를 좌우한 것은 weight decay(중요도 0.309)와 학습률(0.254) 두 개였고 층 수(0.028)·Dropout(0.078)은 거의 상관없었다. 논문의 "유효 차원이 낮다"는 설명과 맞는다.
+
+### 주가 예측에서 Naive(랜덤 워크)를 이기기 어려운 이유
+
+| 논문 | 무엇을 보였나 |
+|---|---|
+| E. F. Fama 1970, *Efficient Capital Markets: A Review of Theory and Empirical Work* (J. Finance 25(2)) | 과거 가격만 쓰는 검정(약형 효율성)에서 시장이 효율적이라는 가설에 반하는 "중요한 증거가 없다"고 정리했다. 과거 가격만으로는 미래 수익률을 거의 예측할 수 없다는 뜻이다. 다만 Fama도 이 가설이 문자 그대로 참이라고 보지는 않았다 |
+| R. A. Meese, K. Rogoff 1983, *Empirical exchange rate models of the seventies: Do they fit out of sample?* (J. International Economics 14) | 달러/파운드, 달러/마르크, 달러/엔 등 환율에서 1~12개월 예측 시 랜덤 워크가 "어떤 추정 모델만큼 잘 맞혔다". 경제 이론 모델은 실제 미래 값을 넣어 줘도 성능이 나빴다 |
+| S. Makridakis, E. Spiliotis, V. Assimakopoulos 2018, *Statistical and Machine Learning forecasting methods: Concerns and ways forward* (PLoS ONE 13(3)) | M3 대회 월별 시계열 1,045개에서 머신러닝 방법이 통계 방법보다 모든 지표·기간에서 나빴다. 한 걸음 앞 sMAPE: ETS 7.19%, ARIMA 7.34%, Naive 2 8.59%, MLP 8.39%, RNN 9.48%, **LSTM 11.67%**. 논문은 LSTM이 "학습 데이터에는 더 잘 맞지만 예측은 더 나빴다"고 적었다(Naive 2는 계절성을 고려한 랜덤 워크다) |
+
+**이 과제와 연결**: AAPL 일봉에서 LSTM/GRU(3.132~3.141), 선형 회귀(3.139), ARIMA(3.116, [실제 프레임워크와 비교](#실제-프레임워크와-비교))가 모두 Naive(3.120)와 거의 같았다. Train에서는 Naive보다 Loss가 7% 낮았지만 Validation·Test에서는 사라졌다. Makridakis 외 2018의 "학습에는 더 맞지만 예측은 나쁘다"는 LSTM 관찰과 같은 현상이다. 딥러닝이 Naive를 이기지 못한 것은 모델을 잘못 만든 탓이라기보다, 과거 가격만으로는 예측할 신호가 거의 없는 데이터의 성질 때문이라고 보는 것이 이 논문들과 맞다.
+
 ## 명세에서 확인할 점
 
 - **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 처음에 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(`data/error_review/sheet_01~08.png`, 사진 위 파란 글씨)로 93건을 검토했고 고친 태그는 없었다(2026-12-04). 처음 판단을 AI가 했다는 점을 밝혀 둔다. 나중에 태그를 고친다면(`reports/error_analysis.md`는 자동으로 다시 만들어지지 않는다) `uv run python src/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
@@ -480,8 +697,17 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 - 과제 명세: [docs/A6-2.pdf](docs/A6-2.pdf)
 - Parkhi, O. M., Vedaldi, A., Zisserman, A., Jawahar, C. V. (2012). Cats and Dogs. CVPR. (Oxford-IIIT Pet, CC BY-SA 4.0)
-- He, K. et al. (2016). Deep Residual Learning for Image Recognition. CVPR. (ResNet)
-- Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation. (LSTM, Adding Problem)
-- Bahdanau, D., Cho, K., Bengio, Y. (2015). Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. (Additive Attention)
-- Bergstra, J., Bengio, Y. (2012). Random Search for Hyper-Parameter Optimization. JMLR.
+- He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR. https://arxiv.org/abs/1512.03385 (ResNet)
+- torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
+- Yosinski, J., Clune, J., Bengio, Y., Lipson, H. (2014). How transferable are features in deep neural networks? NIPS. https://arxiv.org/abs/1411.1792
+- Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. (LSTM, Adding Problem)
+- Gers, F. A., Schmidhuber, J., Cummins, F. (1999). Learning to Forget: Continual Prediction with LSTM. Technical Report IDSIA-01-99. (망각 문)
+- Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078 (GRU)
+- Chung, J., Gulcehre, C., Cho, K., Bengio, Y. (2014). Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling. https://arxiv.org/abs/1412.3555
+- Bahdanau, D., Cho, K., Bengio, Y. (2015). Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. https://arxiv.org/abs/1409.0473 (Additive Attention)
+- Bergstra, J., Bengio, Y. (2012). Random Search for Hyper-Parameter Optimization. JMLR 13, 281–305. https://www.jmlr.org/papers/volume13/bergstra12a/bergstra12a.pdf
+- Fama, E. F. (1970). Efficient Capital Markets: A Review of Theory and Empirical Work. Journal of Finance 25(2), 383–417.
+- Meese, R. A., Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? Journal of International Economics 14, 3–24.
+- Makridakis, S., Spiliotis, E., Assimakopoulos, V. (2018). Statistical and Machine Learning forecasting methods: Concerns and ways forward. PLoS ONE 13(3): e0194889. https://doi.org/10.1371/journal.pone.0194889
+- Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NIPS. (구조 그림 방식)
 - yfinance (Apache-2.0). AAPL 데이터는 Yahoo 약관에 따라 저장소에 올리지 않았다.
