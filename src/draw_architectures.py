@@ -80,15 +80,19 @@ def c_len(c):
 
 # --------------------------------------------------------------------------- 트랙 A
 RESNET = [  # (이름, H=W, C, 설명, LAYERS 안의 위치)
-    ("입력", 224, 3, "224×224×3\nImageNet 정규화", None),
-    ("conv1", 112, 64, "112×112×64\n7×7 conv, stride 2\n+ BN + ReLU", 0),
-    ("maxpool", 56, 64, "56×56×64\n3×3 max pool\nstride 2", 3),
-    ("layer1", 56, 64, "56×56×64\nBasicBlock ×2\n(3×3 conv ×4)", 4),
-    ("layer2", 28, 128, "28×28×128\nBasicBlock ×2\n(첫 conv stride 2)", 5),
-    ("layer3", 14, 256, "14×14×256\nBasicBlock ×2\n(첫 conv stride 2)", 6),
-    ("layer4", 7, 512, "7×7×512\nBasicBlock ×2\n(첫 conv stride 2)", 7),
+    ("Input", 224, 3, "224×224×3\nImageNet 정규화", None),
+    ("conv1", 112, 64, "112×112×64\n7×7 Conv, stride 2\n+ BN + ReLU", 0),
+    ("maxpool", 56, 64, "56×56×64\n3×3 MaxPool\nstride 2", 3),
+    ("layer1", 56, 64, "56×56×64\nBasicBlock ×2\n(3×3 Conv ×4)", 4),
+    ("layer2", 28, 128, "28×28×128\nBasicBlock ×2\n(첫 Conv stride 2)", 5),
+    ("layer3", 14, 256, "14×14×256\nBasicBlock ×2\n(첫 Conv stride 2)", 6),
+    ("layer4", 7, 512, "7×7×512\nBasicBlock ×2\n(첫 Conv stride 2)", 7),
 ]
 KERNELS = {"conv1": 7, "maxpool": 3, "layer1": 3, "layer2": 3, "layer3": 3, "layer4": 3}
+# 그림에 쓰는 층 이름: torchvision 모듈 이름을 그대로 쓰고, ResNet 논문(He et al. 2016) Table 1의 단계 이름을 괄호로 붙인다
+DISPLAY = {"Input": "Input", "conv1": "conv1\n(Conv + BN + ReLU)", "maxpool": "MaxPool\n(논문: conv2_x 첫 줄)",
+           "layer1": "layer1\n(conv2_x)", "layer2": "layer2\n(conv3_x)", "layer3": "layer3\n(conv4_x)",
+           "layer4": "layer4\n(conv5_x)"}
 
 
 def trainable(strategy, layer_index):
@@ -115,7 +119,7 @@ def draw_resnet(strategy="FT-layer4"):
         b.update(name=name, desc=desc)
         boxes.append(b)
         ax.text(x + t / 2 + h * 0.45 * DX, y - 0.35, desc, ha="center", va="top", fontsize=8.5)
-        ax.text(x + t / 2 + h * 0.45 * DX, y + h + h * 0.9 * DY + 0.25, name, ha="center", va="bottom",
+        ax.text(x + t / 2 + h * 0.45 * DX, y + h + h * 0.9 * DY + 0.25, DISPLAY[name], ha="center", va="bottom",
                 fontsize=10, fontweight="normal")
         x += t + h * 0.9 * DX + 2.2
 
@@ -132,14 +136,13 @@ def draw_resnet(strategy="FT-layer4"):
     last = boxes[-1]
     x0 = last["x"] + last["t"] + last["d"] * DX + 0.6
     arrow(ax, x0, 2.0, x0 + 1.4, 2.0)
-    ax.text(x0 + 0.7, 1.6, "전역 평균\n풀링", ha="center", va="top", fontsize=8)
     box(ax, x0 + 1.6, -1.4, 0.35, 6.8, 0.35, "white")  # 평균 풀링은 파라미터가 없다
     ax.text(x0 + 1.8, -1.75, "512", ha="center", va="top", fontsize=9)
-    ax.text(x0 + 1.8, 5.9, "avgpool\n(파라미터 없음)", ha="center", va="bottom", fontsize=9)
+    ax.text(x0 + 1.8, 5.9, "AvgPool\n(전역 평균,\n파라미터 없음)", ha="center", va="bottom", fontsize=9)
     arrow(ax, x0 + 2.3, 2.0, x0 + 3.7, 2.0, text="512→6")
     box(ax, x0 + 3.9, 0.9, 0.35, 2.2, 0.35, TRAINED)
     ax.text(x0 + 4.1, 0.55, "6", ha="center", va="top", fontsize=9)
-    ax.text(x0 + 4.1, 3.5, "fc\n(새로 만든\n분류기)", ha="center", va="bottom", fontsize=9)
+    ax.text(x0 + 4.1, 3.5, "Output\n(fc, 새로 만든\n분류기)", ha="center", va="bottom", fontsize=9)
     arrow(ax, x0 + 4.6, 2.0, x0 + 5.8, 2.0)
     ax.text(x0 + 5.9, 2.0, "softmax\n→ 6품종\n확률", ha="left", va="center", fontsize=9)
 
@@ -156,7 +159,7 @@ def draw_resnet(strategy="FT-layer4"):
     # 아래: 전략별 학습 범위 표
     tab = fig.add_axes([0.06, 0.03, 0.88, 0.24])
     tab.axis("off")
-    cols = ["conv1+BN", "maxpool", "layer1", "layer2", "layer3", "layer4", "fc (512→6)"]
+    cols = ["conv1 (Conv+BN)", "MaxPool", "layer1", "layer2", "layer3", "layer4", "Output (fc 512→6)"]
     col_idx = [0, 3, 4, 5, 6, 7, 10]
     names = ["LP", "FT-layer4", "FT-full", "Scratch"]
     n_params = {"LP": "3,078", "FT-layer4": "8,396,806", "FT-full": "11,179,590", "Scratch": "11,179,590"}
@@ -202,7 +205,7 @@ def draw_track_b():
     # (1) 입력 텐서: 창 W일 × 특성 F개
     b_in = box(ax, 0, 0.2, 0.9, s_len(W, 30, 5.0), 1.6, INPUT)
     ax.text(0.9, -0.3, f"입력 창\n{W}일 × {F}특성\n(Train 표준화)", ha="center", va="top", fontsize=9)
-    ax.text(1.1, 6.4, "입력", ha="center", fontsize=10)
+    ax.text(1.1, 6.4, "Input", ha="center", fontsize=10)
     feat_txt = "\n".join(FEATURES)
     ax.text(-0.9, 2.7, feat_txt, ha="right", va="center", fontsize=7.5, color="#555555")
 
@@ -210,7 +213,7 @@ def draw_track_b():
     xs = [4.0, 6.6, 9.2, 13.4, 16.0]
     labels = ["t-30", "t-29", "t-28", "t-2", "t-1"]
     for k, (xc, lb) in enumerate(zip(xs, labels)):
-        lstm_cell(ax, xc, 2.2, label=f"LSTM\n셀")
+        lstm_cell(ax, xc, 2.2, label="LSTM")
         ax.add_patch(Rectangle((xc + 0.35, -0.2), 0.6, 1.1, fc=INPUT, ec=EDGE, lw=0.8))
         ax.text(xc + 0.65, 0.35, f"x\n({F})", ha="center", va="center", fontsize=7)
         ax.text(xc + 0.65, -0.45, lb, ha="center", va="top", fontsize=8)
@@ -232,7 +235,7 @@ def draw_track_b():
     arrow(ax, 17.3, 2.85, 18.5, 2.85)
     arrow(ax, 19.2, 2.85, 20.9, 2.85, text=f"Dropout {cfg['dropout']}")
     box(ax, 21.0, 2.3, 0.35, 1.1, 0.35, TRAINED)
-    ax.text(21.2, 1.95, f"FC\n{H}→1", ha="center", va="top", fontsize=9)
+    ax.text(21.2, 1.95, f"Output\n(FC {H}→1)", ha="center", va="top", fontsize=9)
     arrow(ax, 21.6, 2.85, 23.0, 2.85)
     ax.text(23.1, 2.85, r"$\hat{r}(t)$" + "\n내일 로그 수익률\n(표준화 단위)", ha="left", va="center", fontsize=9)
     arrow(ax, 27.2, 2.85, 28.4, 2.85, text="역변환")
@@ -284,7 +287,7 @@ def draw_attention():
     cfg = EXPERIMENTS["v2 LSTM-수익률"]
     F, H = len(FEATURES), cfg["hidden"]
     fig, ax = plt.subplots(figsize=(17, 8.2))
-    ax.set_xlim(-0.5, 34)
+    ax.set_xlim(-2.2, 34)
     ax.set_ylim(-1.5, 11)
     ax.axis("off")
     xs = [1.0, 3.6, 6.2, 10.4, 13.0]
@@ -305,6 +308,8 @@ def draw_attention():
         ax.text(xc + 0.65, 5.8, f"e{lb}", ha="center", va="center", fontsize=8, zorder=4)
         arrow(ax, xc + 0.65, 4.85, xc + 0.65, 5.4)
     ax.text(8.6, 2.05, "· · ·", ha="center", va="center", fontsize=16)
+    for yy, lb in ((-0.1, "Input"), (2.05, "LSTM"), (5.8, "Attention\n(score)"), (8.0, "Softmax")):
+        ax.text(0.3, yy, lb, ha="right", va="center", fontsize=9.5)
     ax.text(8.6, 5.8, "· · ·", ha="center", va="center", fontsize=16)
     ax.text(15.2, 5.8, r"$e_i = v^T \tanh(W h_i)$" + f"\nW: {H}×{H}, v: {H}→1", ha="left", va="center", fontsize=9)
 
@@ -327,10 +332,10 @@ def draw_attention():
     arrow(ax, 21.7, 8.0, 23.6, 6.2)
     arrow(ax, 21.7, 3.8, 23.6, 5.4)
     box(ax, 23.7, 4.6, 0.35, 2.4, 0.35, TRAINED)
-    ax.text(23.9, 7.4, f"이어 붙이기\n[context; h_T]\n({2 * H})", ha="center", va="bottom", fontsize=9)
+    ax.text(23.9, 7.4, f"Concat\n[context; h_T]\n({2 * H})", ha="center", va="bottom", fontsize=9)
     arrow(ax, 24.3, 5.8, 26.1, 5.8, text=f"Dropout {cfg['dropout']}")
     box(ax, 26.2, 5.3, 0.35, 1.0, 0.35, TRAINED)
-    ax.text(26.4, 4.95, f"FC\n{2 * H}→1", ha="center", va="top", fontsize=9)
+    ax.text(26.4, 4.95, f"Output\n(FC {2 * H}→1)", ha="center", va="top", fontsize=9)
     arrow(ax, 26.8, 5.8, 28.2, 5.8)
     ax.text(28.3, 5.8, r"$\hat{y}$" + "\n(AAPL: 내일 수익률,\nAdding Problem: 합)", ha="left", va="center", fontsize=9)
 
