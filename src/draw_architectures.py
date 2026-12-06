@@ -60,6 +60,7 @@ def project(ax, src, dst_box, frac=(0.45, 0.5)):
     for dy in (-0.12, 0.12):
         ax.plot([src[0], tx], [src[1] + dy, ty], color="#5B6B8C", lw=0.7, ls="--", zorder=4)
     ax.plot(tx, ty, "o", ms=2.5, color="#5B6B8C", zorder=5)
+    return tx, ty
 
 
 def arrow(ax, x0, y0, x1, y1, color=EDGE, lw=1.2, text=None, fs=8):
@@ -128,9 +129,12 @@ def draw_resnet(strategy="FT-layer4"):
         k = KERNELS[dst["name"]]
         kh = max(s_len(k), 0.35)
         p = kernel(ax, src, kh, kh * 0.9)
-        project(ax, p, dst)
-        ax.text(src["x"] + src["t"] * 0.2 + src["d"] * DX * 0.45, src["y"] + src["h"] * 0.35 - 0.3,
-                f"{k}×{k}", fontsize=7, color="#5B6B8C", ha="left", va="top")
+        tx, ty = project(ax, p, dst)
+        # 커널 크기는 상자 모서리와 겹치지 않게 상자 사이 빈칸의 투영선 위에 쓴다
+        gx = (src["x"] + src["t"] + src["d"] * DX + dst["x"]) / 2
+        gy = p[1] + (ty - p[1]) * (gx - p[0]) / (tx - p[0])
+        ax.text(gx, gy + 0.3, f"{k}×{k}", fontsize=8, color="#5B6B8C", ha="center", va="bottom", zorder=6,
+                bbox=dict(fc="white", ec="none", pad=0.6))
 
     # 평균 풀링 → fc (길고 얇은 상자)
     last = boxes[-1]
@@ -293,8 +297,8 @@ def draw_attention():
     xs = [1.0, 3.6, 6.2, 10.4, 13.0]
     labels = ["1", "2", "3", "T-1", "T"]
     for k, (xc, lb) in enumerate(zip(xs, labels)):
-        ax.add_patch(Rectangle((xc + 0.35, -0.6), 0.6, 1.0, fc=INPUT, ec=EDGE, lw=0.8))
-        ax.text(xc + 0.65, -0.1, f"x{lb}", ha="center", va="center", fontsize=8)
+        ax.add_patch(Rectangle((xc + 0.05, -0.6), 1.2, 1.0, fc=INPUT, ec=EDGE, lw=0.8))
+        ax.text(xc + 0.65, -0.1, rf"$x_{{{lb}}}$", ha="center", va="center", fontsize=10)
         arrow(ax, xc + 0.65, 0.4, xc + 0.65, 1.4)
         lstm_cell(ax, xc, 1.4)
         if k < len(xs) - 1 and k != 2:
