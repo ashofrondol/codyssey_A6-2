@@ -574,6 +574,8 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 이 과제에서 쓴 모델과 방법의 원 논문을 정리했다. 숫자는 모두 원문(arXiv, 학술지 PDF, 공식 문서)에서 직접 확인한 것이고, 확인하지 못한 것은 쓰지 않았다.
 
+논문마다 **원문에서** 칸에 핵심 문장을 영어 그대로 옮겼다(따옴표 안은 원문, 괄호 안은 위치). 아래에 우리말 뜻과 이 과제의 어디에 해당하는지를 적었다. 원문을 구하지 못했거나 글자를 읽을 수 없는 스캔본(Fama 1970, Gers 외 1999)은 인용하지 않았다.
+
 ### ResNet: 층을 깊게 쌓아도 학습이 되게 한 지름길 연결
 
 **논문**: K. He, X. Zhang, S. Ren, J. Sun 2016, *Deep Residual Learning for Image Recognition* (CVPR, arXiv 1512.03385). 숫자는 arXiv v1 기준이다.
@@ -592,6 +594,22 @@ uv run --with statsmodels python src/compare_frameworks.py
 - 이 과제에서 쓴 torchvision `ResNet18_Weights.IMAGENET1K_V1`은 공식 문서 기준 ImageNet top-1 정확도 69.758%, top-5 89.078%, 파라미터 11,689,512개다. 마지막 fc(1000종)를 6품종용으로 바꾸면 이 과제의 11,179,590개가 된다.
 - 그림의 층 이름은 이 논문 Table 1의 단계 이름(conv1, conv2_x ~ conv5_x, average pool, fc)과 torchvision 모듈 이름(conv1, bn1, relu, maxpool, layer1~layer4, avgpool, fc)을 따랐다.
 
+**원문에서**
+
+> "Unexpectedly, such degradation is not caused by overfitting, and adding more layers to a suitably deep model leads to higher training error" (Section 1)
+
+층을 더 쌓았더니 나빠진 원인이 과적합이 아니다. **Train 오류부터** 높아졌다. 외워서 나빠진 것이 아니라 학습(최적화)이 안 된 것이다.
+
+> "Instead of hoping each few stacked layers directly fit a desired underlying mapping, we explicitly let these layers fit a residual mapping." (Section 1)
+>
+> "if an identity mapping were optimal, it would be easier to push the residual to zero than to fit an identity mapping by a stack of nonlinear layers." (Section 1)
+
+층 몇 개가 원하는 함수 H(x)를 통째로 배우게 하지 않고, **차이 F(x) = H(x) − x만** 배우게 한다. 입력을 그대로 내보내는 것이 최선이라면, 비선형 층 여러 개로 "그대로 내보내기"를 흉내 내는 것보다 F를 0으로 만드는 것이 훨씬 쉽다.
+
+> "Identity shortcut connections add neither extra parameter nor computational complexity." (Section 1)
+
+입력을 그대로 더하는 지름길은 파라미터도 계산량도 늘리지 않는다. 다만 채널 수와 크기가 바뀌는 곳에서는 모양을 맞춰야 해서, torchvision ResNet18은 layer2~4의 첫 블록(3곳)에서만 1×1 합성곱 지름길(`downsample`)을 쓴다. 이 3곳의 파라미터는 173,824개로 전체 11,689,512개의 1.5%다.
+
 ### 전이 학습: 앞쪽 층은 어디에나 쓸모 있다
 
 **논문**: J. Yosinski, J. Clune, Y. Bengio, H. Lipson 2014, *How transferable are features in deep neural networks?* (NIPS, arXiv 1411.1792).
@@ -604,6 +622,20 @@ uv run --with statsmodels python src/compare_frameworks.py
 3. **옮겨 온 층을 다시 미세 조정하면, 처음부터 학습한 것보다 일반화가 좋아진다.** 층 1~7에 걸쳐 평균 1.6%(5층 이상 남기면 2.1%) 높았고, 이 이득은 미세 조정을 오래 해도 남았다.
 4. 두 문제가 비슷할수록 잘 옮겨진다. 마지막 층까지 옮기면 정확도가 비슷한 문제는 8%, 다른 문제(사람이 만든 물체 vs 자연물)는 25% 떨어졌다.
 
+**원문에서**
+
+> "first-layer features appear not to be specific to a particular dataset or task, but general in that they are applicable to many datasets and tasks." (Abstract)
+
+첫 층의 특징은 특정 데이터에 묶여 있지 않고 **어디에나** 쓸 수 있다(발견 1).
+
+> "Transferability is negatively affected by two distinct issues: (1) the specialization of higher layer neurons to their original task at the expense of performance on the target task, which was expected, and (2) optimization difficulties related to splitting networks between co-adapted neurons, which was not expected." (Abstract)
+
+옮겨 쓰기를 방해하는 원인은 둘이다. (1) 뒤쪽 층이 원래 문제에 특화된 것(예상한 결과), (2) 서로 맞춰 학습된 뉴런 사이를 잘라 낼 때 생기는 최적화 어려움(예상 못 한 결과)이다(발견 2).
+
+> "initializing a network with transferred features from almost any number of layers can produce a boost to generalization that lingers even after fine-tuning to the target dataset." (Abstract)
+
+옮겨 온 층으로 시작하면, 몇 개 층을 옮기든 **미세 조정 뒤에도 남는** 일반화 이득이 있다(발견 3).
+
 **이 과제와 연결**: ImageNet 1000종에는 집고양이 종류가 5개(tabby, tiger cat, Persian cat, Siamese cat, Egyptian cat) 들어 있어, 고양이 품종 분류는 "비슷한 문제"다. 그래서 몸통을 모두 얼린 LP만으로도 K=40에서 Test 0.834가 나왔다. 처음부터 학습(Scratch)한 0.531보다 30%p 높다. 데이터가 10장 이상이면 뒤쪽 층(layer4)이나 전체를 미세 조정한 쪽이 더 좋았던 것은 발견 3과 같은 방향이다.
 
 ### Oxford-IIIT Pet: 이 과제 데이터의 원 논문
@@ -613,6 +645,14 @@ uv run --with statsmodels python src/compare_frameworks.py
 - 사진 7,349장, 37품종(개 25, 고양이 12), 품종마다 약 200장이다. 원 논문은 품종마다 Train 50, Validation 50, Test 100장으로 나눴다.
 - **방법**: 딥러닝 이전 방식이다. 얼굴 모양 모델(deformable part model)과 털 무늬 특징(bag-of-words)을 SVM으로 분류했다.
 - **결과**: 37품종 전체 평균 정확도는 자동 분할을 쓰면 56.68%, 정답 분할(사람이 그린 배경 마스크)을 쓰면 59.21%였다. 고양이·개를 알려 준 상태에서 고양이 12품종만 가르면 63.48%(정답 분할 사용 시 66.07%)였다.
+
+**원문에서**
+
+> "The visual problem is very challenging as these animals, particularly cats, are very deformable and there can be quite subtle differences between the breeds." (Abstract)
+
+동물은 자세에 따라 모양이 크게 바뀌고(특히 **고양이**), 품종 사이 차이가 미묘해서 어렵다. 이 과제가 고양이 6품종, 그중 3쌍을 일부러 비슷한 품종으로 고른 것이 이 어려움을 겨냥한 것이다.
+
+> "The dataset contains about 200 images for each breed (which have been split randomly into 50 for training, 50 for validation, and 100 for testing)." (Section 2.1)
 
 **이 과제와 비교할 때 주의**: 이 과제는 고양이 6품종(그중 3쌍은 일부러 비슷한 품종)이고 품종당 Train이 5~40장이라, 원 논문의 12품종·50장과 문제가 다르다. 직접 비교할 수는 없지만, 사전 학습 CNN이 품종 수가 절반인 문제에서 83~85%(LP 0.834, 미세 조정 0.844~0.846)를 낸 것은 2012년 손으로 설계한 특징 방식과의 차이를 짐작하게 한다.
 
@@ -633,15 +673,43 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 논문은 이 문제를 "다른 순환 신경망 알고리즘이 푼 적이 없는 종류"라고 적었다(다른 방법의 결과표는 없다).
 
+**원문에서**
+
+> "LSTM can learn to bridge minimal time lags in excess of 1000 discrete-time steps by enforcing constant error flow through constant error carousels within special units. Multiplicative gate units learn to open and close access to the constant error flow." (Abstract)
+
+LSTM은 오차가 줄지 않고 흐르는 칸(constant error carousel)으로 **1000걸음 넘게 떨어진** 정보도 잇는다. 곱셈으로 작동하는 문(gate)이 이 흐름에 들어가고 나오는 것을 열고 닫는 법을 배운다.
+
+> "The difficult task in this section is of a type that has never been solved by other recurrent net algorithms." (Section 5.4)
+>
+> "At the end of each sequence, the task is to output the sum of the first components of those pairs that are marked by second components equal to 1.0." (Section 5.4.1)
+>
+> "the target is 0.5 + (X1 + X2)/4.0 (the sum X1 + X2 scaled to the interval [0, 1])." (Section 5.4.1)
+
+수열 끝에서 **표시된 두 값의 합**을 내는 문제이고, 정답은 그 합을 0~1로 줄인 값이다. 위 문단의 실험 설정은 이 절의 내용이다.
+
 **이 과제와 연결**: 보너스 2의 Adding Problem은 이것을 단순하게 바꾼 것이다(값 0~1, 정답 = 두 값의 합, 표시는 앞쪽 절반과 뒤쪽 절반에 하나씩, MSE로 평가). 학습 수열 3,000개 × 최대 40 epoch로, 일반 RNN은 길이 60에서, LSTM은 길이 120에서 실패했다. 논문의 LSTM은 길이 1000도 풀었지만 수열 85만 개를 썼다. 이 과제의 LSTM이 120에서 실패한 것은 LSTM의 한계라기보다 학습량(최대 12만 번)과 설정 차이일 가능성이 크고, 같은 학습량에서 Attention은 세 길이를 모두 풀었다.
 
 ### GRU: 문을 2개로 줄인 LSTM
 
 **논문**: K. Cho 외 2014, *Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation* (arXiv 1406.1078). 비교: J. Chung, C. Gulcehre, K. Cho, Y. Bengio 2014, *Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling* (arXiv 1412.3555).
 
-- Cho 외 2014는 번역 모델을 만들며 "LSTM에서 영감을 받은" 새 은닉 단위를 제안했다. **리셋 문 r**과 **갱신 문 z** 두 개로, 기억 칸과 은닉 상태를 하나로 합쳤다. 이 논문에는 "GRU"라는 이름이 없고, Chung 외 2014가 GRU라고 불렀다.
+- Cho 외 2014는 번역 모델을 만들며 LSTM에서 출발했지만 계산과 구현이 훨씬 간단한 새 은닉 단위를 제안했다. **리셋 문 r**과 **갱신 문 z** 두 개로, 기억 칸과 은닉 상태를 하나로 합쳤다. 이 논문에는 "GRU"라는 이름이 없고, Chung 외 2014가 GRU라고 불렀다.
 - 식의 방향이 논문마다 다르다. Cho 외 2014와 PyTorch `nn.GRU`는 h(t) = z ⊙ h(t−1) + (1 − z) ⊙ h̃(t)로 **z가 1이면 어제를 유지**한다. Chung 외 2014는 h(t) = (1 − z) ⊙ h(t−1) + z ⊙ h̃(t)로 반대다. 이 저장소의 설명([리포트](reports/baseline_comparison.md#gru-문-2개로-줄인-lstm))은 Chung 외 2014의 방향으로 적었다. 둘은 z를 1 − z로 바꿔 부른 것일 뿐 같은 모델이다.
 - **Chung 외 2014의 결론**: 음악·음성 데이터에서 게이트가 있는 단위(LSTM, GRU)가 tanh 단위(일반 RNN)보다 분명히 좋았고, GRU는 LSTM과 "비슷했다". 둘 중 어느 것이 낫다는 결론은 내리지 못했다고 적었다.
+
+**원문에서**
+
+> "we also propose a new type of hidden unit (f in Eq. (1)) that has been motivated by the LSTM unit but is much simpler to compute and implement." (Cho 외 2014, Section 2.3)
+
+> "In this formulation, when the reset gate is close to 0, the hidden state is forced to ignore the previous hidden state and reset with the current input only." (Cho 외 2014, Section 2.3)
+>
+> "On the other hand, the update gate controls how much information from the previous hidden state will carry over to the current hidden state. This acts similarly to the memory cell in the LSTM network and helps the RNN to remember longterm information." (Cho 외 2014, Section 2.3)
+
+**리셋 문**이 0에 가까우면 어제의 은닉 상태를 무시하고 오늘 입력만으로 새로 시작한다. **갱신 문**은 어제 상태를 오늘로 얼마나 넘길지 정하며, LSTM의 기억 칸 역할을 한다. LSTM의 기억 칸과 문 4개 대신 문 2개로 같은 일을 한다.
+
+> "Also, we found GRU to be comparable to LSTM." (Chung 외 2014, Abstract)
+>
+> "However, we could not make concrete conclusion on which of the two gating units was better." (Chung 외 2014, Section 6)
 
 **이 과제와 연결**: AAPL에서 v2 LSTM(Test MAE 3.141)과 v2 GRU(3.132)는 거의 같았고, Adding Problem에서는 게이트가 없는 RNN만 길이 60에서 실패했다. Chung 외 2014의 결론과 같은 그림이다.
 
@@ -660,6 +728,14 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰 점수다. 논문 그림 2에서 Attention 없는 모델은 문장이 길수록 점수가 급격히 떨어졌지만, RNNsearch-50은 50단어 이상 문장에서도 떨어지지 않았다.
 
+**원문에서**
+
+> "Cho et al. (2014b) showed that indeed the performance of a basic encoder–decoder deteriorates rapidly as the length of an input sentence increases." (Section 1)
+>
+> "we conjecture that the use of a fixed-length vector is a bottleneck in improving the performance of this basic encoder–decoder architecture, and propose to extend this by allowing a model to automatically (soft-)search for parts of a source sentence that are relevant to predicting a target word" (Abstract)
+
+문장이 길수록 성능이 **급격히** 떨어지는 원인을 고정 길이 벡터 하나에 다 눌러 담는 데서 찾았다. 그래서 단어를 낼 때마다 원문에서 필요한 부분을 **부드럽게(soft) 찾아보게** 했다. 점수 함수는 부록 A.1.2의 a(s_{i−1}, h_j) = v_aᵀ tanh(W_a s_{i−1} + U_a h_j)이고, 위의 e = vᵀ tanh(W s + U h)가 이 식이다.
+
 **이 과제와 연결**: Adding Problem 길이 120에서 LSTM은 실패하고(Test MSE 0.158) LSTM+Attention은 풀었다(0.0001). "길수록 무너진다 → Attention이 막는다"는 논문의 발견이 작은 문제에서도 그대로 보였다. 반대로 AAPL 수익률에서는 효과가 없었다. 가져올 정보가 없으면 Attention도 고를 것이 없다.
 
 ### Random Search: 격자보다 무작위가 나은 이유
@@ -670,6 +746,14 @@ BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰
 - **이유(낮은 유효 차원)**: 결과를 정말 좌우하는 하이퍼파라미터는 보통 몇 개뿐이다. 격자는 값 3개 × 3개 = 9번을 해도 중요한 파라미터를 3가지 값으로만 보지만, 무작위 9번은 9가지 값으로 본다.
 - **숫자**: 신경망 실험(하이퍼파라미터 7개)에서 무작위 8번이 평균 100번짜리 격자와 같거나 더 좋았다(그림 5). 더 큰 범위에서는 32번이 있어야 격자를 꾸준히 이겼다. 심층 신경망(32차원 탐색 공간)에서는 7개 데이터 중 4개에서 같고 1개에서 더 좋았다.
 
+**원문에서**
+
+> "This paper shows empirically and theoretically that randomly chosen trials are more efficient for hyper-parameter optimization than trials on a grid." (Abstract, p. 281)
+>
+> "random search is more efficient than grid search in high-dimensional spaces because functions Ψ of interest have a low effective dimensionality; essentially, Ψ of interest are more sensitive to changes in some dimensions than others" (Section 1, p. 283)
+
+무작위 탐색이 격자보다 효율적인 이유는 결과(Ψ)가 **일부 하이퍼파라미터에만 민감하기** 때문이다(낮은 유효 차원).
+
 **이 과제와 연결**: 보너스 1에서 36번 탐색한 결과, Validation Loss를 좌우한 것은 weight decay(중요도 0.309)와 학습률(0.254) 두 개였고 층 수(0.028)·Dropout(0.078)은 거의 상관없었다. 논문의 "유효 차원이 낮다"는 설명과 맞는다.
 
 ### 주가 예측에서 Naive(랜덤 워크)를 이기기 어려운 이유
@@ -678,7 +762,21 @@ BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰
 |---|---|
 | E. F. Fama 1970, *Efficient Capital Markets: A Review of Theory and Empirical Work* (J. Finance 25(2)) | 과거 가격만 쓰는 검정(약형 효율성)에서 시장이 효율적이라는 가설에 반하는 "중요한 증거가 없다"고 정리했다. 과거 가격만으로는 미래 수익률을 거의 예측할 수 없다는 뜻이다. 다만 Fama도 이 가설이 문자 그대로 참이라고 보지는 않았다 |
 | R. A. Meese, K. Rogoff 1983, *Empirical exchange rate models of the seventies: Do they fit out of sample?* (J. International Economics 14) | 달러/파운드, 달러/마르크, 달러/엔 등 환율에서 1~12개월 예측 시 랜덤 워크가 "어떤 추정 모델만큼 잘 맞혔다". 경제 이론 모델은 실제 미래 값을 넣어 줘도 성능이 나빴다 |
-| S. Makridakis, E. Spiliotis, V. Assimakopoulos 2018, *Statistical and Machine Learning forecasting methods: Concerns and ways forward* (PLoS ONE 13(3)) | M3 대회 월별 시계열 1,045개에서 머신러닝 방법이 통계 방법보다 모든 지표·기간에서 나빴다. 한 걸음 앞 sMAPE: ETS 7.19%, ARIMA 7.34%, Naive 2 8.59%, MLP 8.39%, RNN 9.48%, **LSTM 11.67%**. 논문은 LSTM이 "학습 데이터에는 더 잘 맞지만 예측은 더 나빴다"고 적었다(Naive 2는 계절성을 고려한 랜덤 워크다) |
+| S. Makridakis, E. Spiliotis, V. Assimakopoulos 2018, *Statistical and Machine Learning forecasting methods: Concerns and ways forward* (PLoS ONE 13(3)) | M3 대회 월별 시계열 1,045개에서 머신러닝 방법이 통계 방법보다 모든 지표·기간에서 나빴다. 한 걸음 앞 sMAPE: ETS 7.19%, ARIMA 7.34%, Naive 2 8.59%, MLP 8.39%, RNN 9.48%, **LSTM 11.67%**. 논문은 LSTM이 RNN·MLP 같은 단순한 신경망보다 "학습 데이터에는 더 잘 맞지만 예측은 더 나빴다"고 적었다(Naive 2는 계절성을 고려한 랜덤 워크다) |
+
+**원문에서**
+
+> "We find that a random walk model performs as well as any estimated model at one to twelve month horizons for the dollar/pound, dollar/mark, dollar/yen and trade-weighted dollar exchange rates." (Meese & Rogoff 1983, Abstract, p. 3)
+>
+> "The structural models perform poorly despite the fact that we base their forecasts on actual realized values of future explanatory variables." (Meese & Rogoff 1983, Abstract, p. 3)
+
+경제 이론 모델에 **실제 미래 값**을 넣어 줘도 랜덤 워크보다 낫지 않았다. 설명 변수를 알아도 환율은 예측되지 않았다는 뜻이다.
+
+> "Another interesting example could be the case of LSTM that compared to simpler NNs like RNN and MLP, report better model fitting but worse forecasting accuracy." (Makridakis 외 2018, p. 19)
+
+LSTM은 RNN·MLP 같은 단순한 신경망과 비교해 **학습 데이터에는 더 잘 맞지만 예측은 더 나빴다**.
+
+Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라 영어 문장을 직접 인용하지 않았다(표의 내용은 이전에 확인한 요지다).
 
 **이 과제와 연결**: AAPL 일봉에서 LSTM/GRU(3.132~3.141), 선형 회귀(3.139), ARIMA(3.116, [실제 프레임워크와 비교](#실제-프레임워크와-비교))가 모두 Naive(3.120)와 거의 같았다. Train에서는 Naive보다 Loss가 7% 낮았지만 Validation·Test에서는 사라졌다. Makridakis 외 2018의 "학습에는 더 맞지만 예측은 나쁘다"는 LSTM 관찰과 같은 현상이다. 딥러닝이 Naive를 이기지 못한 것은 모델을 잘못 만든 탓이라기보다, 과거 가격만으로는 예측할 신호가 거의 없는 데이터의 성질 때문이라고 보는 것이 이 논문들과 맞다.
 
@@ -696,18 +794,18 @@ BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰
 ## 참고 자료와 출처
 
 - 과제 명세: [docs/A6-2.pdf](docs/A6-2.pdf)
-- Parkhi, O. M., Vedaldi, A., Zisserman, A., Jawahar, C. V. (2012). Cats and Dogs. CVPR. (Oxford-IIIT Pet, CC BY-SA 4.0)
+- Parkhi, O. M., Vedaldi, A., Zisserman, A., Jawahar, C. V. (2012). Cats and Dogs. CVPR. https://www.robots.ox.ac.uk/~vgg/publications/2012/parkhi12a/parkhi12a.pdf (Oxford-IIIT Pet, CC BY-SA 4.0)
 - He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR. https://arxiv.org/abs/1512.03385 (ResNet)
 - torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
 - Yosinski, J., Clune, J., Bengio, Y., Lipson, H. (2014). How transferable are features in deep neural networks? NIPS. https://arxiv.org/abs/1411.1792
-- Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. (LSTM, Adding Problem)
+- Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735 (LSTM, Adding Problem. 인용의 절 번호는 원문 기준)
 - Gers, F. A., Schmidhuber, J., Cummins, F. (1999). Learning to Forget: Continual Prediction with LSTM. Technical Report IDSIA-01-99. (망각 문)
 - Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078 (GRU)
 - Chung, J., Gulcehre, C., Cho, K., Bengio, Y. (2014). Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling. https://arxiv.org/abs/1412.3555
 - Bahdanau, D., Cho, K., Bengio, Y. (2015). Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. https://arxiv.org/abs/1409.0473 (Additive Attention)
 - Bergstra, J., Bengio, Y. (2012). Random Search for Hyper-Parameter Optimization. JMLR 13, 281–305. https://www.jmlr.org/papers/volume13/bergstra12a/bergstra12a.pdf
-- Fama, E. F. (1970). Efficient Capital Markets: A Review of Theory and Empirical Work. Journal of Finance 25(2), 383–417.
-- Meese, R. A., Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? Journal of International Economics 14, 3–24.
+- Fama, E. F. (1970). Efficient Capital Markets: A Review of Theory and Empirical Work. Journal of Finance 25(2), 383–417. https://doi.org/10.2307/2325486
+- Meese, R. A., Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? Journal of International Economics 14, 3–24. https://doi.org/10.1016/0022-1996(83)90017-X
 - Makridakis, S., Spiliotis, E., Assimakopoulos, V. (2018). Statistical and Machine Learning forecasting methods: Concerns and ways forward. PLoS ONE 13(3): e0194889. https://doi.org/10.1371/journal.pone.0194889
 - Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NIPS. (구조 그림 방식)
 - yfinance (Apache-2.0). AAPL 데이터는 Yahoo 약관에 따라 저장소에 올리지 않았다.
