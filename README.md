@@ -35,7 +35,7 @@
 
 | 항목 | 결과 |
 |---|---|
-| 트랙 A: LP vs Fine-tuning | K=5에서는 **LP**가 가장 좋고(Test 0.621, FT보다 3.8~4.3%p 높음), K≥10에서는 **Fine-tuning**이 앞선다. K=40 Test 정확도: LP 0.834, FT-layer4 0.844, FT-full 0.846 |
+| 트랙 A: LP vs Fine-tuning | 실행 1회 비교에서는 K=5에서 **LP**(Test 0.621, FT보다 3.8~4.3%p 높음), K≥10에서 Fine-tuning이 앞섰다. 그러나 그 LP에는 증강이 없었다. **LP에도 같은 증강을 넣고 시드 3개로 다시 재자** K=10에서 LP-aug 0.764 ± 0.008, FT-layer4 0.755 ± 0.002, FT-full 0.747 ± 0.016으로 **비슷했다**. K=20, 40에서도 LP-aug(0.827, 0.851)가 FT의 실행 1회 결과와 같거나 조금 높다 ([재실험](#재실험-lp에도-같은-증강을-넣으면)) |
 | 트랙 A: Scratch 대비 전이 학습 | K=40 Test 0.531 → 0.844 (**+31.3%p**). 전이 학습 K=10(0.772)이 Scratch K=40보다 높다 |
 | 트랙 A: 오차 분석 | 오분류 93건 전부 태깅. **클래스 유사성 60.2%**, 배경/잡음 16.1%, 모델 한계 12.9%, 데이터 품질 9.7%, 라벨 오류 1.1%. 신뢰도 0.9 이상으로 틀린 사진 37건 |
 | 트랙 A: 개선 | 고해상도(320) + 강한 증강. 시드 3개 평균 Test **0.828 ± 0.025 → 0.843 ± 0.006 (+1.5%p)**, Validation 0.859 → 0.891. 시드 간 흔들림이 4분의 1로 줄었다 |
@@ -152,6 +152,12 @@ uv run --with statsmodels python src/compare_frameworks.py
 uv run python src/experiment_regularization.py
 ```
 
+LP에 미세 조정과 같은 증강을 넣은 재실험(트랙 A):
+
+```bash
+uv run python src/lp_augment_experiment.py
+```
+
 ```bash
 uv run python src/draw_activations.py
 ```
@@ -160,6 +166,7 @@ uv run python src/draw_activations.py
 |---|---|
 | baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py, compare_frameworks.py, draw_activations.py | 각 30초 이내 |
 | experiment_regularization.py | 약 2분 30초 |
+| lp_augment_experiment.py | 약 54분 |
 | timeseries_rnn.py | 약 15~25분 |
 | hparam_search.py | 약 15분 |
 | attention_experiment.py | 약 10분 |
@@ -200,6 +207,7 @@ codyssey_A6-2/
 │   ├── draw_architectures.py   # 모델 구조 그림 3장 (AlexNet Figure 2 방식)
 │   ├── compare_frameworks.py   # 직접 만든 부분과 실제 라이브러리 비교 측정
 │   ├── experiment_regularization.py # 규제 종류·세기 비교 실험 (트랙 A LP, 시드 5개)
+│   ├── lp_augment_experiment.py # 트랙 A: LP에 FT와 같은 증강을 넣은 재실험 (시드 3개)
 │   └── draw_activations.py     # 활성화 함수 모양과 autograd 미분 그림
 ├── reports/
 │   ├── diagnosis.md            # 편향/분산 진단과 해결 전략
@@ -207,7 +215,7 @@ codyssey_A6-2/
 │   ├── error_tags.csv          # 태그 원본 (사람이 채우는 표)
 │   ├── baseline_comparison.md  # 베이스라인 vs 딥러닝 비교표와 개선율
 │   └── leakage.md              # 누수 방지 근거
-├── figures/                    # 그림 13장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 모델 구조 3장, 보조 3장, 보너스 2장)
+├── figures/                    # 그림 16장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 모델 구조 3장, 보조 3장, 보너스 2장, 추가 실험 3장)
 ├── logs/                       # 스크립트별 실행 로그
 ├── results/                    # 숫자 결과(JSON, CSV), 분할 목록, 예측값 (모델 가중치 .pt는 git 제외)
 ├── data/                       # 원본 데이터 (git 제외)
@@ -248,6 +256,71 @@ AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구�
 
 **층 이름 규칙**: torchvision 모듈 이름(conv1, layer1~layer4)을 그대로 쓰고 ResNet 논문 Table 1의 단계 이름(conv2_x~conv5_x)을 괄호로 붙였다. 일반 연산은 관례대로 Input, Conv, BN, ReLU, MaxPool, AvgPool, 시계열 모델은 Input, LSTM(GRU), Attention, Concat으로 쓰고, 마지막 층은 역할대로 Output이라 했다(계산은 fc·FC와 같다). 출력층 앞에 은닉 FC가 있으면 FC1, FC2로 번호를 붙이는 규칙인데, 이 과제 모델에는 은닉 FC가 없다.
 
+### 층별 역할: ResNet18이 사진을 처리하는 순서
+
+입력 224×224 사진 한 장이 지나가는 순서다. 모양은 (채널, 세로, 가로)이고, 파라미터 수와 모양은 torchvision으로 직접 세고 통과시켜 확인했다. 합성곱·풀링·BatchNorm·잔차 연결이 각각 무엇을 계산하는지는 [STUDY.md 4단계](STUDY.md#합성곱은-어떻게-계산하나)에 숫자 예시로 풀었다.
+
+| 단계 | 하는 일 | 출력 모양 | 수용 영역 | 파라미터 | 비중 | LP | FT-layer4 | FT-full |
+|---|---|---|---|---|---|---|---|---|
+| 입력 | ImageNet 평균·표준편차로 정규화한 RGB 사진 | 3 × 224 × 224 | - | - | - | | | |
+| conv1 + bn1 + ReLU | 7×7 필터 64개, 2칸씩 이동. 선·색 경계를 찾는다 | 64 × 112 × 112 | 7px | 9,536 | 0.09% | 얼림 | 얼림 | 학습 |
+| maxpool | 3×3 안에서 가장 큰 값만 남겨 크기를 반으로 | 64 × 56 × 56 | 11px | 0 | - | | | |
+| layer1 (conv2_x) | 3×3 합성곱 블록 2개. 크기 그대로, 선을 이어 모서리·짧은 무늬로 | 64 × 56 × 56 | 43px | 147,968 | 1.3% | 얼림 | 얼림 | 학습 |
+| layer2 (conv3_x) | 첫 블록이 2칸씩 이동해 크기를 반으로, 채널은 2배. 털 질감 같은 반복 무늬 | 128 × 28 × 28 | 99px | 525,568 | 4.7% | 얼림 | 얼림 | 학습 |
+| layer3 (conv4_x) | 같은 방식. 눈·귀·코 같은 부분 | 256 × 14 × 14 | 211px | 2,099,712 | 18.8% | 얼림 | 얼림 | 학습 |
+| layer4 (conv5_x) | 같은 방식. 얼굴 전체, 무늬 배치처럼 품종에 가까운 조합 | 512 × 7 × 7 | 435px | 8,393,728 | 75.1% | 얼림 | **학습** | 학습 |
+| avgpool | 7×7 칸을 평균 내 512개 숫자 하나로 (위치 정보를 버린다) | 512 | - | 0 | - | | | |
+| fc (Output) | 512개 특징의 가중합으로 6품종 점수. softmax로 확률 | 6 | - | 3,078 | 0.03% | **학습** | **학습** | 학습 |
+| 합계 | | | | **11,179,590** | | 3,078 | 8,396,806 | 11,179,590 |
+
+- **수용 영역**은 출력 한 칸이 입력 사진에서 볼 수 있는 범위다. 층이 깊어지고 크기가 줄수록 넓어진다. layer4의 한 칸은 이론상 435px를 보므로 224px 사진 전체를 본다. 앞쪽은 작은 무늬, 뒤쪽은 사진 전체의 조합을 다루는 이유다.
+- **크기는 줄이고 채널은 늘린다.** 64 × 56 × 56 = 200,704개 숫자가 layer4에서 512 × 7 × 7 = 25,088개가 된다. "어디에 있나"를 줄이고 "무엇이 있나"를 늘리는 방향이다.
+- **파라미터는 뒤쪽에 몰려 있다.** 3×3 합성곱 하나의 파라미터는 채널 수의 제곱에 비례한다(layer1 64 × 64 × 9 = 36,864개, layer4 512 × 512 × 9 = 2,359,296개). 그래서 layer4 하나가 전체의 75.1%다.
+- **각 layer는 BasicBlock 2개**다. 블록은 3×3 합성곱 두 번(+ BatchNorm, ReLU)에 입력을 그대로 더하는 지름길이 붙은 구조다. 크기와 채널이 바뀌는 layer2~4의 첫 블록만 지름길에 1×1 합성곱(`downsample`)을 둔다(layer2 8,448개, layer3 33,280개, layer4 132,096개).
+- **층마다 찾는 것**(선 → 질감 → 부분 → 물체)은 학습된 신경망의 필터를 시각화한 연구에서 관찰된 경향이다. Zeiler & Fergus(2014)는 "Layer 2 responds to corners and other edge/color conjunctions. Layer 3 has more complex invariances, capturing similar textures ... Layer 4 shows significant variation, but is more class-specific ... Layer 5 shows entire objects with significant pose variation"라고 적었다(Section 4 "Convnet Visualization"의 Feature Visualization 단락, arXiv 1311.2901). 그 논문의 신경망은 합성곱 5층이라 ResNet18의 단계와 번호가 그대로 맞지는 않는다. 앞쪽 특징이 어디에나 쓸모 있다는 것은 [전이 학습 논문 발췌](#전이-학습-앞쪽-층은-어디에나-쓸모-있다)에 있다.
+- 처방에서 쓴 320×320 입력은 모든 단계의 크기만 커진다(layer4 512 × 10 × 10). 파라미터는 같다.
+
+### 네 전략은 무엇인가
+
+네 전략은 **같은 ResNet18을 어디서 잘라, 앞은 얼리고 뒤만 학습하느냐**가 다르다. 잘린 앞부분은 학습 중에 바뀌지 않는다. 위 표의 오른쪽 세 칸이 자르는 위치다.
+
+- **LP (Linear Probing)**: 몸통 전체(conv1 ~ avgpool)를 얼리고 마지막 fc(512 → 6)만 학습한다. 얼린 몸통은 바뀌지 않으므로 사진마다 512개 특징을 **한 번만 계산해 저장(캐시)** 해 두고, fc는 이 고정된 숫자로만 학습한다. 사실상 512차원 특징 위의 소프트맥스(다항 로지스틱) 회귀다. 학습할 것이 3,078개뿐이라 사진이 아주 적어도 덜 외운다. 대신 ImageNet 특징이 품종 구분에 부족하면 고칠 방법이 없다.
+- **FT-layer4 (부분 미세 조정)**: conv1 ~ layer3을 얼리고 layer4와 fc를 학습한다. 이름은 "마지막 블록만"이지만 **파라미터의 75.1%(8,393,728개)를 학습**한다. 앞쪽의 일반적인 특징(선·질감·부분)은 그대로 쓰고, 그것을 품종에 맞게 조합하는 뒤쪽만 고친다.
+- **FT-full (전체 미세 조정)**: 모든 층을 학습한다. 사전 학습 가중치에서 출발하되 몸통은 작은 학습률(1e-4)로 조금만 움직인다. 품종 구분에 필요한 작은 단서(눈 색, 털 무늬)를 앞쪽 층부터 다듬을 수 있지만, 사진이 적으면 1,118만 개를 맞추느라 외우기 쉽다.
+- **Scratch (처음부터 학습)**: 같은 구조를 **무작위 가중치**에서 전체 학습한다. 전략이라기보다 **사전 학습이 얼마나 도움이 되는지 재는 기준선**이다. K=40에서 Test 0.531로, 사전 학습을 쓴 FT-layer4(0.844)보다 31.3%p 낮았다.
+
+**파라미터는 어디에 있나** (위 [층별 역할](#층별-역할-resnet18이-사진을-처리하는-순서) 표를 세 묶음으로)
+
+| 묶음 | 파라미터 | 비중 | 이 묶음을 학습하는 전략 |
+|---|---|---|---|
+| conv1 ~ layer3 | 2,782,784 | 24.9% | FT-full, Scratch |
+| layer4 | 8,393,728 | 75.1% | FT-layer4, FT-full, Scratch |
+| fc | 3,078 | 0.03% | 네 전략 모두 |
+| 합계 | 11,179,590 | 100% | |
+
+"부분 미세 조정"이라는 이름과 달리 **FT-layer4는 전체의 4분의 3을 학습한다.** 얼리는 앞부분(층 개수로는 대부분)은 파라미터로는 4분의 1뿐이다. 그래서 학습 파라미터 수로 보면 LP(3,078개)와 FT-layer4(8,396,806개)의 차이가 FT-layer4와 FT-full(11,179,590개)의 차이보다 훨씬 크다.
+
+**학습 한 걸음에서 무엇이 다른가** (`src/transfer_learning.py`의 `build_model`, `run`)
+
+| | LP | FT-layer4 | FT-full | Scratch |
+|---|---|---|---|---|
+| 시작 가중치 | ImageNet | ImageNet | ImageNet | 무작위 |
+| 얼린 부분 | conv1 ~ avgpool | conv1 ~ layer3 | 없음 | 없음 |
+| 순전파 | 저장해 둔 512개 특징 → fc | 사진 → 얼린 앞부분(기울기 계산 안 함) → layer4 → fc | 사진 → 전체 | 사진 → 전체 |
+| 역전파가 멈추는 곳 | fc | layer4 입구 | 입력 | 입력 |
+| BatchNorm | 모두 평가 모드(ImageNet 통계 고정) | 앞부분 평가 모드, layer4는 배치 통계로 학습 | 모두 학습 모드 | 모두 학습 모드 |
+| 데이터 증강 | **없음** (특징을 증강 없는 사진으로 한 번만 계산) | 매 배치 (무작위 자르기·좌우 뒤집기) | 매 배치 | 매 배치 |
+| 학습률 (몸통, fc) | -, 3e-3 | 3e-4, 3e-3 | 1e-4, 3e-3 | 1e-3, 1e-3 |
+| epoch | 60 | 20 | 20 | 40 |
+| 한 번 학습 시간 (K=40) | 0.8초 | 263초 | 732초 | 2,236초 |
+
+- **앞쪽을 얼리는 이유**: 앞쪽 특징은 데이터가 바뀌어도 쓸모 있고 뒤쪽일수록 원래 과제에 특화된다([Yosinski 외 2014 발췌](#전이-학습-앞쪽-층은-어디에나-쓸모-있다)). 그래서 보통은 데이터가 적을수록 많이 얼리고, 늘수록 더 깊이 푼다(이 저장소에서 "K≥10이면 더 깊이" 부분은 [재실험](#재실험-lp에도-같은-증강을-넣으면)에서 확인되지 않았다). 자세한 경험 규칙은 [STUDY.md 4단계](STUDY.md#어디까지-얼릴까-layer-freezing-strategy)에 있다.
+- **얼린 층의 BatchNorm을 평가 모드로 두는 이유**: 학습 모드면 16장짜리 배치의 평균·분산이 ImageNet 통계를 덮어써, 가중치를 얼렸는데도 층의 출력이 바뀐다.
+- **LP에만 증강이 없다는 점은 비교의 조건 차이다.** LP는 특징을 한 번만 계산해 캐시하는 고전적인 방식으로 구현되어(`run()`의 설명) 증강이 빠졌다. 왜 이렇게 정했는지는 기록이 없다. 이 차이가 결론에 얼마나 섞였는지 아래 [증강을 맞춘 재실험](#재실험-lp에도-같은-증강을-넣으면)으로 확인했다.
+- **학습률과 epoch를 고른 근거는 기록되어 있지 않다.** 전략마다 손으로 정한 값이고 탐색하지 않았다. 몸통 학습률을 fc보다 작게 둔 이유(이미 좋은 값이라 조금만 바꾼다)만 [STUDY.md](STUDY.md#어디까지-얼릴까-layer-freezing-strategy)에 있다.
+
+### 실험 설정과 결과
+
 **학습 범위 (Layer Freezing Strategy)**
 
 | 전략 | 학습하는 부분 | 학습 파라미터 | 학습률 (몸통, fc) | epoch |
@@ -268,8 +341,57 @@ AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구�
 | 20 | 0.787 | 0.814 | **0.827** | - |
 | 40 | 0.834 | 0.844 | **0.846** | 0.531 |
 
-- 데이터가 아주 적은 K=5에서는 3,078개만 학습하는 LP가 가장 좋다. K≥10에서는 몸통까지 푸는 쪽이 낫다. K=40의 세 전략 차이(1.2%p)는 실행 간 흔들림보다 작아서 "비슷하다"까지만 결론으로 삼는다.
+- 이 표는 **조건별로 한 번씩만 돌린 결과(seed 42)** 다. 이 표만 보면 K=5에서는 LP가, K≥10에서는 몸통까지 푸는 쪽이 낫다. 하지만 **이 표의 LP에는 데이터 증강이 없다**(위 [네 전략](#네-전략은-무엇인가) 표). 아래 재실험에서 증강을 맞추고 시드를 늘리자 K=10 이상의 결론이 달라졌다.
 - 오차 분석 모델은 K=40에서 **Validation 정확도가 가장 높은 FT-layer4**(0.880)로 골랐다. Test는 FT-full이 0.002 높지만 Test로 모델을 고르지 않는다.
+
+### 재실험: LP에도 같은 증강을 넣으면
+
+> 코드: [src/lp_augment_experiment.py](src/lp_augment_experiment.py) · 로그: [logs/lp_augment_experiment.log](logs/lp_augment_experiment.log) · 결과: [results/lp_augment_experiment.json](results/lp_augment_experiment.json)
+
+**왜 다시 했나**: 위 표에서 FT는 매 배치 증강한 사진(무작위 자르기·좌우 뒤집기)으로 배우고, LP는 증강 없는 사진의 특징으로만 배운다. 그래서 "LP vs FT"의 차이에 "증강 있음 vs 없음"이 섞여 있다. 게다가 실행 1회의 결과라 시드에 따른 흔들림을 모른다.
+
+**설정**
+- **LP-aug**: 몸통은 LP처럼 얼린다(평가 모드, 기울기 계산 안 함). 대신 특징을 캐시하지 않고, 매 배치 FT와 **같은 증강**(`train_transform`)을 거친 사진을 몸통에 통과시켜 fc만 학습한다. 학습률 3e-3, 60 epoch, AdamW(weight decay 1e-4), 배치 16, Cosine, Validation Loss 최저 epoch로 되돌리기는 LP와 같다.
+- **LP**: 위 표와 같은 방식(증강 없음)을 같은 시드로 다시 돌렸다. 본 실험의 `run()`을 그대로 쓰며, seed 42로 돌리면 위 표의 K=10 LP 0.729가 그대로 나오는 것을 확인했다.
+- 시드 3개(0, 1, 2) × K 4개 × 2가지 = 24회. 결론이 갈리는 K=10에서는 FT-layer4, FT-full도 같은 시드 3개로 다시 돌렸다(6회). 모두 30회, 약 54분(Intel i9 CPU).
+- Train/Validation/Test 사진은 본 실험과 같다(표본 seed 42 고정). 시드는 초기값·미니배치 순서·증강만 바꾼다. 본 실험의 결과·로그·그림은 바뀌지 않았다(실행 전후 파일 체크섬이 같다).
+
+**Test 정확도 (시드 3개 평균 ± 표준오차)**
+
+| K | LP | LP-aug | LP-aug − LP (같은 시드끼리) | FT-layer4 | FT-full |
+|---|---|---|---|---|---|
+| 5 | 0.656 ± 0.008 | 0.672 ± 0.016 | +1.62 ± 1.10%p | (0.578, 실행 1회) | (0.583, 실행 1회) |
+| 10 | 0.733 ± 0.007 | **0.764 ± 0.008** | **+3.18 ± 0.10%p** | 0.755 ± 0.002 | 0.747 ± 0.016 |
+| 20 | 0.790 ± 0.004 | **0.827 ± 0.002** | **+3.74 ± 0.39%p** | (0.814, 실행 1회) | (0.827, 실행 1회) |
+| 40 | 0.846 ± 0.004 | 0.851 ± 0.005 | +0.50 ± 0.26%p | (0.844, 실행 1회) | (0.846, 실행 1회) |
+
+괄호 안은 위 본 실험(seed 42)의 숫자다. 표준오차는 표준편차 ÷ √3이다.
+
+![LP vs LP-aug vs FT](figures/pet_lp_augment.png)
+
+**K=10, 같은 시드끼리의 차이** (시드 0, 1, 2)
+
+| 비교 | 시드별 차이 | 평균 ± 표준오차 |
+|---|---|---|
+| FT-layer4 − LP | +2.01, +1.51, +3.18%p | +2.23 ± 0.50%p |
+| FT-full − LP | +4.02, 0.00, +0.34%p | +1.45 ± 1.29%p |
+| LP-aug − FT-layer4 | +1.17, +1.84, −0.17%p | +0.95 ± 0.59%p |
+| LP-aug − FT-full | −0.84, +3.35, +2.68%p | +1.73 ± 1.30%p |
+
+**결과에서 배운 것**
+- **증강만 넣어도 LP가 K=10, 20에서 3%p 넘게 오른다.** 시드 3개 모두 같은 방향이다(K=10: +3.0~+3.4%p, K=20: +3.0~+4.4%p). [규제 비교](#규제-종류별-설명과-비교-실험)에서 미리 만든 증강 특징 10장으로 잰 +2.61 ± 0.37%p(K=10)와도 맞는다. K=40에서는 +0.5%p로 작아진다.
+- **증강을 맞추면 K=10에서 LP와 FT의 차이가 사라진다.** 증강 없는 LP보다는 FT-layer4가 +2.2%p 높지만(시드 3개 모두 FT 쪽), LP-aug는 FT-layer4보다 +0.95 ± 0.59%p, FT-full보다 +1.73 ± 1.30%p 높았다. 둘 다 표준오차의 2배 안이라 "LP-aug가 낫다"가 아니라 **"비슷하다"** 가 정직한 결론이다.
+- **본 실험의 K=10 FT-full 0.772는 좋은 쪽으로 나온 한 번이었다.** 같은 설정을 시드 3개로 돌리면 0.777, 0.742, 0.722(평균 0.747)였다. FT-full은 시드에 따라 5.5%p까지 흔들려 네 방식 중 가장 불안정했다.
+- **K=20, 40에서도 LP-aug(0.827, 0.851)는 FT의 실행 1회 결과(0.814~0.827, 0.844~0.846)와 같거나 조금 높다.** 다만 이 K에서 FT는 한 번씩만 돌려서 FT가 진짜 낮은지는 말할 수 없다.
+- **고친 결론**: "K≥10에서는 몸통까지 푸는 쪽이 낫다"는 **증강 유무의 차이를 FT의 효과로 잘못 읽은 것**에 가까웠다. 이 데이터(고양이 6품종, 클래스당 5~40장)에서는 **증강을 넣은 LP가 FT와 비슷한 정확도를 내면서 학습 파라미터는 3,078개, 학습 시간은 FT-full의 약 4분의 1**(K=10, 시드 3개 합계 약 238초 vs 1,039초)이다. K=5에서 LP가 FT보다 낫다는 결론은 그대로다(LP 시드 3개 0.647~0.672 모두 FT 실행 1회 0.578, 0.583보다 높다).
+
+**남은 불확실성**
+- 시드는 3개뿐이고, FT는 K=10에서만 여러 시드로 돌렸다.
+- 모든 시드가 같은 Train 사진을 쓴다. 다른 사진 30~240장을 뽑았을 때의 흔들림은 재지 않았다. Test 597장 자체도 표본이라 정확도 0.75 근처에서 ±1.8%p쯤 흔들린다.
+- **FT의 학습률·epoch는 조정하지 않았다**(위 [학습 범위 표](#실험-설정과-결과)의 값을 손으로 정했다). FT를 조정하면 FT가 더 좋아질 수 있다. 이 재실험이 보여 준 것은 "지금 설정의 FT가 증강한 LP보다 낫다는 근거는 없다"까지다.
+- 본 실험 표의 숫자와 오차 분석(K=40 FT-layer4)은 바꾸지 않았다.
+
+### 오차 분석과 개선
 
 **오차 분석 (93건)**
 
@@ -301,6 +423,26 @@ AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구�
 **모델 구조**: 최근 30일 × 특성 5개(로그 수익률, 거래량 변화, 하루 변동폭, SMA5·SMA20과의 거리) 창을 LSTM 셀 하나(hidden 32)에 하루씩 넣고, 마지막 은닉 상태를 Dropout 0.2 → FC(32→1)에 통과시켜 내일 로그 수익률을 낸다. 가격은 어제 종가 × e^(예측 수익률)로 되돌린다. 아래 표는 v0~v4의 설정과 학습 파라미터 수다.
 
 ![트랙 B 모델 구조: 시간 방향으로 펼친 LSTM](figures/arch_track_b_lstm.png)
+
+### 층별 역할: 시계열 모델이 창 하나를 처리하는 순서
+
+v2 LSTM-수익률(창 30일, 특성 5개, hidden 32) 기준이다. B는 배치 크기이고, 파라미터 수는 `src/ts_models.py`의 `RNNRegressor`를 직접 만들어 셌다. 셀 안의 계산(RNN·LSTM·GRU의 식과 숫자 예시)은 [STUDY.md 7단계](STUDY.md#rnn-한-걸음씩-펼쳐-보기), Attention은 [STUDY.md 9단계](STUDY.md#attention)에 있다.
+
+| 단계 | 하는 일 | 출력 모양 | 파라미터 |
+|---|---|---|---|
+| 입력 창 | 최근 30일 × 특성 5개(Train 기준으로 표준화) | B × 30 × 5 | - |
+| LSTM (5 → 32, 1층) | **같은 셀 하나**를 1일째부터 30일째까지 30번 적용한다. 매일 오늘 입력과 어제의 은닉 상태 h, 기억 칸 c를 받아 새 h, c를 낸다 | 모든 날의 h: B × 30 × 32 | 4,992 = 4 × (32 × 5 + 32 × 32 + 32 + 32) |
+| 마지막 날 h(T) 꺼내기 | 30일을 다 읽은 뒤의 요약 하나만 쓴다 | B × 32 | - |
+| Dropout 0.2 | 학습 때만 32개 중 무작위 20%를 0으로 | B × 32 | - |
+| Output (FC 32 → 1) | 32개의 가중합 + 편향 = 내일 로그 수익률(표준화 단위) | B | 33 |
+| 합계 | | | **5,025** |
+
+- **LSTM 파라미터가 "4 ×"인 이유**: 문 3개(입력 i, 망각 f, 출력 o)와 새 기억 후보 g가 각자 입력용 행렬(32 × 5), 은닉 상태용 행렬(32 × 32), 편향 2개(PyTorch는 입력 쪽과 은닉 쪽 편향을 따로 둔다)를 가진다. GRU는 같은 묶음이 3개(리셋 r, 갱신 z, 후보 n)라 3,744개, 일반 RNN은 1개라 1,248개다.
+- **30일 동안 파라미터가 늘지 않는다.** 같은 셀을 날마다 재사용하므로 창을 60일, 120일로 늘려도 4,992개 그대로다. CNN이 같은 필터를 위치마다 재사용하는 것과 같은 생각을 시간 방향으로 한 것이다.
+- **v3·v4(hidden 128, 2층)**: 1층의 h(B × 30 × 128)가 2층 LSTM의 입력이 된다. LSTM 201,216개 + Output 129개 = 201,345개다.
+- **보너스 2의 LSTM + Attention** (v2와 같은 설정, 창 T = 20·60·120일): T일의 h(B × T × 32)를 모두 쓴다. Attention이 날마다 점수를 매겨(W: 32 × 32 + 편향 = 1,056개, v: 32개) 가중 평균 context(B × 32)를 만들고, 이것을 h(T)와 이어 붙여(B × 64) Output(FC 64 → 1, 65개)에 넣는다. 합계 6,145개이고 T와 상관없다. Adding Problem(입력 특성 2개)에서는 5,761개다.
+
+### 베이스라인과 딥러닝 비교
 
 | 구분 | 모델 | Validation MAE | Test MAE | Test RMSE | Test MAPE(%) | vs Naive (MAE) |
 |---|---|---|---|---|---|---|
@@ -452,6 +594,7 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 | [figures/arch_bonus_lstm_attention.png](figures/arch_bonus_lstm_attention.png) | 보너스 2 모델 구조 (LSTM + Additive Attention) |
 | [figures/reg_comparison.png](figures/reg_comparison.png) | 규제 종류별 Test 정확도와 Validation Loss 곡선 |
 | [figures/activations.png](figures/activations.png) | 활성화 함수의 모양과 autograd 미분 |
+| [figures/pet_lp_augment.png](figures/pet_lp_augment.png) | LP vs LP-aug(증강을 맞춘 LP) vs FT, 시드 3개 평균 ± 표준오차 |
 
 ## 보너스 1: Hyperparameter Tuning
 
@@ -798,6 +941,8 @@ Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라
 - He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR. https://arxiv.org/abs/1512.03385 (ResNet)
 - torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
 - Yosinski, J., Clune, J., Bengio, Y., Lipson, H. (2014). How transferable are features in deep neural networks? NIPS. https://arxiv.org/abs/1411.1792
+- Zeiler, M. D., Fergus, R. (2014). Visualizing and Understanding Convolutional Networks. ECCV. https://arxiv.org/abs/1311.2901 (층마다 찾는 특징)
+- Vaswani, A. et al. (2017). Attention Is All You Need. NeurIPS. https://arxiv.org/abs/1706.03762 (내적 Attention, STUDY.md에서 비교용으로만 설명)
 - Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735 (LSTM, Adding Problem. 인용의 절 번호는 원문 기준)
 - Gers, F. A., Schmidhuber, J., Cummins, F. (1999). Learning to Forget: Continual Prediction with LSTM. Technical Report IDSIA-01-99. (망각 문)
 - Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078 (GRU)

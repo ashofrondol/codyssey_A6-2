@@ -1,0 +1,74 @@
+# lp_augment_experiment 실행 시각: 2026-12-09 16:05:27
+시드 (0, 1, 2), 계획 30회 실행. 표본은 본 실험과 같다(seed 42).
+[seed 0]  K= 5 LP           best epoch 60/60  Loss Train 0.036 Validation 0.706  Acc Train 1.000 Validation 0.717 Test 0.650  (13s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K= 5 LP-aug       best epoch 28/60  Loss Train 0.079 Validation 0.666  Acc Train 1.000 Validation 0.733 Test 0.682  (36s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=10 LP           best epoch 56/60  Loss Train 0.038 Validation 0.499  Acc Train 1.000 Validation 0.790 Test 0.737  (0s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=10 LP-aug       best epoch 48/60  Loss Train 0.064 Validation 0.444  Acc Train 1.000 Validation 0.793 Test 0.769  (82s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=20 LP           best epoch 60/60  Loss Train 0.033 Validation 0.369  Acc Train 1.000 Validation 0.827 Test 0.787  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=20 LP-aug       best epoch 42/60  Loss Train 0.055 Validation 0.344  Acc Train 1.000 Validation 0.860 Test 0.831  (152s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=40 LP           best epoch 15/60  Loss Train 0.070 Validation 0.336  Acc Train 1.000 Validation 0.863 Test 0.854  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=40 LP-aug       best epoch 22/60  Loss Train 0.083 Validation 0.322  Acc Train 0.996 Validation 0.860 Test 0.861  (289s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K= 5 LP           best epoch 59/60  Loss Train 0.039 Validation 0.681  Acc Train 1.000 Validation 0.743 Test 0.672  (0s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K= 5 LP-aug       best epoch 43/60  Loss Train 0.069 Validation 0.649  Acc Train 1.000 Validation 0.753 Test 0.693  (38s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=10 LP           best epoch 60/60  Loss Train 0.034 Validation 0.483  Acc Train 1.000 Validation 0.817 Test 0.742  (0s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=10 LP-aug       best epoch 49/60  Loss Train 0.059 Validation 0.427  Acc Train 1.000 Validation 0.807 Test 0.776  (77s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=20 LP           best epoch 58/60  Loss Train 0.032 Validation 0.359  Acc Train 1.000 Validation 0.860 Test 0.797  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=20 LP-aug       best epoch 56/60  Loss Train 0.053 Validation 0.339  Acc Train 1.000 Validation 0.870 Test 0.827  (153s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=40 LP           best epoch 24/60  Loss Train 0.045 Validation 0.338  Acc Train 1.000 Validation 0.873 Test 0.839  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=40 LP-aug       best epoch 22/60  Loss Train 0.089 Validation 0.318  Acc Train 0.996 Validation 0.870 Test 0.848  (306s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K= 5 LP           best epoch 43/60  Loss Train 0.036 Validation 0.687  Acc Train 1.000 Validation 0.723 Test 0.647  (0s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K= 5 LP-aug       best epoch 32/60  Loss Train 0.071 Validation 0.658  Acc Train 1.000 Validation 0.753 Test 0.642  (39s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=10 LP           best epoch 60/60  Loss Train 0.032 Validation 0.505  Acc Train 1.000 Validation 0.810 Test 0.719  (0s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=10 LP-aug       best epoch 51/60  Loss Train 0.059 Validation 0.446  Acc Train 1.000 Validation 0.820 Test 0.749  (79s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=20 LP           best epoch 60/60  Loss Train 0.037 Validation 0.366  Acc Train 1.000 Validation 0.837 Test 0.786  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=20 LP-aug       best epoch 51/60  Loss Train 0.055 Validation 0.344  Acc Train 1.000 Validation 0.877 Test 0.824  (164s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=40 LP           best epoch 24/60  Loss Train 0.041 Validation 0.337  Acc Train 1.000 Validation 0.873 Test 0.844  (1s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=40 LP-aug       best epoch 23/60  Loss Train 0.082 Validation 0.319  Acc Train 0.996 Validation 0.873 Test 0.844  (443s, 학습 파라미터 3,078)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=10 FT-layer4    best epoch  6/20  Loss Train 0.001 Validation 0.444  Acc Train 1.000 Validation 0.820 Test 0.757  (105s, 학습 파라미터 8,396,806)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=10 FT-layer4    best epoch 10/20  Loss Train 0.001 Validation 0.416  Acc Train 1.000 Validation 0.843 Test 0.757  (89s, 학습 파라미터 8,396,806)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=10 FT-layer4    best epoch  5/20  Loss Train 0.003 Validation 0.481  Acc Train 1.000 Validation 0.827 Test 0.750  (88s, 학습 파라미터 8,396,806)
+[결과 저장] results/lp_augment_experiment.json
+[seed 0]  K=10 FT-full      best epoch 19/20  Loss Train 0.004 Validation 0.424  Acc Train 1.000 Validation 0.820 Test 0.777  (346s, 학습 파라미터 11,179,590)
+[결과 저장] results/lp_augment_experiment.json
+[seed 1]  K=10 FT-full      best epoch  9/20  Loss Train 0.003 Validation 0.432  Acc Train 1.000 Validation 0.820 Test 0.742  (349s, 학습 파라미터 11,179,590)
+[결과 저장] results/lp_augment_experiment.json
+[seed 2]  K=10 FT-full      best epoch 18/20  Loss Train 0.002 Validation 0.452  Acc Train 1.000 Validation 0.817 Test 0.722  (344s, 학습 파라미터 11,179,590)
+[결과 저장] results/lp_augment_experiment.json
+
+전체 3230초
+
+=== Test 정확도: 시드 평균 ± 표준오차 (시드 0, 1, 2) ===
+  K |              LP |          LP-aug |     LP-aug − LP |       FT-layer4 |         FT-full
+  5 |   0.656 ± 0.008 |   0.672 ± 0.016 |  +1.62 ± 1.10%p |               - |               -
+ 10 |   0.733 ± 0.007 |   0.764 ± 0.008 |  +3.18 ± 0.10%p |   0.755 ± 0.002 |   0.747 ± 0.016
+ 20 |   0.790 ± 0.004 |   0.827 ± 0.002 |  +3.74 ± 0.39%p |               - |               -
+ 40 |   0.846 ± 0.004 |   0.851 ± 0.005 |  +0.50 ± 0.26%p |               - |               -
+
+참고: 본 실험(seed 42, 실행 1회) Test — K=5 LP 0.621 / FT-layer4 0.578 / FT-full 0.583, K=10 LP 0.729 / FT-layer4 0.734 / FT-full 0.772, K=20 LP 0.787 / FT-layer4 0.814 / FT-full 0.827, K=40 LP 0.834 / FT-layer4 0.844 / FT-full 0.846
+[그림 저장] figures/pet_lp_augment.png
