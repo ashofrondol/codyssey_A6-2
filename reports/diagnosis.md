@@ -2,11 +2,11 @@
 
 > 그림: [figures/pet_loss_curves.png](../figures/pet_loss_curves.png), [figures/pet_shots_vs_strategy.png](../figures/pet_shots_vs_strategy.png), [figures/ts_loss_curves.png](../figures/ts_loss_curves.png), [figures/pet_improvement.png](../figures/pet_improvement.png)
 >
-> 로그: [logs/transfer_learning.log](../logs/transfer_learning.log), [logs/timeseries_rnn.log](../logs/timeseries_rnn.log), [logs/improve_pet.log](../logs/improve_pet.log)
+> 로그: [logs/transfer_learning.log](../logs/transfer_learning.log), [logs/timeseries_rnn.log](../logs/timeseries_rnn.log), [logs/improve_pet.log](../logs/improve_pet.log), [logs/lp_augment_experiment.log](../logs/lp_augment_experiment.log)
 
 ## 한 줄 결론
 
-- **트랙 A (이미지)**: 사전 학습 모델을 쓴 모든 실험이 **High Variance**다(Train 정확도 1.000, Validation 0.65~0.88). 데이터를 늘릴수록(K = 5 → 40) 격차가 0.29~0.35 → 0.12~0.13으로 줄었고, 데이터가 아주 적을 때(K=5)는 **많이 얼리는 것(LP)** 이 가장 좋았다. 처음부터 학습한 Scratch는 Train에서도 덜 배우고(Train Loss 0.16~0.19) Validation은 훨씬 나쁜 **High Bias + High Variance**였다.
+- **트랙 A (이미지)**: 사전 학습 모델을 쓴 모든 실험이 **High Variance**다(Train 정확도 1.000, Validation 0.65~0.88). 데이터를 늘릴수록(K = 5 → 40) 격차가 0.29~0.35 → 0.12~0.13으로 줄었고, 데이터가 아주 적을 때(K=5)는 **많이 얼리는 것(LP)** 이 가장 좋았다. K≥10에서 FT가 앞선 것처럼 보였던 차이는 LP에도 같은 증강을 넣자 사라졌다(K=10, 시드 3개: LP-aug 0.764, FT-layer4 0.755, FT-full 0.747). 처음부터 학습한 Scratch는 Train에서도 덜 배우고(Train Loss 0.16~0.19) Validation은 훨씬 나쁜 **High Bias + High Variance**였다.
 - **트랙 B (시계열)**: 큰 LSTM(v3)은 전형적인 **High Variance**(Train Loss 0.0024, Validation Loss 2.137)였고, Dropout·L2·조기 종료(v4)로 격차를 없앴다. 그런데 격차가 사라진 자리에서 모델은 Naive와 같은 수준에 머물렀다. 남은 오차는 모델 문제가 아니라 **데이터에 예측할 신호가 거의 없어서 생긴 줄일 수 없는 오차**다.
 
 ## 진단 기준
@@ -63,9 +63,22 @@ K는 클래스당 Train 장수, 6품종이므로 Train은 6K장이다(K=40이면
 **데이터 크기에 따른 Fine-tuning 범위 (Layer Freezing Strategy)**
 
 - **K=5 (30장)**: LP가 가장 좋다(Test 0.621, FT보다 3.8~4.3%p 높음). 학습할 파라미터가 3,078개뿐이라 30장으로도 덜 외운다. FT-layer4는 Train Loss가 0.000까지 떨어져 30장을 완전히 외웠고, 그만큼 Validation이 나빴다.
-- **K=10 이상**: 몸통까지 미세 조정하는 쪽이 좋아진다. 품종 구분에 필요한 "털 무늬·눈 색" 같은 특징은 ImageNet 특징을 그대로 쓰는 것만으로는 부족하고, 사진이 60장을 넘으면 몸통을 조금 바꿀 만큼의 정보가 생긴다.
+- **K=10 이상 (위 표, 실행 1회)**: 위 표만 보면 몸통까지 미세 조정하는 쪽이 좋아진다. 하지만 **위 표의 LP에는 데이터 증강이 없고**(특징을 증강 없는 사진으로 한 번만 계산해 캐시), FT는 매 배치 증강한 사진으로 배운다. 두 조건이 다르다.
+- **증강을 맞춘 재실험 (시드 3개)**: LP에도 FT와 같은 증강을 넣은 LP-aug를 돌렸다([README 재실험](../README.md#재실험-lp에도-같은-증강을-넣으면)).
+
+  | K | LP | LP-aug | FT-layer4 | FT-full |
+  |---|---|---|---|---|
+  | 5 | 0.656 ± 0.008 | 0.672 ± 0.016 | (0.578, 1회) | (0.583, 1회) |
+  | 10 | 0.733 ± 0.007 | **0.764 ± 0.008** | 0.755 ± 0.002 | 0.747 ± 0.016 |
+  | 20 | 0.790 ± 0.004 | **0.827 ± 0.002** | (0.814, 1회) | (0.827, 1회) |
+  | 40 | 0.846 ± 0.004 | **0.851 ± 0.005** | (0.844, 1회) | (0.846, 1회) |
+
+  - 증강만으로 LP가 K=10에서 +3.18 ± 0.10%p, K=20에서 +3.74 ± 0.39%p 올랐다(같은 시드끼리, 시드 3개 모두 같은 방향).
+  - K=10에서 LP-aug와 FT 두 가지의 차이(+0.95 ± 0.59%p, +1.73 ± 1.30%p)는 표준오차의 2배 안이다. **"비슷하다"** 가 결론이다.
+  - 위 표의 K=10 FT-full 0.772는 좋은 쪽으로 나온 한 번이었다. 시드 3개로는 0.777, 0.742, 0.722였다.
 - **K=40**: 세 전략의 차이가 1.2%p 안으로 줄어든다. 데이터가 충분해지면 무엇을 얼리든 비슷해진다.
-- 결론: **데이터가 적을수록 많이 얼리고(LP), 늘어날수록 더 깊이 푼다(FT).** 이 저장소의 경계는 클래스당 5장과 10장 사이였다.
+- 결론: **데이터가 아주 적을 때(K=5)는 많이 얼리는 것(LP)이 낫다.** 처음에는 "K≥10에서는 더 깊이 푸는 쪽(FT)이 낫다, 경계는 5장과 10장 사이"로 결론 냈지만, 이것은 증강 유무의 차이를 FT의 효과로 잘못 읽은 것에 가까웠다. 증강을 맞추면 K=10~40에서 **얼린 몸통 + 증강 + fc만 학습(LP-aug)이 FT와 비슷**했고, 학습 파라미터(3,078개 vs 840만~1,120만 개)와 시간(K=10에서 약 4분의 1)은 훨씬 적었다.
+- 남은 불확실성: 시드 3개뿐이고, FT는 K=10에서만 여러 시드로 돌렸다. 모든 시드가 같은 Train 사진을 쓴다. FT의 학습률·epoch는 손으로 정했고 조정하지 않았으므로, 조정하면 FT가 더 나아질 수 있다.
 
 ### 편향/분산 진단
 
@@ -84,7 +97,7 @@ K는 클래스당 Train 장수, 6품종이므로 Train은 6K장이다(K=40이면
 | 조기 종료 | 모든 실험 | Validation Loss가 가장 낮은 epoch(예: K=40 FT-layer4는 20 epoch 중 6번째)의 가중치로 되돌린다 |
 | L2 규제 (weight decay 1e-4) | 모든 실험 | AdamW의 기본 규제. 가중치가 커지지 않게 한다 |
 | 차등 학습률 | FT | 몸통 1e-4·3e-4, fc 3e-3. 사전 학습 특징을 크게 망가뜨리지 않고 조금만 바꾼다 |
-| 데이터 증강 | 모든 FT | RandomResizedCrop(0.5~1), 좌우 뒤집기. 오차 분석 뒤 더 강한 증강을 시험했다([아래](#오차-분석-후-개선)) |
+| 데이터 증강 | 모든 FT (본 실험의 LP에는 없음) | RandomResizedCrop(0.5~1), 좌우 뒤집기. 오차 분석 뒤 더 강한 증강을 시험했다([아래](#오차-분석-후-개선)). LP에 같은 증강을 넣으면 K=10에서 +3.18 ± 0.10%p([위](#linear-probing-vs-fine-tuning)) |
 
 Dropout은 쓰지 않았다. ResNet18은 원래 Dropout이 없는 구조이고, 학습하는 층이 fc 하나뿐인 LP에서는 Dropout보다 얼리기 자체가 더 강한 규제이기 때문이다. 나중에 LP에서 규제 7가지를 시드 5개로 비교한 추가 실험에서도 Dropout은 효과가 없었고(K=10 −0.50 ± 0.25%p, K=40 −0.40 ± 0.48%p), 사진이 가장 적을 때는 데이터 증강(+2.61 ± 0.37%p), 240장일 때는 조기 종료(+0.44 ± 0.16%p)가 가장 나았다([README 규제 비교](../README.md#규제-종류별-설명과-비교-실험)).
 
