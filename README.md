@@ -219,7 +219,9 @@ codyssey_A6-2/
 ├── logs/                       # 스크립트별 실행 로그
 ├── results/                    # 숫자 결과(JSON, CSV), 분할 목록, 예측값 (모델 가중치 .pt는 git 제외)
 ├── data/                       # 원본 데이터 (git 제외)
-├── docs/A6-2.pdf               # 과제 명세
+├── docs/
+│   ├── A6-2.pdf                # 과제 명세
+│   └── presentation.html       # 평가 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
 ├── STUDY.md                    # 공부 순서와 핵심 개념·공식
 ├── pyproject.toml, uv.lock, requirements.txt
 └── README.md
@@ -317,6 +319,7 @@ AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구�
 - **앞쪽을 얼리는 이유**: 앞쪽 특징은 데이터가 바뀌어도 쓸모 있고 뒤쪽일수록 원래 과제에 특화된다([Yosinski 외 2014 발췌](#전이-학습-앞쪽-층은-어디에나-쓸모-있다)). 그래서 보통은 데이터가 적을수록 많이 얼리고, 늘수록 더 깊이 푼다(이 저장소에서 "K≥10이면 더 깊이" 부분은 [재실험](#재실험-lp에도-같은-증강을-넣으면)에서 확인되지 않았다). 자세한 경험 규칙은 [STUDY.md 4단계](STUDY.md#어디까지-얼릴까-layer-freezing-strategy)에 있다.
 - **얼린 층의 BatchNorm을 평가 모드로 두는 이유**: 학습 모드면 16장짜리 배치의 평균·분산이 ImageNet 통계를 덮어써, 가중치를 얼렸는데도 층의 출력이 바뀐다.
 - **LP에만 증강이 없다는 점은 비교의 조건 차이다.** LP는 특징을 한 번만 계산해 캐시하는 고전적인 방식으로 구현되어(`run()`의 설명) 증강이 빠졌다. 왜 이렇게 정했는지는 기록이 없다. 이 차이가 결론에 얼마나 섞였는지 아래 [증강을 맞춘 재실험](#재실험-lp에도-같은-증강을-넣으면)으로 확인했다.
+- **이 전략들은 어디서 왔나**: 얼린 특징 위에 선형 분류기만 학습하는 LP의 대표적인 초기 연구는 DeCAF·Razavian 외(2014)이고, 사전 학습 뒤 목표 데이터로 다시 학습하는 미세 조정은 R-CNN(2014)이 "사전 학습 → 미세 조정" 순서로 정리했다. Kornblith 외(2019)는 세 방식(얼린 특징, 미세 조정, 처음부터 학습)을 한꺼번에 비교해 "데이터가 적으면 얼린 특징 위 로지스틱 회귀가 미세 조정과 비슷하거나 낫다"고 보고했다. 원문 발췌와 이 저장소 결과와의 관계는 [관련 논문: 전이 학습 전략](#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지)에 있다.
 - **학습률과 epoch를 고른 근거는 기록되어 있지 않다.** 전략마다 손으로 정한 값이고 탐색하지 않았다. 몸통 학습률을 fc보다 작게 둔 이유(이미 좋은 값이라 조금만 바꾼다)만 [STUDY.md](STUDY.md#어디까지-얼릴까-layer-freezing-strategy)에 있다.
 
 ### 실험 설정과 결과
@@ -779,7 +782,129 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 옮겨 온 층으로 시작하면, 몇 개 층을 옮기든 **미세 조정 뒤에도 남는** 일반화 이득이 있다(발견 3).
 
-**이 과제와 연결**: ImageNet 1000종에는 집고양이 종류가 5개(tabby, tiger cat, Persian cat, Siamese cat, Egyptian cat) 들어 있어, 고양이 품종 분류는 "비슷한 문제"다. 그래서 몸통을 모두 얼린 LP만으로도 K=40에서 Test 0.834가 나왔다. 처음부터 학습(Scratch)한 0.531보다 30%p 높다. 데이터가 10장 이상이면 뒤쪽 층(layer4)이나 전체를 미세 조정한 쪽이 더 좋았던 것은 발견 3과 같은 방향이다.
+**이 과제와 연결**: ImageNet 1000종에는 집고양이 종류가 5개(tabby, tiger cat, Persian cat, Siamese cat, Egyptian cat) 들어 있어, 고양이 품종 분류는 "비슷한 문제"다. 그래서 몸통을 모두 얼린 LP만으로도 K=40에서 Test 0.834가 나왔다. 처음부터 학습(Scratch)한 0.531보다 30%p 높다. 본 실험(실행 1회)에서 데이터가 10장 이상이면 미세 조정한 쪽이 더 좋아 보였지만, [증강을 맞춘 재실험](#재실험-lp에도-같은-증강을-넣으면)에서는 LP-aug와 FT가 비슷했다. 발견 3은 "미세 조정이 처음부터 학습보다 낫다"는 것이지 "미세 조정이 얼린 특징보다 낫다"는 것이 아니므로, 이 재실험 결과와 부딪히지 않는다.
+
+### 전이 학습 전략: 얼린 특징 위의 분류기부터 미세 조정까지
+
+[네 전략](#네-전략은-무엇인가)(LP, FT-layer4, FT-full, Scratch)과 재실험의 LP-aug가 각각 어느 연구에서 나왔고, 그 연구들이 무엇을 쟀는지 정리했다. 아래 논문 8편은 모두 arXiv PDF에서 글자를 뽑아 인용문을 대조했다. 이 과제는 **고양이 6품종, 클래스당 Train 5~40장, Test도 같은 분포**에서 잰 작은 실험이라, 아래 논문들의 결론(특히 큰 데이터나 분포가 바뀐 Test에 대한 것)을 확인했다고 말할 수는 없다. "같은 방향인가, 다른 조건인가"만 적었다.
+
+| 이 저장소의 전략 | 가장 가까운 연구 | 그 연구가 한 것 |
+|---|---|---|
+| LP (얼린 특징 + 선형 분류기, 증강 없음) | Donahue 외 2014 (DeCAF), Kornblith 외 2019 | 사전 학습 신경망의 한 층 출력을 고정된 특징으로 쓰고 로지스틱 회귀·SVM만 학습 |
+| LP-aug (얼린 특징 + 증강) | Razavian 외 2014, Kornblith 외 2019 부록 G.2 | 같은 방식에 자르기·회전 같은 증강을 더함 |
+| "probe"라는 이름 | Alain & Bengio 2016 | 층마다 선형 분류기를 붙여 특징을 "재는" 도구로 제안 |
+| FT-layer4, FT-full | Girshick 외 2014 (R-CNN), Kornblith 외 2019 | 사전 학습 뒤 목표 데이터로 신경망을 다시 학습 |
+| 몸통·fc 학습률을 다르게 | Howard & Ruder 2018 (ULMFiT) | 층마다 다른 학습률, 뒤에서부터 차례로 풀기 |
+| Scratch | He 외 2019, Kornblith 외 2019 | 사전 학습 없이 같은 구조를 처음부터 학습 |
+| (실험하지 않음) LP-FT | Kumar 외 2022 | 먼저 LP로 fc를 맞춘 뒤 전체를 미세 조정 |
+
+#### 얼린 특징 + 선형 분류기 (LP의 뿌리): DeCAF, Razavian 외
+
+**논문**: J. Donahue 외 2014, *DeCAF: A Deep Convolutional Activation Feature for Generic Visual Recognition* (ICML, arXiv 1310.1531). A. S. Razavian, H. Azizpour, J. Sullivan, S. Carlsson 2014, *CNN Features off-the-shelf: an Astounding Baseline for Recognition* (CVPR Workshops, arXiv 1403.6382).
+
+> "We evaluate whether features extracted from the activation of a deep convolutional network trained in a fully supervised fashion on a large, fixed set of object recognition tasks can be re-purposed to novel generic tasks." (DeCAF, Abstract)
+>
+> "In each evaluation, the classifier, a logistic regression (LogReg) or support vector machine (SVM), is trained on a random set of 30 samples per class" (DeCAF, Section 4.1, Caltech-101)
+
+ImageNet으로 학습한 신경망의 중간 출력을 **고정된 특징**으로 떼어 내 다른 문제에 쓸 수 있는지 잰 연구다. 클래스당 30장으로 로지스틱 회귀나 SVM만 학습했다. 이 저장소의 LP(얼린 몸통의 512차원 출력 + fc 하나 = 다항 로지스틱 회귀, 클래스당 5~40장)가 같은 구조다.
+
+> "The results are achieved using a linear SVM classifier (or L2 distance in case of retrieval) applied to a feature representation of size 4096 extracted from a layer in the net. The representations are further modified using simple augmentation techniques e.g. jittering." (Razavian 외, Abstract)
+>
+> "We further augment the training set by adding cropped and rotated samples and doing component-wise power transform and report separate results (CNNaug+SVM)." (Razavian 외, Section 3.1)
+
+같은 "얼린 특징 + 선형 분류기"에 **잘라 낸 사진·회전한 사진을 Train에 더하는** 증강을 넣고 결과를 따로 보고했다(CNNaug+SVM). 얼린 특징에도 증강을 넣을 수 있다는 것은 이미 2014년에 쓰인 방법이고, 이 저장소의 LP-aug가 같은 생각이다. 차이는 방식이다. Razavian 외는 증강한 사진을 Train에 **미리 더해** 두었고(이 저장소의 [규제 비교](#규제-종류별-설명과-비교-실험)에서 증강 특징 10장을 미리 만든 것과 같다), LP-aug는 매 배치 새로 증강한다.
+
+#### "probe"라는 이름: Alain & Bengio
+
+**논문**: G. Alain, Y. Bengio 2016, *Understanding intermediate layers using linear classifier probes* (arXiv 1610.01644).
+
+> "We use linear classifiers, which we refer to as “probes”, trained entirely independently of the model itself." (Abstract)
+>
+> "we observe experimentally that the linear separability of features increase monotonically along the depth of the model." (Abstract)
+
+신경망은 그대로 두고 **층마다 선형 분류기("probe", 탐침)를 따로 붙여** 그 층의 특징이 분류에 얼마나 쓸 만한지 재는 도구로 제안했다. 깊은 층일수록 선형 분류기로 가르기 쉬워졌다(Inception v3, ResNet-50). Linear Probing이라는 이름은 여기서 왔지만, 원래는 전이 학습 방법보다 **특징을 재는 온도계**에 가까운 뜻이었다. 뒤의 Kumar 외 2022도 이렇게 적었다.
+
+> "Probing is commonly used but usually for interpretability or assessing feature quality." (Kumar 외 2022, 각주 1)
+
+이 저장소의 LP는 avgpool 뒤 한 곳에만 탐침을 꽂은 셈이다. 깊은 층의 특징이 선형으로 잘 갈린다는 관찰은 LP가 fc 하나로 K=40에서 0.834를 낸 것과 같은 방향이다.
+
+#### 사전 학습 후 미세 조정 (FT의 뿌리): R-CNN
+
+**논문**: R. Girshick, J. Donahue, T. Darrell, J. Malik 2014, *Rich feature hierarchies for accurate object detection and semantic segmentation* (CVPR, arXiv 1311.2524).
+
+> "when labeled training data is scarce, supervised pre-training for an auxiliary task, followed by domain-specific fine-tuning, yields a significant performance boost." (Abstract)
+
+정답이 달린 데이터가 적을 때, **데이터가 많은 다른 문제(ImageNet 분류)로 먼저 학습하고 목표 문제(물체 검출)로 다시 미세 조정**하면 성능이 크게 오른다는 것을 보였다. 이 "사전 학습 → 미세 조정" 순서가 이 저장소의 FT-layer4, FT-full이다. 이 논문의 목표 문제는 검출이고 이 저장소는 분류라 숫자는 비교할 수 없다.
+
+#### 층마다 다른 학습률, 뒤에서부터 풀기: ULMFiT
+
+**논문**: J. Howard, S. Ruder 2018, *Universal Language Model Fine-tuning for Text Classification* (ACL, arXiv 1801.06146).
+
+> "As different layers capture different types of information (Yosinski et al., 2014), they should be fine-tuned to different extents." (Section 3.2, discriminative fine-tuning)
+>
+> "Rather than fine-tuning all layers at once, which risks catastrophic forgetting, we propose to gradually unfreeze the model starting from the last layer as this contains the least general knowledge (Yosinski et al., 2014)" (Section 3.3, gradual unfreezing)
+
+층마다 담긴 정보가 다르니 **층마다 학습률을 다르게** 하고(discriminative fine-tuning), 한꺼번에 다 풀면 사전 학습한 내용을 잊을 수 있으니 **마지막 층부터 하나씩 푼다**(gradual unfreezing). 텍스트 분류(언어 모델) 논문이지만 근거로 Yosinski 외 2014를 들었다.
+
+**이 과제와 연결**: 이 저장소가 몸통(1e-4, 3e-4)과 fc(3e-3)에 학습률을 다르게 준 것은 discriminative fine-tuning을 두 묶음으로 단순하게 한 것에 해당한다. FT-layer4는 "뒤에서부터 풀기"를 layer4에서 멈춘 상태와 모양이 같지만, 이 저장소는 단계적으로 풀지 않고 처음부터 그 범위를 한 번에 학습한다. 논문은 마지막 층 학습률을 먼저 정하고 아래 층마다 2.6으로 나눈 값을 썼다고 적었지만, 이 저장소의 값은 그 규칙을 따르지 않았다([학습률 근거는 기록 없음](#네-전략은-무엇인가)).
+
+#### 세 방식을 한 번에 비교: Kornblith 외
+
+**논문**: S. Kornblith, J. Shlens, Q. V. Le 2019, *Do Better ImageNet Models Transfer Better?* (CVPR, arXiv 1805.08974). ImageNet 모델 16개 × 데이터 12개(Oxford-IIIT Pets 포함)에서 (1) 얼린 끝에서 두 번째 층 특징 + 로지스틱 회귀, (2) 미세 조정, (3) 처음부터 학습을 비교했다.
+
+> "training an L2-regularized logistic regression classifier on penultimate layer activations using L-BFGS [50] without data augmentation." (Section 4.1)
+
+본문의 "얼린 특징" 실험은 **증강 없이** 했다. 이 저장소의 본 실험 LP와 같은 조건이다.
+
+> "Fine-tuning improved performance over logistic regression in 179 out of 192 dataset and model combinations" (Section 4.3)
+>
+> "Fine-tuning remained clearly superior to logistic regression with data augmentation, achieving better results for 188/192 dataset/model pairs" (Appendix G.2)
+>
+> "Data augmentation gave a slight improvement in average log odds (1.35 vs. 1.32)" (Appendix G.2)
+
+**전체 데이터**를 쓰면 미세 조정이 거의 항상 이겼고, 로지스틱 회귀에 증강을 넣어도(부록 G.2, LP-aug와 같은 생각) 조금 좋아질 뿐 미세 조정이 여전히 192개 중 188개에서 이겼다.
+
+> "When data is sparse (47-800 total examples), logistic regression is a strong baseline, achieving accuracy comparable to or better than fine-tuning." (Section 4.7)
+
+하지만 **데이터가 적을 때(전체 47~800장)는 로지스틱 회귀가 미세 조정과 비슷하거나 더 나았다.** 이 저장소의 Train은 6품종 × 5~40장 = 30~240장이라 이 범위의 아래쪽이다.
+
+> "Most of the cat and dog breeds present in Oxford-IIIT Pets correspond directly to ImageNet classes" (Section 4.5)
+
+**이 과제와 연결**
+- 재실험에서 LP-aug가 K=10에서 FT와 비슷하고 K=5에서는 LP가 FT보다 나았던 것은 Section 4.7의 "데이터가 적으면 로지스틱 회귀가 강한 기준선"과 같은 방향이다. 데이터가 많아지면 미세 조정이 앞선다는 이 논문의 결과는, 클래스당 최대 40장인 이 저장소에서 확인할 수 없다.
+- 증강의 효과는 크기가 다르다. 이 논문은 전체 데이터에서 증강이 로지스틱 회귀를 "조금"만 올렸다고 했고, 이 저장소에서는 K=10, 20에서 +3%p 넘게 올렸다. Train이 30~240장으로 훨씬 적어 증강의 몫이 커졌을 수 있지만, 이 저장소는 그 원인을 따로 재지 않았다.
+- Pets의 품종 대부분이 ImageNet 클래스와 바로 대응된다는 점은 [Yosinski 절](#전이-학습-앞쪽-층은-어디에나-쓸모-있다)의 "비슷한 문제" 설명과 같다. 얼린 특징만으로도 잘 되는 이유 중 하나다.
+
+#### 처음부터 학습은 언제 따라오나: He 외 2019
+
+**논문**: K. He, R. Girshick, P. Dollár 2019, *Rethinking ImageNet Pre-training* (ICCV, arXiv 1811.08883). COCO 물체 검출에서 사전 학습 없이 처음부터 학습한 모델을 충분히 오래 학습시켜 비교했다.
+
+> "ImageNet pre-training speeds up convergence early in training, but does not necessarily provide regularization or improve final target task accuracy." (Abstract)
+>
+> "Training from scratch requires more iterations to sufficiently converge." (Section 6)
+>
+> "ImageNet pre-training does not necessarily help reduce overfitting unless we enter a very small data regime." (Section 6)
+
+데이터가 충분하고 오래 학습하면 처음부터 학습해도 사전 학습과 비슷해진다. 사전 학습의 확실한 이득은 **빨리 수렴한다는 것**과, **데이터가 아주 적을 때** 과적합을 줄인다는 것이다. 논문에서는 COCO 1만 장까지는 처음부터 학습도 사전 학습과 비슷했지만(25.9 vs 26.0 AP), 3,500장에서는 9.3 vs 16.0 AP로 크게 뒤졌다. 무너지는 지점은 3,500~1만 장 사이였다(Section 5.2).
+
+**이 과제와 연결**: 이 저장소의 Scratch(K=10 0.348, K=40 0.531)는 Train 60~240장으로 논문이 말한 "아주 적은 데이터" 쪽이라, 사전 학습 모델보다 크게 낮은 것은 이 논문과 맞는다. 또 Scratch는 40 epoch만 학습했다. 논문의 "처음부터 학습은 더 오래 학습해야 수렴한다"를 생각하면 이 Scratch는 덜 학습되었을 수 있고, 그래서 이 저장소의 Scratch 숫자는 "사전 학습 없이 같은 예산을 썼을 때"로 읽어야 한다. 이 논문은 검출 문제라 숫자를 직접 비교할 수는 없다.
+
+#### LP와 FT의 다른 면: Kumar 외 2022
+
+**논문**: A. Kumar, A. Raghunathan, R. Jones, T. Ma, P. Liang 2022, *Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution* (ICLR, arXiv 2202.10054).
+
+> "two popular methods are full fine-tuning (updating all the model parameters) and linear probing (updating only the last linear layer—the “head”)." (Abstract)
+>
+> "fine-tuning can achieve worse accuracy than linear probing out-of-distribution (OOD) when the pretrained features are good and the distribution shift is large." (Abstract)
+>
+> "This suggests a simple two-step strategy of first linear-probing to find a good head and then full fine-tuning (LP-FT)." (Section 1)
+
+전체 미세 조정(FT-full)과 Linear Probing(LP)을 이 이름 그대로 정의하고 비교했다. Train과 같은 분포의 Test(ID)에서는 미세 조정이 평균 2% 높았지만, **분포가 크게 바뀐 Test(OOD)에서는 7% 낮았다**(Abstract, 데이터 10개). 무작위 fc로 시작해 몸통까지 함께 학습하면, fc가 맞춰지는 동안 몸통의 특징이 Train 쪽으로 **뒤틀린다(distort)** 는 설명이다. 그래서 **먼저 LP로 fc를 맞춘 뒤 전체를 미세 조정하는 LP-FT**를 제안했다.
+
+**이 과제와 연결**
+- 이 저장소의 Test는 Train과 같은 Oxford-IIIT Pet 사진(같은 분포, ID)이다. OOD 성능은 재지 않았으므로 이 논문의 핵심 결과(OOD에서 FT가 LP보다 나쁨)는 확인할 수 없다.
+- ID에서 "미세 조정이 2% 높다"는 이 논문의 평균과 달리, 이 저장소에서는 K=10에서 LP-aug와 FT가 비슷했다. 이 논문은 데이터 전체를 썼고 이 저장소는 클래스당 10장이라 조건이 다르다.
+- 이 저장소의 FT는 무작위 fc에서 시작한다. LP-FT(LP로 학습한 fc에서 FT-full을 시작)는 이 저장소에서 바로 해 볼 수 있는 다음 실험이지만 **하지 않았다**.
 
 ### Oxford-IIIT Pet: 이 과제 데이터의 원 논문
 
@@ -942,6 +1067,14 @@ Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라
 - torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
 - Yosinski, J., Clune, J., Bengio, Y., Lipson, H. (2014). How transferable are features in deep neural networks? NIPS. https://arxiv.org/abs/1411.1792
 - Zeiler, M. D., Fergus, R. (2014). Visualizing and Understanding Convolutional Networks. ECCV. https://arxiv.org/abs/1311.2901 (층마다 찾는 특징)
+- Donahue, J. et al. (2014). DeCAF: A Deep Convolutional Activation Feature for Generic Visual Recognition. ICML. https://arxiv.org/abs/1310.1531 (얼린 특징 + 선형 분류기)
+- Razavian, A. S., Azizpour, H., Sullivan, J., Carlsson, S. (2014). CNN Features off-the-shelf: an Astounding Baseline for Recognition. CVPR Workshops. https://arxiv.org/abs/1403.6382 (얼린 특징 + 증강)
+- Girshick, R., Donahue, J., Darrell, T., Malik, J. (2014). Rich feature hierarchies for accurate object detection and semantic segmentation. CVPR. https://arxiv.org/abs/1311.2524 (사전 학습 후 미세 조정)
+- Alain, G., Bengio, Y. (2016). Understanding intermediate layers using linear classifier probes. https://arxiv.org/abs/1610.01644 (probe라는 이름)
+- Howard, J., Ruder, S. (2018). Universal Language Model Fine-tuning for Text Classification. ACL. https://arxiv.org/abs/1801.06146 (층마다 다른 학습률, 차례로 풀기)
+- Kornblith, S., Shlens, J., Le, Q. V. (2019). Do Better ImageNet Models Transfer Better? CVPR. https://arxiv.org/abs/1805.08974 (얼린 특징 vs 미세 조정 vs 처음부터 학습)
+- He, K., Girshick, R., Dollár, P. (2019). Rethinking ImageNet Pre-training. ICCV. https://arxiv.org/abs/1811.08883 (처음부터 학습)
+- Kumar, A., Raghunathan, A., Jones, R., Ma, T., Liang, P. (2022). Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution. ICLR. https://arxiv.org/abs/2202.10054 (LP vs FT, LP-FT)
 - Vaswani, A. et al. (2017). Attention Is All You Need. NeurIPS. https://arxiv.org/abs/1706.03762 (내적 Attention, STUDY.md에서 비교용으로만 설명)
 - Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735 (LSTM, Adding Problem. 인용의 절 번호는 원문 기준)
 - Gers, F. A., Schmidhuber, J., Cummins, F. (1999). Learning to Forget: Continual Prediction with LSTM. Technical Report IDSIA-01-99. (망각 문)
