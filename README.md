@@ -720,7 +720,30 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 이 과제에서 쓴 모델과 방법의 원 논문을 정리했다. 숫자는 모두 원문(arXiv, 학술지 PDF, 공식 문서)에서 직접 확인한 것이고, 확인하지 못한 것은 쓰지 않았다.
 
-논문마다 **원문에서** 칸에 핵심 문장을 영어 그대로 옮겼다(따옴표 안은 원문, 괄호 안은 위치). 아래에 우리말 뜻과 이 과제의 어디에 해당하는지를 적었다. 원문을 구하지 못했거나 글자를 읽을 수 없는 스캔본(Fama 1970, Gers 외 1999)은 인용하지 않았다.
+논문마다 **원문에서** 칸에 핵심 문장을 영어 그대로 옮겼다(따옴표 안은 원문, 괄호 안은 위치). 아래에 우리말 뜻과 이 과제의 어디에 해당하는지를 적었다. 원문을 구하지 못했거나 글자를 읽을 수 없는 스캔본(Gers 외 1999, Bengio 외 1994)은 인용하지 않고 요지만 적었다. Fama 1970은 글자를 읽을 수 있는 JSTOR 사본을 찾아 인용을 더했다. 인용문은 PDF에서 글자를 뽑아 원문과 대조했다(줄바꿈 하이픈과 띄어쓰기만 정리).
+
+| 방법 | 코드 위치 | 원 논문 | 원문 확인 |
+|---|---|---|---|
+| [합성곱 신경망(가중치 공유)](#cnn-같은-필터를-위치마다-다시-쓰는-신경망) | `torchvision.models.resnet18` (`src/transfer_learning.py`) | LeCun 외 1998 | 확인 (저자 사본) |
+| [잔차 연결(ResNet18)](#resnet-층을-깊게-쌓아도-학습이-되게-한-지름길-연결) | `src/transfer_learning.py` `build_model` | He 외 2016 | 확인 |
+| [ImageNet 사전 학습 가중치](#imagenet-사전-학습-가중치가-배운-데이터) | `ResNet18_Weights.IMAGENET1K_V1` | Deng 외 2009, Russakovsky 외 2015 | 확인 |
+| [BatchNorm(얼린 층은 평가 모드)](#batchnorm-추론-때는-모집단-통계를-쓴다) | ResNet18 내부, `src/transfer_learning.py` `build_model` | Ioffe & Szegedy 2015 | 확인 |
+| [He 초기화(Scratch)](#he-초기화-처음부터-학습할-때의-시작값) | torchvision ResNet의 `kaiming_normal_` | He 외 2015 | 확인 |
+| [전이 학습(LP, 미세 조정)](#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지) | `src/transfer_learning.py`, `src/lp_augment_experiment.py` | Yosinski 외 2014, DeCAF, Razavian 외 2014, R-CNN, ULMFiT, Kornblith 외 2019, He 외 2019, Kumar 외 2022, Alain & Bengio 2016 | 확인 |
+| [데이터셋](#oxford-iiit-pet-이-과제-데이터의-원-논문) | `src/pet_data.py` | Parkhi 외 2012 | 확인 |
+| [데이터 증강(자르기, 뒤집기, Random Erasing)](#데이터-증강-정답이-바뀌지-않는-변형으로-사진-늘리기) | `src/pet_data.py` `train_transform`, `src/improve_pet.py` | Simard 외 2003, Krizhevsky 외 2012, Szegedy 외 2015, Zhong 외 2020 | 확인 |
+| [Adam](#adam-파라미터마다-걸음-크기를-맞추는-최적화) | `src/ts_models.py` `train_model`, `src/experiment_regularization.py` | Kingma & Ba 2015 | 확인 |
+| [AdamW, Cosine 학습률 감소](#adamw와-cosine-학습률-가중치-감소를-기울기와-떼어-놓기) | `src/transfer_learning.py`, `src/experiment_regularization.py` | Loshchilov & Hutter 2019, 2017 | 확인 |
+| [Dropout](#dropout-학습-때-뉴런을-무작위로-끄기) | `src/ts_models.py` `RNNRegressor`, `src/experiment_regularization.py` | Srivastava 외 2014 | 확인 |
+| [Label smoothing](#label-smoothing-정답에-100-확신하지-않게) | `src/experiment_regularization.py` | Szegedy 외 2016 | 확인 |
+| [조기 종료](#조기-종료-언제-멈출까) | `src/ts_models.py` `train_model`(`patience`), `src/transfer_learning.py` `run` | Prechelt 1998 | 확인 (KIT 저장소 사본) |
+| [RNN(Elman), BPTT](#rnn과-bptt-순환-신경망의-원형과-학습법) | `src/ts_models.py` (`nn.RNN`, `loss.backward()`) | Elman 1990, Werbos 1990 | 확인 |
+| [기울기 소실·폭발, 기울기 클리핑](#기울기-소실폭발과-기울기-클리핑) | `src/ts_models.py` `train_model`(`clip_grad_norm_`) | Bengio 외 1994, Pascanu 외 2013 | Pascanu 외만 확인 (Bengio 외 1994는 못 함) |
+| [LSTM, Adding Problem](#lstm과-adding-problem) | `src/ts_models.py`, `src/attention_experiment.py` | Hochreiter & Schmidhuber 1997 | 확인 (망각 문의 Gers 외 1999는 못 함) |
+| [GRU](#gru-문을-2개로-줄인-lstm) | `src/ts_models.py` | Cho 외 2014, Chung 외 2014 | 확인 |
+| [Additive Attention](#attention-먼-곳을-직접-보는-장치) | `src/ts_models.py` `AdditiveAttention` | Bahdanau 외 2015 | 확인 |
+| [Random Search](#random-search-격자보다-무작위가-나은-이유) | `src/hparam_search.py` | Bergstra & Bengio 2012 | 확인 |
+| [Naive(랜덤 워크) 기준선](#주가-예측에서-naive랜덤-워크를-이기기-어려운-이유) | `src/baselines.py` | Fama 1970, Meese & Rogoff 1983, Makridakis 외 2018 | 확인 |
 
 ### ResNet: 층을 깊게 쌓아도 학습이 되게 한 지름길 연결
 
@@ -924,6 +947,155 @@ ImageNet으로 학습한 신경망의 중간 출력을 **고정된 특징**으�
 
 **이 과제와 비교할 때 주의**: 이 과제는 고양이 6품종(그중 3쌍은 일부러 비슷한 품종)이고 품종당 Train이 5~40장이라, 원 논문의 12품종·50장과 문제가 다르다. 직접 비교할 수는 없지만, 사전 학습 CNN이 품종 수가 절반인 문제에서 83~85%(LP 0.834, 미세 조정 0.844~0.846)를 낸 것은 2012년 손으로 설계한 특징 방식과의 차이를 짐작하게 한다.
 
+### CNN: 같은 필터를 위치마다 다시 쓰는 신경망
+
+**논문**: Y. LeCun, L. Bottou, Y. Bengio, P. Haffner 1998, *Gradient-Based Learning Applied to Document Recognition* (Proceedings of the IEEE 86(11)). 확인한 사본은 저자 사본이라 쪽 번호는 사본 기준이다.
+
+- 손글씨 숫자를 읽는 LeNet-5를 소개하며 합성곱 신경망(CNN)의 세 가지 생각을 정리했다. 작은 구역만 보기(국소 수용 영역), 같은 필터를 모든 위치에 쓰기(가중치 공유), 크기 줄이기(하위 표본 추출, 지금의 풀링)다.
+- ResNet18도 세 가지를 그대로 쓴다. 3×3·7×7 합성곱이 작은 구역을 보고, 한 필터를 위치마다 재사용하며, stride 2 합성곱과 max pool이 크기를 줄인다.
+
+**원문에서**
+
+> "Convolutional Networks combine three architectural ideas to ensure some degree of shift, scale, and distortion invariance: local receptive fields, shared weights (or weight replication), and spatial or temporal sub-sampling." (Section II-A, p. 6)
+
+CNN은 세 가지 생각을 합쳐, 물체가 조금 옮겨지거나 커지거나 찌그러져도 같은 것으로 알아보게 한다.
+
+**이 과제와 연결 (숫자로)**: ResNet18의 conv1은 RGB 3채널에 7×7 필터 64개를 쓰므로 가중치가 7 × 7 × 3 × 64 = 9,408개다. 같은 입력(224 × 224 × 3 = 150,528개 값)을 같은 크기의 출력(112 × 112 × 64 = 802,816개)으로 바꾸는 완전 연결 층이라면 가중치가 150,528 × 802,816 ≈ 1,208억 개 필요하다. 가중치 공유로 약 1,285만분의 1이 되었다. 사진 수십 장으로도 학습이 되는 바탕이다.
+
+### ImageNet: 사전 학습 가중치가 배운 데이터
+
+**논문**: J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, L. Fei-Fei 2009, *ImageNet: A Large-Scale Hierarchical Image Database* (CVPR). O. Russakovsky 외 2015, *ImageNet Large Scale Visual Recognition Challenge* (IJCV, arXiv 1409.0575).
+
+- Deng 외 2009는 WordNet의 명사 개념(synset)마다 깨끗한 사진을 평균 500~1000장씩 모으는 데이터베이스를 제안했다. 논문을 쓸 당시 12개 하위 트리, 5,247개 개념, 사진 320만 장이었다.
+- 흔히 "ImageNet으로 사전 학습했다"고 할 때의 데이터는 그 일부인 ILSVRC 분류 대회 데이터다. Russakovsky 외 2015 Table 2 기준 ILSVRC2012~14는 1000종, Train 1,281,167장(종마다 732~1300장), Validation 50,000장(종마다 50장), Test 100,000장이다.
+- 이 저장소의 `ResNet18_Weights.IMAGENET1K_V1`이 이 1000종 데이터로 학습한 가중치다.
+
+**원문에서**
+
+> "ImageNet aims to populate the majority of the 80,000 synsets of WordNet with an average of 500-1000 clean and full resolution images." (Deng 외 2009, Abstract)
+
+WordNet의 명사 개념 약 8만 개 대부분을 개념마다 깨끗한 고해상도 사진 500~1000장으로 채우는 것이 목표였다.
+
+> "Data for the image classification task consists of photographs collected from Flickr and other search engines, manually labeled with the presence of one of 1000 object categories." (Russakovsky 외 2015, Section 2.1)
+
+분류 대회 데이터는 Flickr와 검색 엔진에서 모은 사진에 사람이 1000종 중 하나의 라벨을 붙인 것이다.
+
+**이 과제와 연결**: 사전 학습 데이터(Train 1,281,167장)는 이 과제의 K=40 Train(240장)의 약 5,300배다. 몸통을 얼리고 fc만 학습한 LP가 K=40에서 Test 0.834, 같은 구조를 240장으로만 학습한 Scratch가 0.531이었다. 이 30%p 차이가 128만 장에서 배운 특징의 몫이다. 1000종 안에 집고양이 5종이 들어 있다는 점은 [전이 학습 절](#전이-학습-앞쪽-층은-어디에나-쓸모-있다)에 있다.
+
+### BatchNorm: 추론 때는 모집단 통계를 쓴다
+
+**논문**: S. Ioffe, C. Szegedy 2015, *Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift* (ICML, arXiv 1502.03167).
+
+- 학습 중 앞 층의 가중치가 바뀌면 다음 층이 받는 값의 분포도 계속 바뀐다. 논문은 이것을 internal covariate shift라 부르고, 미니배치마다 층 입력을 평균 0·분산 1로 맞춘 뒤 γ(배율), β(이동)로 다시 조절하는 층을 제안했다. 계산 예시는 [STUDY.md 4단계](STUDY.md#batchnorm-층마다-값의-범위를-맞춘다)에 있다.
+- 결과: ImageNet 분류 모델에서 같은 정확도에 학습 걸음이 14분의 1로 줄었고, 앙상블로 top-5 Validation 오류 4.9%를 냈다.
+- **학습이 끝난 뒤(추론)에는 미니배치가 아니라 모집단(학습 데이터 전체) 통계를 쓴다.** PyTorch의 평가 모드(`eval()`)가 저장해 둔 이동 평균·분산을 쓰는 것이 이것이다.
+
+**원문에서**
+
+> "Training Deep Neural Networks is complicated by the fact that the distribution of each layer's inputs changes during training, as the parameters of the previous layers change." (Abstract)
+>
+> "Batch Normalization allows us to use much higher learning rates and be less careful about initialization." (Abstract)
+
+앞 층의 파라미터가 바뀌면 각 층이 받는 입력의 분포가 학습 중에 바뀌어 학습이 어려워진다. BatchNorm을 쓰면 학습률을 훨씬 크게 잡을 수 있고 초기값에 덜 신경 써도 된다.
+
+> "The normalization of activations that depends on the mini-batch allows efficient training, but is neither necessary nor desirable during inference; we want the output to depend only on the input, deterministically." (Section 3.1)
+
+미니배치에 따라 달라지는 정규화는 학습에는 좋지만 추론에는 필요 없고 바람직하지도 않다. 추론 때 출력은 **입력에만** 달려 있어야 한다.
+
+**이 과제와 연결**: LP와 FT-layer4의 얼린 부분을 평가 모드로 두는 이유가 세 번째 인용이다(`src/transfer_learning.py`의 `build_model` 설명). 얼린 층을 학습 모드로 두면 16장짜리 배치의 평균·분산으로 정규화하고 저장해 둔 ImageNet 통계까지 덮어써서, 가중치를 얼렸는데도 같은 사진의 출력이 배치마다 달라진다. 이 저장소는 두 모드를 비교하는 실험은 하지 않았다.
+
+### He 초기화: 처음부터 학습할 때의 시작값
+
+**논문**: K. He, X. Zhang, S. Ren, J. Sun 2015, *Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification* (ICCV, arXiv 1502.01852).
+
+- 무작위 시작값이 너무 작으면 층을 지날 때마다 신호가 줄어 사라지고, 너무 크면 계속 커진다. ReLU는 음수를 0으로 자르므로 신호의 절반쯤을 버린다. 논문은 이것을 보정해 가중치를 평균 0, 표준편차 √(2/n)인 정규 분포에서 뽑자고 했다(n은 필터 하나가 보는 입력 수, 예: 3 × 3 × 64).
+- 역전파 쪽을 기준으로 n을 출력 쪽 수(필터 크기 × 출력 채널)로 잡아도 된다고 했다. torchvision ResNet은 이 방식(`kaiming_normal_(mode="fan_out", nonlinearity="relu")`)으로 합성곱 가중치를 초기화한다.
+
+**원문에서**
+
+> "we derive a robust initialization method that particularly considers the rectifier nonlinearities. This method enables us to train extremely deep rectified models directly from scratch" (Abstract)
+>
+> "A proper initialization method should avoid reducing or magnifying the magnitudes of input signals exponentially." (Section 2.2)
+
+ReLU에 맞춘 초기화로 아주 깊은 신경망도 **처음부터** 학습할 수 있다. 좋은 초기화는 층을 지날 때 신호가 지수적으로 줄거나 커지지 않게 하는 것이다.
+
+**이 과제와 연결 (숫자로)**: Scratch는 `resnet18(weights=None)`이라 torchvision이 이 방식으로 시작값을 정한다(새로 붙인 fc만 PyTorch `nn.Linear` 기본값). conv1(7×7, 출력 64채널)은 n = 7 × 7 × 64 = 3,136이라 표준편차 √(2 ÷ 3,136) ≈ 0.0253, layer1의 3×3 합성곱(출력 64채널)은 √(2 ÷ 576) ≈ 0.0589다. 시작값이 안정적이어도 Scratch는 K=40에서 Test 0.531에 그쳤다. 좋은 초기화는 학습이 시작되게 할 뿐, 사진 240장으로 1,118만 개를 맞춰야 하는 데이터 부족을 메워 주지는 않는다.
+
+### 데이터 증강: 정답이 바뀌지 않는 변형으로 사진 늘리기
+
+**논문**: P. Y. Simard, D. Steinkraus, J. C. Platt 2003, *Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis* (ICDAR). A. Krizhevsky, I. Sutskever, G. E. Hinton 2012, *ImageNet Classification with Deep Convolutional Neural Networks* (NIPS) 4.1절. C. Szegedy 외 2015, *Going Deeper with Convolutions* (CVPR, arXiv 1409.4842) 6절. Z. Zhong, L. Zheng, G. Kang, S. Li, Y. Yang 2020, *Random Erasing Data Augmentation* (AAAI, arXiv 1708.04896).
+
+| 이 저장소의 증강 | 코드 | 가장 가까운 원전 |
+|---|---|---|
+| 무작위 자르기 + 좌우 뒤집기 | `train_transform`: `RandomResizedCrop(scale=(0.5, 1.0))`, `RandomHorizontalFlip` | Krizhevsky 외 2012(256×256 사진에서 224×224 조각을 무작위로 자르고 좌우 뒤집기), Szegedy 외 2015(넓이 8~100%, 가로세로 비 3/4~4/3인 조각. torchvision `RandomResizedCrop`의 기본값이 이 범위다) |
+| 더 작게 자르기 | `src/improve_pet.py`: `scale=(0.25, 1.0)` | Szegedy 외 2015 |
+| 밝기·대비·채도 흔들기 | `src/improve_pet.py`: `ColorJitter(0.4, 0.4, 0.3)` | 원전을 확인하지 않았다 |
+| Random Erasing | `src/improve_pet.py`: `RandomErasing(p=0.5, scale=(0.02, 0.2))` | Zhong 외 2020(논문 실험값은 확률 0.5, 지우는 넓이 비율 0.02~0.4) |
+
+**원문에서**
+
+> "The most important practice is getting a training set as large as possible: we expand the training set by adding a new form of distorted data." (Simard 외 2003, Abstract)
+
+가장 중요한 요령은 Train을 최대한 크게 만드는 것이고, 그래서 일그러뜨린 사진을 더했다.
+
+> "The easiest and most common method to reduce overfitting on image data is to artificially enlarge the dataset using label-preserving transformations" (Krizhevsky 외 2012, Section 4.1)
+>
+> "This increases the size of our training set by a factor of 2048, though the resulting training examples are, of course, highly interdependent." (Krizhevsky 외 2012, Section 4.1)
+
+이미지의 과적합을 줄이는 가장 쉬운 방법은 **정답이 바뀌지 않는 변형**으로 데이터를 늘리는 것이다. 자르는 위치가 가로 32 × 세로 32 = 1,024가지이고 뒤집기까지 2배라 2,048배가 된다. 다만 이렇게 만든 사진들은 서로 매우 닮았다.
+
+> "In training, Random Erasing randomly selects a rectangle region in an image and erases its pixels with random values." (Zhong 외 2020, Abstract)
+
+학습 때 사진의 직사각형 구역 하나를 무작위로 골라 무작위 값으로 지운다. 가려진 사진에 강해지게 하려는 것이다.
+
+**이 과제와 연결**: [규제 비교 실험](#비교-실험)에서 증강은 사진이 가장 적은 K=10(60장)에서 Test +2.61 ± 0.37%p로 가장 효과가 컸지만, K=40(240장)에서는 −0.37 ± 0.56%p로 사라졌다. "2,048배라도 서로 매우 닮았다"는 원문의 단서처럼, 증강은 진짜 새 사진을 대신하지 못한다. [오차 분석 뒤 처방](#오차-분석과-개선)에서는 작게 자르기·색 흔들기·Random Erasing을 고해상도와 함께 넣어 "자세로 가림" 오분류 6건이 모두 풀렸다. 다만 해상도와 증강을 함께 바꿨으므로 Random Erasing만의 몫은 따로 재지 않았다.
+
+### RNN과 BPTT: 순환 신경망의 원형과 학습법
+
+**논문**: J. L. Elman 1990, *Finding Structure in Time* (Cognitive Science 14, 179–211). P. J. Werbos 1990, *Backpropagation Through Time: What It Does and How to Do It* (Proceedings of the IEEE 78(10), 1550–1560).
+
+- **Elman 1990**: 은닉층의 출력을 따로 둔 칸(context units)에 복사해 두었다가, 다음 시점에 입력과 함께 은닉층에 다시 넣는 신경망을 제안했다. 흔히 Elman 신경망(단순 순환 신경망)이라 부르는 구조다. PyTorch `nn.RNN`(문서에 "Elman RNN"이라 적혀 있다)과 이 저장소 `cell="RNN"`의 h(t) = tanh(W·x(t) + U·h(t−1) + b)가 이 형태다. Elman은 이 생각을 Jordan(1986)이 먼저 냈다고 밝혔다(Jordan은 은닉층이 아니라 출력을 되먹였다).
+- **Werbos 1990**: 시간 방향으로 펼친 신경망에 역전파를 쓰는 방법(BPTT)을 식과 의사 코드로 정리했다. 마지막 시점 T의 기울기부터 구해 시점 1까지 거꾸로 내려간다. PyTorch에서는 펼친 계산 전체에 `loss.backward()`를 부르면 자동으로 이 계산이 된다.
+
+**원문에서**
+
+> "hidden unit patterns are fed back to themselves; the internal representations which develop thus reflect task demands in the context of prior internal states." (Elman 1990, Abstract, p. 179)
+>
+> "Both the input units and context units activate the hidden units; the hidden units then feed forward to activate the output units. The hidden units also feed back to activate the context units." (Elman 1990, p. 182)
+
+은닉층의 값이 자기 자신에게 되돌아간다. 그래서 은닉층에 생기는 표현은 지금 입력뿐 아니라 **이전의 내부 상태**를 함께 담는다. 지금 입력과 context(어제의 은닉 값)가 함께 은닉층을 움직이고, 은닉층 값은 다시 context로 복사된다.
+
+> "we can only use this equation by proceeding backwards in time" (Werbos 1990, Section III-C, p. 1555)
+
+시점 t의 기울기는 t+1, t+2의 기울기를 알아야 구할 수 있으므로, 이 식은 **시간을 거꾸로** 가면서만 쓸 수 있다.
+
+**이 과제와 연결**: [STUDY.md 7단계](STUDY.md#rnn-한-걸음씩-펼쳐-보기)에 W = 0.5, U = 0.8인 RNN을 3일 펼친 숫자 예시와, BPTT로 3일째에서 1일째로 보낸 기울기가 0.5174로 줄어드는 계산이 있다. Elman 신경망 그대로인 `cell="RNN"`은 보너스 2의 Adding Problem에서 길이 20은 풀었지만(Test MSE 0.0122) 길이 60에서 0.1550으로, 못 배운 수준(0.167)에 가까워졌다. 이 실패의 원인이 다음 절의 기울기 소실이다.
+
+### 기울기 소실·폭발과 기울기 클리핑
+
+**논문**: Y. Bengio, P. Simard, P. Frasconi 1994, *Learning Long-Term Dependencies with Gradient Descent is Difficult* (IEEE Transactions on Neural Networks 5(2), 157–166). R. Pascanu, T. Mikolov, Y. Bengio 2013, *On the difficulty of training recurrent neural networks* (ICML, arXiv 1211.5063).
+
+- **Bengio 외 1994는 원문 확인 못 함.** 구한 사본이 글자를 뽑을 수 없는 스캔본이었다. 이 논문이 기울기 소실·폭발 문제를 자세히 다룬 원전이라는 점은 아래 Pascanu 외 2013의 첫 문장으로 확인했다.
+- **Pascanu 외 2013**이 정리한 두 문제:
+  - 폭발: 먼 과거에서 오는 성분이 지수적으로 커져 기울기의 길이가 갑자기 커진다.
+  - 소실: 반대로 먼 과거 성분이 지수적으로 0이 되어, 멀리 떨어진 사건 사이의 관계를 배울 수 없다.
+- 순환 가중치 행렬의 가장 큰 고윳값(절댓값) λ1이 1/γ보다 작으면 소실이 일어나기에 충분하다고 증명했다. γ는 활성화 함수 미분의 상한이고 tanh는 1이다.
+- 폭발에 대한 해법으로 **기울기 길이(norm) 클리핑**을 제안했다. 기울기 전체의 길이가 문턱을 넘으면 방향은 그대로 두고 길이만 문턱으로 줄인다(Algorithm 1). PyTorch `clip_grad_norm_`이 이 방식이다. 소실에는 클리핑이 소용없고, 이 저장소는 그 대책으로 LSTM/GRU를 썼다.
+
+**원문에서**
+
+> "There are two widely known issues with properly training Recurrent Neural Networks, the vanishing and the exploding gradient problems detailed in Bengio et al. (1994)." (Pascanu 외 2013, Abstract)
+>
+> "The vanishing gradients problem refers to the opposite behaviour, when long term components go exponentially fast to norm 0, making it impossible for the model to learn correlation between temporally distant events." (Pascanu 외 2013, Section 2)
+
+RNN 학습의 두 문제는 기울기 소실과 폭발이고, 둘 다 Bengio 외(1994)가 자세히 다뤘다. 소실은 먼 과거 성분이 지수적으로 빠르게 0이 되어 **시간상 멀리 떨어진 사건의 관계를 배울 수 없게** 되는 것이다.
+
+> "one simple mechanism to deal with a sudden increase in the norm of the gradients is to rescale them whenever they go over a threshold" (Pascanu 외 2013, Section 3.2)
+
+기울기 길이가 갑자기 커지는 것을 막는 간단한 방법은 문턱을 넘을 때마다 크기를 다시 맞추는 것이다.
+
+**이 과제와 연결 (숫자로)**: `train_model`은 매 걸음 `clip_grad_norm_(..., 1.0)`으로 기울기 길이를 1로 제한한다. 기울기가 (3, 4)면 길이가 √(3² + 4²) = 5라 5분의 1로 줄여 (0.6, 0.8)이 되고, (0.3, 0.4)는 길이 0.5라 그대로다(PyTorch로 확인). 소실 조건은 STUDY.md의 1개짜리 RNN 예시로 볼 수 있다. U = 0.8은 고윳값 0.8 < 1/γ = 1이라 소실 조건에 해당하고, 실제로 두 걸음 만에 기울기가 0.5174배가 되었다. 이 저장소는 클리핑이 실제로 몇 번 작동했는지는 기록하지 않았다.
+
 ### LSTM과 Adding Problem
 
 **논문**: S. Hochreiter, J. Schmidhuber 1997, *Long Short-Term Memory* (Neural Computation 9(8)).
@@ -1006,6 +1178,100 @@ BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰
 
 **이 과제와 연결**: Adding Problem 길이 120에서 LSTM은 실패하고(Test MSE 0.158) LSTM+Attention은 풀었다(0.0001). "길수록 무너진다 → Attention이 막는다"는 논문의 발견이 작은 문제에서도 그대로 보였다. 반대로 AAPL 수익률에서는 효과가 없었다. 가져올 정보가 없으면 Attention도 고를 것이 없다.
 
+### Adam: 파라미터마다 걸음 크기를 맞추는 최적화
+
+**논문**: D. P. Kingma, J. Ba 2015, *Adam: A Method for Stochastic Optimization* (ICLR, arXiv 1412.6980). 인용은 arXiv v9 기준이다.
+
+- 파라미터마다 기울기의 이동 평균 m(1차 모멘트)과 기울기 제곱의 이동 평균 v(2차 모멘트)를 저장하고, 걸음 = 학습률 × m̂ ÷ (√v̂ + ε)만큼 움직인다. m̂, v̂는 m, v가 0에서 시작해 생기는 치우침을 1 − βᵗ로 나눠 고친 값이다.
+- 이름은 adaptive moment estimation에서 왔다. 드문드문한 기울기에 강한 AdaGrad와, 목표가 바뀌는 상황에 강한 RMSProp의 장점을 합치려 했다.
+- 논문이 권한 기본값(α = 0.001, β1 = 0.9, β2 = 0.999, ε = 10⁻⁸)이 PyTorch `torch.optim.Adam`의 기본값과 같다.
+
+**원문에서**
+
+> "The method computes individual adaptive learning rates for different parameters from estimates of first and second moments of the gradients; the name Adam is derived from adaptive moment estimation." (Section 1)
+
+기울기의 1차·2차 모멘트(평균과 제곱 평균)를 추정해 **파라미터마다 다른 학습률**을 정한다.
+
+> "The effective magnitude of the steps taken in parameter space at each timestep are approximately bounded by the stepsize setting α" (Section 2.1)
+
+한 걸음의 크기는 대략 학습률 α를 넘지 않는다.
+
+> "Good default settings for the tested machine learning problems are α = 0.001, β1 = 0.9, β2 = 0.999 and ε = 10⁻⁸." (Algorithm 1)
+
+**이 과제와 연결 (숫자로)**: 트랙 B의 모든 모델은 Adam(학습률 1e-3, 논문 기본값)이고, 규제 비교 실험은 Adam·AdamW(학습률 0.003)다. 첫 걸음에서는 m̂ = g, v̂ = g²이라 m̂ ÷ √v̂ = ±1이 되어, 기울기가 0.5든 50이든 정확히 학습률(0.001)만큼 움직인다. PyTorch로 기울기 0.5, 0.1을 차례로 넣은 경우와 그 100배(50, 10)를 넣은 경우의 두 걸음 합은 모두 0.001803으로 같았다. 걸음 크기를 기울기의 절대 크기가 아니라 **방향이 얼마나 꾸준한지**가 정한다. 계산 과정은 [STUDY.md 3단계](STUDY.md#3단계-편향과-분산-진단)에 있다.
+
+### AdamW와 Cosine 학습률: 가중치 감소를 기울기와 떼어 놓기
+
+**논문**: I. Loshchilov, F. Hutter 2019, *Decoupled Weight Decay Regularization* (ICLR, arXiv 1711.05101). 같은 저자 2017, *SGDR: Stochastic Gradient Descent with Warm Restarts* (ICLR, arXiv 1608.03983).
+
+- SGD에서는 L2 규제(손실에 (λ/2)Σw²를 더하기)와 weight decay(매 걸음 w를 일정 비율로 줄이기)가 같지만, Adam에서는 다르다. L2 항의 기울기 λw도 Adam이 √v̂로 나누므로, 기울기가 컸던 가중치일수록 덜 줄어든다.
+- 해법(AdamW): 가중치 감소를 기울기 갱신에서 떼어 w ← w − η·λ·w를 따로 한다. 논문은 이것으로 Adam의 일반화가 좋아져 이미지 분류(CIFAR-10 등)에서 Test 오류가 상대적으로 15% 줄었다고 보고했다.
+- SGDR은 학습률을 코사인 곡선을 따라 최댓값에서 최솟값까지 줄이고, 주기마다 다시 올리는(warm restart) 방법이다. 이 저장소는 다시 올리지 않고 한 주기만 쓴다(`CosineAnnealingLR(T_max=epochs)`, epoch마다 한 번 줄임).
+
+**원문에서**
+
+> "L2 regularization and weight decay regularization are equivalent for standard stochastic gradient descent (when rescaled by the learning rate), but as we demonstrate this is not the case for adaptive gradient algorithms, such as Adam." (Abstract)
+>
+> "In particular, when combined with adaptive gradients, L2 regularization leads to weights with large historic parameter and/or gradient amplitudes being regularized less than they would be when using weight decay." (Section 1)
+
+L2 규제와 weight decay는 보통의 SGD에서는 같지만 Adam 같은 적응형 방법에서는 다르다. Adam에서 L2를 쓰면, 과거에 값이나 기울기가 컸던 가중치가 weight decay를 쓸 때보다 **덜 규제된다**.
+
+> "Within the i-th run, we decay the learning rate with a cosine annealing for each batch as follows" (SGDR, Section 3)
+
+**이 과제와 연결 (숫자로)**: 두 가중치 A, B가 모두 w = 1이고 λ = 0.01, 학습률 0.001이며, A의 기울기는 늘 10 근처, B는 0.1 근처라고 하자. Adam + L2에서 감소 몫은 대략 0.001 × (0.01 × 1) ÷ √v̂라서 A는 ÷ 10으로 0.000001, B는 ÷ 0.1로 0.0001이다. 같은 λ인데 100배 차이가 난다. AdamW에서는 둘 다 0.001 × 0.01 × 1 = 0.00001로 같다. 트랙 A의 모든 실험은 AdamW(weight decay 1e-4)다. [규제 비교 실험](#비교-실험)에서 Validation으로 고른 세기끼리 비교하면 AdamW(K=10 +0.57 ± 0.35%p, K=40 +0.17 ± 0.12%p)가 L2(Adam)(−0.20 ± 0.15, +0.00 ± 0.05%p)보다 조금 높았지만, 표준오차의 2배 안이라 논문의 개선을 이 실험으로 확인했다고 말할 수는 없다.
+
+### Dropout: 학습 때 뉴런을 무작위로 끄기
+
+**논문**: N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, R. Salakhutdinov 2014, *Dropout: A Simple Way to Prevent Neural Networks from Overfitting* (JMLR 15:1929–1958).
+
+- 학습 걸음마다 뉴런을 무작위로 지워 "얇아진" 신경망을 학습한다. 뉴런들이 서로 기대어 함께 외우는 것(co-adaptation)을 막고, 가중치를 공유하는 아주 많은 신경망을 평균하는 효과를 낸다.
+- **p의 뜻이 PyTorch와 반대다.** 논문의 p는 뉴런을 **남길** 확률이고 Test 때 가중치에 p를 곱한다. PyTorch `nn.Dropout(p)`의 p는 **끌** 확률이고, 학습 때 남은 값을 1/(1 − p)배로 키워 Test 때는 그대로 쓴다. 두 방식 모두 학습과 Test에서 출력의 기댓값을 같게 맞춘다. 숫자 예시는 [STUDY.md 3단계](STUDY.md#3단계-편향과-분산-진단)에 있다.
+
+**원문에서**
+
+> "The key idea is to randomly drop units (along with their connections) from the neural network during training. This prevents units from co-adapting too much." (Abstract)
+
+학습 중 뉴런을 연결과 함께 무작위로 지운다. 그러면 뉴런들이 서로에게 지나치게 맞춰지지 못한다.
+
+> "If a unit is retained with probability p during training, the outgoing weights of that unit are multiplied by p at test time as shown in Figure 2." (Section 1)
+
+**이 과제와 연결**: 트랙 B v3(hidden 128, 2층, Dropout 0)는 Validation Loss가 2.137로 Naive(1.191)보다 크게 나빴고, Dropout 0.3 + L2 + 조기 종료를 함께 넣은 v4는 1.191로 격차가 사라졌다. 세 가지를 함께 넣었으므로 Dropout만의 몫은 따로 재지 않았다. 반대로 파라미터 3,078개뿐인 LP의 512차원 특징에 건 Dropout은 −0.50, −0.40%p로 도움이 되지 않았고, 보너스 1 탐색에서도 Dropout의 중요도는 0.078로 낮았다. 이 저장소 결과만 보면 Dropout은 큰 은닉층이 외우는 상황에서만 효과가 보였다.
+
+### Label smoothing: 정답에 100% 확신하지 않게
+
+**논문**: C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, Z. Wojna 2016, *Rethinking the Inception Architecture for Computer Vision* (CVPR, arXiv 1512.00567) 7절.
+
+- Cross-Entropy는 정답 확률을 1로 밀려고 정답 점수(logit)를 다른 점수보다 끝없이 크게 만든다. 논문은 이것이 과적합과 새 데이터에 대한 적응력 저하를 낳는다고 보고, 목표 분포를 (1 − ε) × (정답만 1) + ε × (모든 클래스 균등 1/K)로 바꿨다(label-smoothing regularization, LSR).
+- ImageNet(K = 1000, ε = 0.1)에서 top-1, top-5 오류가 모두 약 0.2%p 줄었다.
+
+**원문에서**
+
+> "First, it may result in over-fitting: if the model learns to assign full probability to the ground-truth label for each training example, it is not guaranteed to generalize." (Section 7)
+
+모든 Train 사진에서 정답에 확률 100%를 주도록 배우면, 처음 보는 사진에서도 잘 맞힌다는 보장이 없다.
+
+> "In our ImageNet experiments with K = 1000 classes, we used u(k) = 1/1000 and ε = 0.1. For ILSVRC 2012, we have found a consistent improvement of about 0.2% absolute both for top-1 error and the top-5 error" (Section 7)
+
+**이 과제와 연결 (숫자로)**: 6품종에서 ε = 0.1이면 목표는 정답 1 − 0.1 + 0.1/6 = 0.917, 나머지 각 0.1/6 = 0.017이다. 논문의 효과도 1000종에서 0.2%p로 작았고, 이 저장소의 [규제 비교 실험](#비교-실험)(6품종, 60~240장, fc만 학습)에서는 가장 약한 ε = 0.05도 −1.51%p(K=10), −2.48%p(K=40)로 나빠졌다. 큰 분류 문제에서 나온 기법이 작은 Few-shot 문제에서는 반대로 작동할 수 있다는 예다(원인은 따로 확인하지 않았다).
+
+### 조기 종료: 언제 멈출까
+
+**논문**: L. Prechelt 1998, *Early Stopping — But When?* (G. B. Orr, K.-R. Müller 편, *Neural Networks: Tricks of the Trade*, LNCS 1524). 확인한 사본은 카를스루에 대학(KIT) 저장소에 있는 원고이고, 절 번호는 그 사본 기준이다.
+
+- 기본 방법: Train 일부를 Validation으로 떼어 두고, 학습 중 Validation 오류를 가끔 재다가 올라가기 시작하면 멈추고 그 직전의 가중치를 쓴다.
+- 문제: 실제 Validation 곡선은 매끄럽지 않다. 논문 그림 2의 곡선(Glass 데이터)은 심한 과적합이 시작되는 400 epoch 전까지 국소 최저점이 16개였고, 가장 좋은 멈춤 지점은 205 epoch였다.
+- 문제 12개 × 구조 24개, 학습 1,296번을 비교한 결과, 더 늦게 멈추는 기준이 일반화를 평균 약 4% 좋게 했지만 학습 시간은 평균 약 4배 걸렸다.
+
+**원문에서**
+
+> "Real validation error curves almost always have more than one local minimum." (Section 1.3)
+
+실제 Validation 곡선에는 거의 언제나 국소 최저점이 여러 개 있다. 처음 올라갈 때 바로 멈추면 더 좋은 지점을 놓칠 수 있다.
+
+> "slower stopping criteria allow for small improvements in generalization (here: about 4% on average), but cost much more training time (here: about factor 4 longer on average)." (Abstract)
+
+**이 과제와 연결**: 트랙 B는 Validation Loss가 20 epoch(`patience=20`) 동안 나아지지 않을 때 멈추고 최저점 가중치로 되돌린다. 바로 멈추지 않고 20번 기다리는 것이 "국소 최저점이 여러 개"라는 문제에 대한 대비다. 트랙 A는 정해진 epoch를 다 돈 뒤 Validation Loss가 가장 낮았던 epoch로 되돌린다(늦게 멈출수록 좋다는 쪽의 끝이고, 시간은 아끼지 않는다). [규제 비교 실험](#비교-실험)에서 이 방식은 K=40에서 60 epoch 중 평균 20번째를 골랐고, Test +0.44 ± 0.16%p로 가장 나았다.
+
 ### Random Search: 격자보다 무작위가 나은 이유
 
 **논문**: J. Bergstra, Y. Bengio 2012, *Random Search for Hyper-Parameter Optimization* (JMLR 13:281–305).
@@ -1044,7 +1310,13 @@ BLEU는 기계 번역이 사람 번역과 얼마나 겹치는지 0~100으로 잰
 
 LSTM은 RNN·MLP 같은 단순한 신경망과 비교해 **학습 데이터에는 더 잘 맞지만 예측은 더 나빴다**.
 
-Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라 영어 문장을 직접 인용하지 않았다(표의 내용은 이전에 확인한 요지다).
+> "A market in which prices always "fully reflect" available information is called "efficient."" (Fama 1970, Section I, p. 383)
+>
+> "Though we shall argue that the model stands up rather well to the data, it is obviously an extreme null hypothesis." (Fama 1970, Section III, p. 388)
+>
+> "we shall contend that there is no important evidence against the hypothesis in the weak and semi-strong form tests" (Fama 1970, Section III, p. 388)
+
+가격이 늘 이용할 수 있는 정보를 "완전히 반영"하는 시장을 "효율적"이라 부른다. 이 모형은 자료와 꽤 잘 맞지만 그대로 참일 리 없는 **극단적인 귀무가설**이다. 그래도 과거 가격만 쓰는 검정(약형)과 공개 정보를 쓰는 검정(준강형)에서는 이 가설에 반하는 중요한 증거가 없다. Fama 1970은 글자를 뽑을 수 있는 JSTOR 사본(학술지 쪽 번호 383~417)에서 확인했다.
 
 **이 과제와 연결**: AAPL 일봉에서 LSTM/GRU(3.132~3.141), 선형 회귀(3.139), ARIMA(3.116, [실제 프레임워크와 비교](#실제-프레임워크와-비교))가 모두 Naive(3.120)와 거의 같았다. Train에서는 Naive보다 Loss가 7% 낮았지만 Validation·Test에서는 사라졌다. Makridakis 외 2018의 "학습에는 더 맞지만 예측은 나쁘다"는 LSTM 관찰과 같은 현상이다. 딥러닝이 Naive를 이기지 못한 것은 모델을 잘못 만든 탓이라기보다, 과거 가격만으로는 예측할 신호가 거의 없는 데이터의 성질 때문이라고 보는 것이 이 논문들과 맞다.
 
@@ -1065,6 +1337,14 @@ Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라
 - Parkhi, O. M., Vedaldi, A., Zisserman, A., Jawahar, C. V. (2012). Cats and Dogs. CVPR. https://www.robots.ox.ac.uk/~vgg/publications/2012/parkhi12a/parkhi12a.pdf (Oxford-IIIT Pet, CC BY-SA 4.0)
 - He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR. https://arxiv.org/abs/1512.03385 (ResNet)
 - torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
+- LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11), 2278–2324. https://doi.org/10.1109/5.726791 (CNN의 세 가지 생각. 확인한 사본: http://vision.stanford.edu/cs598_spring07/papers/Lecun98.pdf)
+- Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., Fei-Fei, L. (2009). ImageNet: A Large-Scale Hierarchical Image Database. CVPR. https://wordnet.cs.princeton.edu/papers/imagenet_cvpr09.pdf
+- Russakovsky, O. et al. (2015). ImageNet Large Scale Visual Recognition Challenge. IJCV 115, 211–252. https://arxiv.org/abs/1409.0575 (ILSVRC 1000종 데이터)
+- Ioffe, S., Szegedy, C. (2015). Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift. ICML. https://arxiv.org/abs/1502.03167
+- He, K., Zhang, X., Ren, S., Sun, J. (2015). Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification. ICCV. https://arxiv.org/abs/1502.01852 (He 초기화)
+- Simard, P. Y., Steinkraus, D., Platt, J. C. (2003). Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis. ICDAR. https://www.microsoft.com/en-us/research/publication/best-practices-for-convolutional-neural-networks-applied-to-visual-document-analysis/ (데이터 증강)
+- Szegedy, C. et al. (2015). Going Deeper with Convolutions. CVPR. https://arxiv.org/abs/1409.4842 (6절, 무작위 크기 자르기)
+- Zhong, Z., Zheng, L., Kang, G., Li, S., Yang, Y. (2020). Random Erasing Data Augmentation. AAAI. https://arxiv.org/abs/1708.04896
 - Yosinski, J., Clune, J., Bengio, Y., Lipson, H. (2014). How transferable are features in deep neural networks? NIPS. https://arxiv.org/abs/1411.1792
 - Zeiler, M. D., Fergus, R. (2014). Visualizing and Understanding Convolutional Networks. ECCV. https://arxiv.org/abs/1311.2901 (층마다 찾는 특징)
 - Donahue, J. et al. (2014). DeCAF: A Deep Convolutional Activation Feature for Generic Visual Recognition. ICML. https://arxiv.org/abs/1310.1531 (얼린 특징 + 선형 분류기)
@@ -1076,14 +1356,24 @@ Fama(1970)는 공개된 원문이 글자를 읽을 수 없는 스캔본뿐이라
 - He, K., Girshick, R., Dollár, P. (2019). Rethinking ImageNet Pre-training. ICCV. https://arxiv.org/abs/1811.08883 (처음부터 학습)
 - Kumar, A., Raghunathan, A., Jones, R., Ma, T., Liang, P. (2022). Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution. ICLR. https://arxiv.org/abs/2202.10054 (LP vs FT, LP-FT)
 - Vaswani, A. et al. (2017). Attention Is All You Need. NeurIPS. https://arxiv.org/abs/1706.03762 (내적 Attention, STUDY.md에서 비교용으로만 설명)
+- Elman, J. L. (1990). Finding Structure in Time. Cognitive Science 14, 179–211. https://doi.org/10.1207/s15516709cog1402_1 (단순 순환 신경망)
+- Werbos, P. J. (1990). Backpropagation Through Time: What It Does and How to Do It. Proceedings of the IEEE 78(10), 1550–1560. https://doi.org/10.1109/5.58337 (BPTT)
+- Bengio, Y., Simard, P., Frasconi, P. (1994). Learning Long-Term Dependencies with Gradient Descent is Difficult. IEEE Transactions on Neural Networks 5(2), 157–166. https://doi.org/10.1109/72.279181 (원문 확인 못 함)
+- Pascanu, R., Mikolov, T., Bengio, Y. (2013). On the difficulty of training recurrent neural networks. ICML. https://arxiv.org/abs/1211.5063 (기울기 소실·폭발, 기울기 클리핑)
 - Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation 9(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735 (LSTM, Adding Problem. 인용의 절 번호는 원문 기준)
 - Gers, F. A., Schmidhuber, J., Cummins, F. (1999). Learning to Forget: Continual Prediction with LSTM. Technical Report IDSIA-01-99. (망각 문)
 - Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078 (GRU)
 - Chung, J., Gulcehre, C., Cho, K., Bengio, Y. (2014). Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling. https://arxiv.org/abs/1412.3555
 - Bahdanau, D., Cho, K., Bengio, Y. (2015). Neural Machine Translation by Jointly Learning to Align and Translate. ICLR. https://arxiv.org/abs/1409.0473 (Additive Attention)
+- Kingma, D. P., Ba, J. (2015). Adam: A Method for Stochastic Optimization. ICLR. https://arxiv.org/abs/1412.6980
+- Loshchilov, I., Hutter, F. (2019). Decoupled Weight Decay Regularization. ICLR. https://arxiv.org/abs/1711.05101 (AdamW)
+- Loshchilov, I., Hutter, F. (2017). SGDR: Stochastic Gradient Descent with Warm Restarts. ICLR. https://arxiv.org/abs/1608.03983 (Cosine 학습률 감소)
+- Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., Salakhutdinov, R. (2014). Dropout: A Simple Way to Prevent Neural Networks from Overfitting. JMLR 15, 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html
+- Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., Wojna, Z. (2016). Rethinking the Inception Architecture for Computer Vision. CVPR. https://arxiv.org/abs/1512.00567 (7절, Label smoothing)
+- Prechelt, L. (1998). Early Stopping — But When? In Orr, G. B., Müller, K.-R. (eds.), Neural Networks: Tricks of the Trade, LNCS 1524. https://doi.org/10.1007/3-540-49430-8_3 (확인한 사본: KIT 저장소 https://publikationen.bibliothek.kit.edu/7498/1832)
 - Bergstra, J., Bengio, Y. (2012). Random Search for Hyper-Parameter Optimization. JMLR 13, 281–305. https://www.jmlr.org/papers/volume13/bergstra12a/bergstra12a.pdf
-- Fama, E. F. (1970). Efficient Capital Markets: A Review of Theory and Empirical Work. Journal of Finance 25(2), 383–417. https://doi.org/10.2307/2325486
+- Fama, E. F. (1970). Efficient Capital Markets: A Review of Theory and Empirical Work. Journal of Finance 25(2), 383–417. https://doi.org/10.2307/2325486 (JSTOR 사본으로 확인)
 - Meese, R. A., Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? Journal of International Economics 14, 3–24. https://doi.org/10.1016/0022-1996(83)90017-X
 - Makridakis, S., Spiliotis, E., Assimakopoulos, V. (2018). Statistical and Machine Learning forecasting methods: Concerns and ways forward. PLoS ONE 13(3): e0194889. https://doi.org/10.1371/journal.pone.0194889
-- Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NIPS. (구조 그림 방식)
+- Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NIPS. https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html (구조 그림 방식, 4.1절 데이터 증강)
 - yfinance (Apache-2.0). AAPL 데이터는 Yahoo 약관에 따라 저장소에 올리지 않았다.
