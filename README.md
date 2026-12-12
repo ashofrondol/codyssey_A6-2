@@ -221,7 +221,7 @@ codyssey_A6-2/
 ├── data/                       # 원본 데이터 (git 제외)
 ├── docs/
 │   ├── A6-2.pdf                # 과제 명세
-│   └── presentation.html       # 평가 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
+│   └── presentation.html       # 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
 ├── STUDY.md                    # 공부 순서와 핵심 개념·공식
 ├── pyproject.toml, uv.lock, requirements.txt
 └── README.md
