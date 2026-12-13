@@ -162,9 +162,15 @@ uv run python src/lp_augment_experiment.py
 uv run python src/draw_activations.py
 ```
 
+방법론 계보 그림([관련 논문: 방법론 계보](#방법론-계보-이-과제의-방법은-어디쯤인가)):
+
+```bash
+uv run python src/draw_lineage.py
+```
+
 | 스크립트 | 걸린 시간 (이 컴퓨터, 다른 작업과 CPU를 나눠 쓴 상태) |
 |---|---|
-| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py, compare_frameworks.py, draw_activations.py | 각 30초 이내 |
+| baselines.py, leakage_check.py, error_review.py, error_analysis.py, make_tables.py, draw_architectures.py, compare_frameworks.py, draw_activations.py, draw_lineage.py | 각 30초 이내 |
 | experiment_regularization.py | 약 2분 30초 |
 | lp_augment_experiment.py | 약 54분 |
 | timeseries_rnn.py | 약 15~25분 |
@@ -208,14 +214,15 @@ codyssey_A6-2/
 │   ├── compare_frameworks.py   # 직접 만든 부분과 실제 라이브러리 비교 측정
 │   ├── experiment_regularization.py # 규제 종류·세기 비교 실험 (트랙 A LP, 시드 5개)
 │   ├── lp_augment_experiment.py # 트랙 A: LP에 FT와 같은 증강을 넣은 재실험 (시드 3개)
-│   └── draw_activations.py     # 활성화 함수 모양과 autograd 미분 그림
+│   ├── draw_activations.py     # 활성화 함수 모양과 autograd 미분 그림
+│   └── draw_lineage.py         # 방법론 계보 그림 (이미지 분류·전이 학습, 시계열 예측)
 ├── reports/
 │   ├── diagnosis.md            # 편향/분산 진단과 해결 전략
 │   ├── error_analysis.md       # 오차 분석표 93건, 통계, 처방과 결과
 │   ├── error_tags.csv          # 태그 원본 (사람이 채우는 표)
 │   ├── baseline_comparison.md  # 베이스라인 vs 딥러닝 비교표와 개선율
 │   └── leakage.md              # 누수 방지 근거
-├── figures/                    # 그림 16장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 모델 구조 3장, 보조 3장, 보너스 2장, 추가 실험 3장)
+├── figures/                    # 그림 17장 (필수 4종은 5장: Loss 곡선이 트랙별로 1장씩, 모델 구조 3장, 보조 3장, 보너스 2장, 추가 실험 3장, 방법론 계보 1장)
 ├── logs/                       # 스크립트별 실행 로그
 ├── results/                    # 숫자 결과(JSON, CSV), 분할 목록, 예측값 (모델 가중치 .pt는 git 제외)
 ├── data/                       # 원본 데이터 (git 제외)
@@ -598,6 +605,7 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 | [figures/reg_comparison.png](figures/reg_comparison.png) | 규제 종류별 Test 정확도와 Validation Loss 곡선 |
 | [figures/activations.png](figures/activations.png) | 활성화 함수의 모양과 autograd 미분 |
 | [figures/pet_lp_augment.png](figures/pet_lp_augment.png) | LP vs LP-aug(증강을 맞춘 LP) vs FT, 시드 3개 평균 ± 표준오차 |
+| [figures/lineage.png](figures/lineage.png) | 방법론 계보: 이 과제의 방법이 이미지 분류·시계열 예측 연구 흐름의 어디에 있는가 |
 
 ## 보너스 1: Hyperparameter Tuning
 
@@ -720,7 +728,7 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 이 과제에서 쓴 모델과 방법의 원 논문을 정리했다. 숫자는 모두 원문(arXiv, 학술지 PDF, 공식 문서)에서 직접 확인한 것이고, 확인하지 못한 것은 쓰지 않았다.
 
-논문마다 **원문에서** 칸에 핵심 문장을 영어 그대로 옮겼다(따옴표 안은 원문, 괄호 안은 위치). 아래에 우리말 뜻과 이 과제의 어디에 해당하는지를 적었다. 원문을 구하지 못했거나 글자를 읽을 수 없는 스캔본(Gers 외 1999, Bengio 외 1994)은 인용하지 않고 요지만 적었다. Fama 1970은 글자를 읽을 수 있는 JSTOR 사본을 찾아 인용을 더했다. 인용문은 PDF에서 글자를 뽑아 원문과 대조했다(줄바꿈 하이픈과 띄어쓰기만 정리).
+논문마다 **원문에서** 칸에 핵심 문장을 영어 그대로 옮겼다(따옴표 안은 원문, 괄호 안은 위치). 아래에 우리말 뜻과 이 과제의 어디에 해당하는지를 적었다. 원문을 구하지 못했거나 글자를 읽을 수 없는 스캔본(Gers 외 1999, Bengio 외 1994)은 인용하지 않고 요지만 적었다. Fama 1970은 글자를 읽을 수 있는 JSTOR 사본을 찾아 인용을 더했다. 인용문은 PDF에서 글자를 뽑아 원문과 대조했다(줄바꿈 하이픈과 띄어쓰기만 정리). 이 과제의 방법이 기존 연구 흐름의 어디에 있는지는 이 절 끝의 [방법론 계보](#방법론-계보-이-과제의-방법은-어디쯤인가)에 그림과 함께 정리했다.
 
 | 방법 | 코드 위치 | 원 논문 | 원문 확인 |
 |---|---|---|---|
@@ -744,6 +752,9 @@ uv run --with statsmodels python src/compare_frameworks.py
 | [Additive Attention](#attention-먼-곳을-직접-보는-장치) | `src/ts_models.py` `AdditiveAttention` | Bahdanau 외 2015 | 확인 |
 | [Random Search](#random-search-격자보다-무작위가-나은-이유) | `src/hparam_search.py` | Bergstra & Bengio 2012 | 확인 |
 | [Naive(랜덤 워크) 기준선](#주가-예측에서-naive랜덤-워크를-이기기-어려운-이유) | `src/baselines.py` | Fama 1970, Meese & Rogoff 1983, Makridakis 외 2018 | 확인 |
+| [지수 평활(EMA 베이스라인)](#2-시계열-예측-계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/baselines.py` `ema` | Holt 1957, Brown 1959, Winters 1960 | 원 논문은 확인 못 함. 연도와 저자는 Hyndman & Athanasopoulos 교과서(fpp3) 8장에서 확인 |
+| [ARIMA(비교용으로만 실행)](#2-시계열-예측-계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/compare_frameworks.py` | Box & Jenkins 1970 | 원 책은 확인 못 함. fpp3 9장에서 확인 |
+| [방법론 계보에 나오는 앞뒤 연구](#방법론-계보-이-과제의-방법은-어디쯤인가) (SIFT, HOG, VGG, ProtoNet, Chen 외, Tian 외, ViT, CLIP, GARCH, Informer, DLinear) | 코드 없음 (위치 설명용) | 각 절 참고 | 확인 (Engle 1982 ARCH만 못 함) |
 
 ### ResNet: 층을 깊게 쌓아도 학습이 되게 한 지름길 연결
 
@@ -1320,6 +1331,162 @@ LSTM은 RNN·MLP 같은 단순한 신경망과 비교해 **학습 데이터에�
 
 **이 과제와 연결**: AAPL 일봉에서 LSTM/GRU(3.132~3.141), 선형 회귀(3.139), ARIMA(3.116, [실제 프레임워크와 비교](#실제-프레임워크와-비교))가 모두 Naive(3.120)와 거의 같았다. Train에서는 Naive보다 Loss가 7% 낮았지만 Validation·Test에서는 사라졌다. Makridakis 외 2018의 "학습에는 더 맞지만 예측은 나쁘다"는 LSTM 관찰과 같은 현상이다. 딥러닝이 Naive를 이기지 못한 것은 모델을 잘못 만든 탓이라기보다, 과거 가격만으로는 예측할 신호가 거의 없는 데이터의 성질 때문이라고 보는 것이 이 논문들과 맞다.
 
+### 방법론 계보: 이 과제의 방법은 어디쯤인가
+
+> **이 절에서 알 수 있는 것**: 두 트랙이 푸는 문제(적은 사진으로 비슷한 품종 가르기, 내일 주가 맞히기)를 예전에는 어떻게 풀었는지, 이 과제가 쓴 방법이 그 흐름의 어디에 있는지, 그 뒤에 무엇이 나왔는지. 위 절들에서 이미 인용한 논문(ResNet, DeCAF, R-CNN, LSTM, GRU, Attention, Fama, Makridakis 등)은 여기서 다시 인용하지 않고 이름만 쓴다.
+
+![방법론 계보: 이미지 분류·전이 학습(위)과 시계열 예측(아래)](figures/lineage.png)
+
+*그림: 빨간 굵은 테두리 + 빨간 글씨가 이 과제에서 쓴 방법이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 문제의식이나 아이디어를 물려받은 관계이고, 대표적인 연결만 골랐다. 글상자가 겹치지 않게 가로 위치를 1~2년 옮긴 것이 있으니 연도는 글상자 안 숫자를 본다. (나)는 2000년 앞뒤로 가로 축척이 다르다. 다시 그리기: `uv run python src/draw_lineage.py`.*
+
+**한 줄 요약**: 트랙 A는 **2014~2016년의 방법**(사전 학습 CNN + LP/미세 조정)에 서 있고, 그 뒤 연구(2019~2020)가 "few-shot에서는 얼린 특징 + 선형 분류기가 의외로 강하다"고 확인했다. 트랙 B의 베이스라인은 **1950~70년대 방법**(이동평균, 지수 평활, 랜덤 워크)이고 딥러닝은 **1997~2015년 방법**(LSTM, GRU, Attention)이다. 최근 연구(2023)는 "복잡한 Transformer보다 단순 선형이나 '마지막 값 그대로'가 나은 데이터가 있다"고 보고했고, 이 과제의 결과(Naive 3.120 ≈ GRU 3.132)도 그 쪽이다.
+
+#### 1. 이미지 분류·전이 학습 계보: 손설계 특징 → CNN → 전이 학습 → few-shot → 대규모 사전 학습
+
+1. **손으로 설계한 특징 + 분류기 (SIFT 2004, HOG 2005)**: 사람이 "모서리 방향의 분포" 같은 계산 규칙을 정하고, 그 숫자들을 SVM 같은 분류기에 넣었다. 이 과제 데이터의 원 논문(Parkhi 외 2012)도 이 방식이라 37품종에서 59.21%였다([위 절](#oxford-iiit-pet-이-과제-데이터의-원-논문)).
+2. **CNN이 특징을 스스로 배운다 (AlexNet 2012 → VGG 2015 → ResNet 2016)**: 규칙을 사람이 정하지 않고, 128만 장(ImageNet)에서 신경망이 필터를 배운다. 층을 깊게 쌓을수록 좋아졌고(VGG는 3×3 필터를 19층까지), ResNet이 지름길 연결로 100층 이상도 학습되게 했다. 이 과제의 ResNet18이 여기서 왔다.
+3. **전이 학습 (DeCAF·Razavian 2014, R-CNN 2014)**: ImageNet에서 배운 몸통을 다른 문제에 가져다 쓴다. 몸통을 얼리고 마지막 분류기만 학습하면 **LP**, 몸통까지 조금 다시 학습하면 **미세 조정(FT)** 이다. 이 과제의 네 전략이 정확히 이 둘과 그 사이다([전이 학습 전략](#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지)).
+4. **few-shot 전용 방법 (ProtoNet 2017) → "좋은 특징이면 단순해도 된다" (Chen 외 2019, Tian 외 2020)**: 클래스마다 몇 장뿐일 때를 위해 "여러 작은 문제를 풀며 배우는 법을 배우는"(메타 학습) 방법들이 나왔다. ProtoNet은 클래스마다 특징의 평균(프로토타입)을 구하고 가장 가까운 평균으로 분류한다. 그런데 뒤 연구들이 공정하게 다시 재 보니, **얼린 특징 위에 새 분류기만 학습하는 단순한 방법(= 이 과제의 LP)** 이 메타 학습과 비슷하거나 더 나았다.
+5. **대규모 사전 학습 (ViT 2021, CLIP 2021)**: 이제는 모델 구조보다 **사전 학습 데이터의 규모**가 핵심이 되었다. ViT는 사진을 작은 정사각형 조각(예: 16×16 픽셀)으로 잘라 Transformer에 넣고 3억 장(JFT-300M)으로 사전 학습했다. CLIP은 인터넷의 사진-글 짝 4억 개로 학습해, 품종 이름만 글로 주면 **학습 사진 0장으로** 분류한다(zero-shot).
+
+**원문에서 확인한 핵심 문장** (PDF에서 글자를 뽑아 대조. 쪽은 PDF 쪽)
+
+> "The features are invariant to image scale and rotation" (Lowe 2004, SIFT, Abstract, p. 1)
+
+SIFT 특징은 사진 크기와 회전이 바뀌어도 같게 나오도록 사람이 설계했다.
+
+> "grids of Histograms of Oriented Gradient (HOG) descriptors significantly outperform existing feature sets for human detection." (Dalal & Triggs 2005, Abstract, p. 1)
+
+모서리 방향의 히스토그램(HOG)을 격자로 모은 특징이 사람 찾기에서 기존 특징보다 훨씬 나았다. 분류기는 선형 SVM이다.
+
+> "We take a class's prototype to be the mean of its support set in the embedding space." (Snell 외 2017, ProtoNet, Section 1, p. 1)
+
+클래스의 대표(프로토타입)는 그 클래스 사진 몇 장의 특징 평균이다.
+
+> "we fix the pre-trained network parameter θ in our feature extractor fθ and train a new classifier" (Chen 외 2019, Section 3.1, p. 4)
+
+Chen 외의 "Baseline"은 사전 학습한 몸통을 얼리고 새 분류기만 학습한다. 이 과제의 LP와 같은 방식이고, 몸통도 같은 ResNet-18이다.
+
+> "a simple baseline: learning a supervised or self-supervised representation on the meta-training set, followed by training a linear classifier on top of this representation, outperforms state-of-the-art few-shot learning methods." (Tian 외 2020, Abstract, p. 1)
+
+좋은 특징을 먼저 배우고 그 위에 선형 분류기만 학습하는 단순한 방법이 최신 few-shot 방법보다 나았다.
+
+> "Transformers lack some of the inductive biases inherent to CNNs, such as translation equivariance and locality, and therefore do not generalize well when trained on insufficient amounts of data." (Dosovitskiy 외 2021, ViT, Section 1, pp. 1–2)
+
+Transformer에는 CNN이 타고난 가정(물체가 옮겨져도 같은 필터로 찾기, 가까운 픽셀끼리 보기)이 없어서, 데이터가 부족하면 일반화가 잘 안 된다. 그래서 ViT는 3억 장 규모의 사전 학습이 필요했다. 사진 수십 장인 이 과제에서 CNN을 쓴 것과 같은 이유다.
+
+> "we match the accuracy of the original ResNet-50 on ImageNet zero-shot without needing to use any of the 1.28 million training examples it was trained on." (Radford 외 2021, CLIP, Abstract, p. 1)
+
+CLIP은 ImageNet 학습 사진 128만 장을 한 장도 쓰지 않고 ResNet-50과 같은 정확도를 냈다.
+
+**숫자로 본 흐름 (1): ImageNet 1000종 분류 오류율** (낮을수록 좋음. 값은 모두 해당 논문 표에서 직접 확인)
+
+| 방법 | 연도 | 종류 | top-1 오류 | top-5 오류 | 출처와 조건 |
+|---|---|---|---|---|---|
+| Sparse coding (ILSVRC-2010 대회 1위) | 2010 | 손설계 특징 | 47.1% | 28.2% | AlexNet 논문 Table 1, ILSVRC-2010 Test |
+| SIFT + Fisher Vector | 2010 대회 뒤 | 손설계 특징 | 45.7% | 25.7% | AlexNet 논문 Table 1, ILSVRC-2010 Test (AlexNet 이전 발표된 최고 기록) |
+| AlexNet (CNN 1개) | 2012 | CNN | 37.5% | 17.0% | AlexNet 논문 Table 1, ILSVRC-2010 Test |
+| AlexNet (CNN 1개) | 2012 | CNN | 40.7% | 18.2% | AlexNet 논문 Table 2, ILSVRC-2012 Validation. 같은 해 대회 2등(SIFT + FV)은 Test top-5 26.2% |
+| VGG (1개) | 2015 | 깊은 CNN | 24.4% | 7.1% | VGG 논문 Table 7, ILSVRC-2012 Validation |
+| ResNet-18 | 2016 | 잔차 CNN | 27.88% | - | ResNet 논문 Table 2 (10-crop). torchvision의 이 과제 가중치(IMAGENET1K_V1)는 공식 문서상 top-1 정확도 69.758%(오류 30.24%, 1-crop) |
+| ResNet-152 (1개) | 2016 | 잔차 CNN | 19.38% | 4.49% | ResNet 논문 Table 4, ILSVRC-2012 Validation |
+| ViT-H/14 (JFT-300M 사전 학습) | 2021 | Transformer | 정확도 88.55% (오류 11.45%) | - | ViT 논문 Table 2. 사전 학습 데이터가 다르다 |
+| CLIP (zero-shot) | 2021 | 사진-글 사전 학습 | 정확도 76.2% (오류 23.8%) | - | CLIP 논문 Table 1. ImageNet 학습 사진을 쓰지 않음 |
+
+같은 ILSVRC라도 2010 Test와 2012 Validation은 다른 사진이라 줄끼리 엄밀히 비교하면 안 된다. 그래도 흐름은 분명하다. **손설계 특징(45.7%) → CNN(37.5%)** 에서 한 번, **깊이(40.7% → 24.4% → 19.38%)** 에서 또 한 번 크게 줄었다.
+
+**숫자로 본 흐름 (2): Oxford-IIIT Pet 37품종 (이 과제 데이터의 전체판)**
+
+| 방법 | 연도 | 학습에 쓴 Pet 사진 | 정확도 | 출처 |
+|---|---|---|---|---|
+| 손설계 특징 + SVM (Parkhi 외, 정답 분할 사용) | 2012 | 품종당 약 100장(Train + Validation) | 59.21% | Parkhi 외 2012 ([위 절](#oxford-iiit-pet-이-과제-데이터의-원-논문)) |
+| 사람 (예시 0장 / 1장 / 2장) | 2021 | 0 / 1 / 2장 | 53.7% / 75.7% / 75.7% | CLIP 논문 Table 2, p. 17 (클래스별 평균 정확도) |
+| CLIP (zero-shot) | 2021 | **0장** | 93.5% | CLIP 논문 Table 2, p. 17 |
+| BiT-L (ResNet152x4) 미세 조정 | 2020 | 전체 Train | 96.62% | ViT 논문 Table 2 |
+| ViT-H/14 미세 조정 | 2021 | 전체 Train | 97.56% | ViT 논문 Table 2 |
+| *(참고) 이 과제: 고양이 6품종, ResNet18* | | 품종당 40장 | LP 0.834, FT 0.844~0.846 | [실험 결과](#실험-설정과-결과) |
+
+이 과제는 6품종(그중 3쌍은 일부러 비슷한 품종)이고 Train이 품종당 40장이라 37품종 결과와 바로 비교할 수 없다. 표가 보여 주는 것은 **같은 데이터에서 2012년 59% → 2021년 97%** 라는 흐름과, 그 대부분이 "모델이 무엇으로 사전 학습했는가"에서 왔다는 점이다.
+
+**숫자로 본 흐름 (3): few-shot 벤치마크에서 "단순한 LP"의 자리** (5개 클래스 중 고르기, 클래스당 5장. 정확도, ± 는 95% 신뢰구간)
+
+| 방법 | 종류 | miniImageNet 5-way 5-shot | 출처 |
+|---|---|---|---|
+| ProtoNet (4층 CNN) | 메타 학습 | 68.20 ± 0.66% | ProtoNet 논문 Table 2, p. 6 |
+| MetaOptNet (ResNet-12) | 메타 학습 | 78.63 ± 0.46% | Tian 외 Table 1, p. 5 |
+| Tian 외 "simple" (ResNet-12, 얼린 특징 + 로지스틱 회귀) | **LP와 같은 방식** | 79.64 ± 0.44% | Tian 외 Table 1, p. 5 |
+
+| 방법 (ResNet-18, miniImageNet으로 사전 학습 → 새 품종 사진 CUB-200에서 5-shot) | 정확도 | 출처 |
+|---|---|---|
+| Baseline (얼린 몸통 + 새 분류기 = **LP**) | **65.57 ± 0.70%** | Chen 외 Table 3, p. 9 |
+| ProtoNet | 62.02 ± 0.70% | Chen 외 Table 3, p. 9 |
+| MAML | 51.34 ± 0.72% | Chen 외 Table 3, p. 9 |
+
+Chen 외의 두 번째 표는 이 과제와 조건이 가장 가깝다(ResNet-18, 사전 학습 데이터와 다른 세밀한 품종 분류, 5-shot). 거기서도 LP 방식이 메타 학습보다 나았다.
+
+**이 과제의 결과와의 연결**
+
+- **K=5에서 LP가 앞선 것(0.621 vs FT 0.578·0.583)** 과 **증강을 맞추자 K=10에서 LP-aug 0.764 ≈ FT 0.747~0.755** 였던 것은 Chen 외·Tian 외의 "좋은 사전 학습 특징 + 선형 분류기면 충분하다"와 같은 방향이다([재실험](#재실험-lp에도-같은-증강을-넣으면)). 사진이 적을수록 최대 1,118만 개 파라미터를 움직이는 FT보다 3,078개만 학습하는 LP가 덜 흔들린다.
+- **남은 오류의 60.2%가 클래스 유사성**이었다. 이것은 학습 방식(LP냐 FT냐)보다 **특징의 질** 문제다. ResNet18은 ImageNet 1000종(그중 집고양이 5종)을 가르도록 배운 특징이라 "구리색 눈 vs 초록 눈" 같은 미세한 단서에 약하다. 계보의 다음 단계(CLIP, ViT)가 바로 더 큰 사전 학습으로 특징 자체를 좋게 만든 것이다.
+
+#### 2. 시계열 예측 계보: 이동평균·ARIMA → GARCH → RNN/LSTM → Transformer → 다시 단순 모델
+
+1. **이동평균과 지수 평활 (1950년대)**: 최근 값들의 평균으로 다음 값을 예측한다. 지수 평활은 가까운 날에 큰 가중치를 주는 평균이고, 이 과제의 EMA(α = 0.1, 0.3, 0.5)가 그것이다. Holt(1957), Brown(1959), Winters(1960)가 제안했다(fpp3 8장. 원 논문은 확인 못 함).
+2. **ARIMA (Box & Jenkins 1970)**: "오늘 값은 어제 값들과 어제 오차들의 가중합"이라는 모형을 데이터에 맞춘다. 지수 평활과 함께 지금도 가장 널리 쓰이는 두 통계 방법이다. 이 과제는 직접 쓰지 않고 [실제 프레임워크와 비교](#실제-프레임워크와-비교)에서 statsmodels `ARIMA(1,1,1)`로만 돌렸다(Test MAE 3.116).
+3. **ARCH·GARCH (Engle 1982, Bollerslev 1986)**: 금융 시계열에서 방향(오를지 내릴지)은 거의 예측이 안 되지만, **흔들림의 크기(변동성)** 는 "크게 흔들린 날 다음에 또 크게 흔들린다"는 식으로 예측된다. 그래서 평균 대신 분산을 모형으로 만든 것이 ARCH이고, 과거 분산까지 넣어 일반화한 것이 GARCH다.
+4. **순환 신경망 (Elman RNN 1990 → LSTM 1997 → GRU 2014)**: 정해진 식 대신 신경망이 시간 패턴을 배운다. 이 과제의 딥러닝 모델이 여기다([RNN](#rnn과-bptt-순환-신경망의-원형과-학습법), [LSTM](#lstm과-adding-problem), [GRU](#gru-문을-2개로-줄인-lstm)).
+5. **Attention → Transformer → 긴 시계열용 Transformer (Bahdanau 2015 → Vaswani 2017 → Informer 2021)**: 먼 과거를 직접 보는 Attention(이 과제의 보너스 2)이 Transformer로 발전했고, Informer 같은 모델이 수백 걸음 앞을 예측하는 긴 시계열 문제에 Transformer를 맞췄다.
+6. **다시 단순 모델 (Makridakis 외 2018, Zeng 외 2023 DLinear)**: M3 대회 데이터에서 통계 방법이 ML보다 나았다는 보고(Makridakis 외, [위 절](#주가-예측에서-naive랜덤-워크를-이기기-어려운-이유))에 이어, Zeng 외는 **선형 층 1개**가 Transformer 계열을 모든 벤치마크에서 이겼다고 보고했다. 일별 환율 데이터에서는 "마지막 값 그대로(Repeat)"가 모든 Transformer보다 나았다.
+
+**원문에서 확인한 핵심 문장**
+
+> "Exponential smoothing was proposed in the late 1950s (Brown, 1959; Holt, 1957; Winters, 1960)" (Hyndman & Athanasopoulos, *Forecasting: Principles and Practice* 3판, 8장 첫 문단)
+>
+> "Exponential smoothing and ARIMA models are the two most widely used approaches to time series forecasting" (같은 책, 9장 첫 문단)
+
+지수 평활은 1950년대 후반에 제안되었고, ARIMA와 함께 가장 널리 쓰이는 두 시계열 예측 방법이다. 같은 책 9.12절은 ARIMA를 널리 알린 고전으로 Box & Jenkins(1970)를 든다.
+
+> "the ARCH (Autoregressive Conditional Heteroskedastic) process introduced in Engle (1982) allows the conditional variance to change over time as a function of past errors" (Bollerslev 1986, Section 1, p. 307)
+
+ARCH는 분산(흔들림의 크기)이 과거 오차에 따라 시간마다 달라지게 한 모형이다. Bollerslev는 여기에 과거 분산까지 넣어 GARCH로 넓혔다. Engle 1982 원문은 확인하지 못했다.
+
+> "there are several severe issues with Transformer that prevent it from being directly applicable to LSTF, including quadratic time complexity, high memory usage" (Zhou 외 2021, Informer, Abstract, p. 1)
+
+Transformer를 긴 시계열 예측에 바로 쓰기 어려운 이유는 계산량이 길이의 제곱으로 늘고 메모리를 많이 쓰기 때문이다. Informer는 이를 줄이는 Attention을 제안했다.
+
+> "LTSF-Linear surprisingly outperforms existing sophisticated Transformer-based LTSF models in all cases, and often by a large margin." (Zeng 외 2023, Abstract, p. 1)
+>
+> "the naive Repeat method ... surprisingly outperforms all Transformer-based methods on Exchange-Rate (around 45%)." (Zeng 외 2023, Section 5.2, p. 4. 가운데 생략)
+
+선형 층 하나짜리 모델이 복잡한 Transformer 모델을 모든 경우에 이겼고, 일별 환율에서는 마지막 값을 그대로 쓰는 Repeat가 모든 Transformer보다 약 45% 나았다. 논문은 Transformer가 학습 데이터의 갑작스러운 잡음에 맞춰 추세를 잘못 예측했기 때문이라고 설명한다.
+
+**숫자로 본 흐름: 일별 환율 8개 (Exchange-Rate), 96일 앞과 720일 앞 예측 오차** (Zeng 외 2023 Table 2, p. 5. 표준화한 값의 MSE·MAE라 단위가 없고, 낮을수록 좋음)
+
+| 방법 | 연도 | 종류 | 96일 MSE | 96일 MAE | 720일 MSE | 720일 MAE |
+|---|---|---|---|---|---|---|
+| **Repeat** (마지막 값 그대로 = 이 과제의 Naive와 같은 생각) | - | 기준선 | **0.081** | **0.196** | 0.823 | 0.681 |
+| DLinear | 2023 | 선형 1층 (이동평균으로 추세 분리) | **0.081** | 0.203 | **0.643** | **0.601** |
+| FEDformer | 2022 | Transformer | 0.148 | 0.278 | 1.195 | 0.841 |
+| Autoformer | 2021 | Transformer | 0.197 | 0.323 | 1.447 | 0.941 |
+| Informer | 2021 | Transformer | 0.847 | 0.752 | 2.478 | 1.310 |
+
+FEDformer·Autoformer·Informer 값은 Zeng 외가 FEDformer 논문에서 옮긴 것이고, Repeat·DLinear는 Zeng 외가 직접 잰 것이다(표 아래 주석). 이 표는 여러 변수를 함께 넣고 수십~수백 걸음 앞을 맞히는 문제라, 하루 앞 종가를 달러로 재는 이 과제의 MAE와 숫자를 직접 비교할 수는 없다. 비교할 것은 **순서**다. 환율처럼 랜덤 워크에 가까운 데이터에서는 짧은 구간일수록 "마지막 값 그대로"를 넘기 어렵다.
+
+**이 과제의 결과와의 연결**
+
+- 이 과제의 Test MAE는 Naive 3.120, 지수 평활(α를 statsmodels로 추정하니 0.9814, 사실상 "어제 값") 3.120, ARIMA(1,1,1) 3.116(AR·MA 계수가 0.5746과 −0.5991로 거의 상쇄), v4 LSTM 3.116, GRU 3.132였다([실제 프레임워크와 비교](#실제-프레임워크와-비교), [베이스라인 비교](#베이스라인과-딥러닝-비교)). **1950년대 방법부터 2014년 방법까지 모두 "어제 값 그대로"에 모였다.** Zeng 외의 환율 표에서 Repeat가 Transformer를 이긴 것과 같은 현상이고, 원인도 같다. 데이터에 예측할 방향 신호가 거의 없다.
+- 그래서 이 과제의 결론("딥러닝이 Naive를 못 이긴 것은 모델 탓보다 데이터 탓")은 계보의 마지막 단계(2018 Makridakis, 2023 Zeng)와 맞는다. Transformer나 Informer로 바꿔도 하루 앞 수익률에서 Naive를 이긴다는 근거는 찾지 못했다.
+
+#### 3. 이 과제의 한계를 푸는 후속 방법 (대표 모델과 정직한 한계)
+
+| 이 과제의 한계 (숫자) | 후속 방법 | 무엇이 바뀌나 | 정직한 한계 |
+|---|---|---|---|
+| 비슷한 품종 혼동이 오류의 60.2%, 신뢰도 0.9 이상 오답 37건 | **CLIP** (zero-shot 또는 CLIP 특징 위 LP) | 4억 개 사진-글 짝으로 배운 특징. 37품종 zero-shot 93.5% | 사전 학습 데이터·계산을 우리가 재현할 수 없다. 학습 데이터에 Pet 같은 인터넷 사진이 얼마나 겹치는지는 이 저장소에서 확인하지 않았다 |
+| 같은 | **ViT** (대규모 사전 학습 후 미세 조정) | 37품종 전체 Train으로 97.56% | 원 논문 최고 모델은 사전 학습에 TPUv3 2.5k 코어-일이 들었다(Table 2). 사진 수십 장만으로 처음부터 학습하면 CNN보다 불리하다(위 인용) |
+| 클래스가 자주 바뀌는 상황 (이 과제는 해당 없음) | **ProtoNet** 등 메타 학습 | 새 클래스를 다시 학습 없이 평균 특징만으로 추가 | 같은 몸통에서는 LP와 비슷하거나 낮았다(Chen 외, Tian 외) |
+| 트랙 B: 방향(평균)은 Naive를 못 넘음 | **GARCH** | 방향 대신 변동성(흔들림의 크기)을 예측. 위험 관리에는 이쪽이 쓸모 있다 | 이 저장소에서는 실행하지 않았다. 수익률 예측(MAE) 자체를 좋게 하지는 않는다 |
+| 트랙 B: 같은 | **DLinear, Informer** | 여러 변수·긴 구간 예측용 | 긴 구간 벤치마크 결과이고, 하루 앞 주가에서 Naive를 이긴다는 보고는 찾지 못했다 |
+
 ## 명세에서 확인할 점
 
 - **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 처음에 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(`data/error_review/sheet_01~08.png`, 사진 위 파란 글씨)로 93건을 검토했고 고친 태그는 없었다(2026-12-04). 처음 판단을 AI가 했다는 점을 밝혀 둔다. 나중에 태그를 고친다면(`reports/error_analysis.md`는 자동으로 다시 만들어지지 않는다) `uv run python src/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
@@ -1376,4 +1543,17 @@ LSTM은 RNN·MLP 같은 단순한 신경망과 비교해 **학습 데이터에�
 - Meese, R. A., Rogoff, K. (1983). Empirical exchange rate models of the seventies: Do they fit out of sample? Journal of International Economics 14, 3–24. https://doi.org/10.1016/0022-1996(83)90017-X
 - Makridakis, S., Spiliotis, E., Assimakopoulos, V. (2018). Statistical and Machine Learning forecasting methods: Concerns and ways forward. PLoS ONE 13(3): e0194889. https://doi.org/10.1371/journal.pone.0194889
 - Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NIPS. https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html (구조 그림 방식, 4.1절 데이터 증강)
+- (방법론 계보) Lowe, D. G. (2004). Distinctive Image Features from Scale-Invariant Keypoints. IJCV 60(2), 91–110. 확인한 저자 사본: https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf (SIFT)
+- (방법론 계보) Dalal, N., Triggs, B. (2005). Histograms of Oriented Gradients for Human Detection. CVPR. 확인한 저자 사본: https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf (HOG)
+- (방법론 계보) Simonyan, K., Zisserman, A. (2015). Very Deep Convolutional Networks for Large-Scale Image Recognition. ICLR. https://arxiv.org/abs/1409.1556 (VGG, Table 7)
+- (방법론 계보) Snell, J., Swersky, K., Zemel, R. (2017). Prototypical Networks for Few-shot Learning. NeurIPS. https://arxiv.org/abs/1703.05175 (ProtoNet)
+- (방법론 계보) Chen, W.-Y., Liu, Y.-C., Kira, Z., Wang, Y.-C. F., Huang, J.-B. (2019). A Closer Look at Few-shot Classification. ICLR. https://arxiv.org/abs/1904.04232
+- (방법론 계보) Tian, Y., Wang, Y., Krishnan, D., Tenenbaum, J. B., Isola, P. (2020). Rethinking Few-Shot Image Classification: a Good Embedding Is All You Need? ECCV. https://arxiv.org/abs/2003.11539
+- (방법론 계보) Dosovitskiy, A. et al. (2021). An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. ICLR. https://arxiv.org/abs/2010.11929 (ViT, Table 2)
+- (방법론 계보) Radford, A. et al. (2021). Learning Transferable Visual Models From Natural Language Supervision. ICML. https://arxiv.org/abs/2103.00020 (CLIP, Table 1·2)
+- (방법론 계보) Hyndman, R. J., Athanasopoulos, G. (2021). Forecasting: Principles and Practice, 3rd ed. OTexts. 8장 https://otexts.com/fpp3/expsmooth.html , 9장 https://otexts.com/fpp3/arima.html (지수 평활의 기원 Holt 1957·Brown 1959·Winters 1960, ARIMA와 Box & Jenkins 1970. 원 논문·원 책은 확인 못 함)
+- (방법론 계보) Engle, R. F. (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50(4), 987–1007. https://doi.org/10.2307/1912773 (ARCH. 원문 확인 못 함, Bollerslev 1986의 설명으로만 인용)
+- (방법론 계보) Bollerslev, T. (1986). Generalized Autoregressive Conditional Heteroskedasticity. Journal of Econometrics 31, 307–327. https://doi.org/10.1016/0304-4076(86)90063-1 (GARCH. 확인한 저자 사본: https://public.econ.duke.edu/~boller/Published_Papers/joe_86.pdf)
+- (방법론 계보) Zhou, H. et al. (2021). Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting. AAAI. https://arxiv.org/abs/2012.07436
+- (방법론 계보) Zeng, A., Chen, M., Zhang, L., Xu, Q. (2023). Are Transformers Effective for Time Series Forecasting? AAAI. https://arxiv.org/abs/2205.13504 (DLinear, Table 2)
 - yfinance (Apache-2.0). AAPL 데이터는 Yahoo 약관에 따라 저장소에 올리지 않았다.
