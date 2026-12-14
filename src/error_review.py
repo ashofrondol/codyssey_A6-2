@@ -10,6 +10,7 @@
 """
 
 import csv
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,7 +18,12 @@ from common import DATA, REPORTS, RESULTS
 from pet_data import KOREAN, PET_DIR
 
 TILE, COLS, ROWS = 360, 4, 3
-FONT_PATH = "/System/Library/Fonts/Supplemental/AppleGothic.ttf"
+# macOS AppleGothic, Ubuntu NanumGothic(fonts-nanum) 순서로 있는 글꼴 파일을 쓴다
+FONT_CANDIDATES = [
+    "/System/Library/Fonts/Supplemental/AppleGothic.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+]
+FONT_PATH = next((p for p in FONT_CANDIDATES if Path(p).exists()), FONT_CANDIDATES[0])
 
 
 def load_errors(name="pet_main"):

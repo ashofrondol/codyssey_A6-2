@@ -78,6 +78,16 @@
 uv sync
 ```
 
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다. 리눅스에서는 `pyproject.toml`의 설정에 따라 CPU 전용 `torch 2.2.2+cpu`, `torchvision 0.17.2+cpu`가 설치된다(GPU용 `nvidia-*` 패키지 없음). pip을 쓰면 `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`.
+
+```bash
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+```
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env && uv sync --locked
+```
+
 pip를 쓰면:
 
 ```bash

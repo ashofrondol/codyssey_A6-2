@@ -14,3 +14,14 @@ dependencies = [
     "torchvision==0.17.2",
     "yfinance>=1.8.0",
 ]
+
+# Ubuntu(OrbStack 등 Linux)에서는 GPU용 CUDA 패키지(약 2.5GB) 없이 CPU 전용 torch를 받는다.
+# macOS는 지금처럼 PyPI의 torch 2.2.2를 쓴다(Intel Mac을 지원하는 마지막 버전).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
