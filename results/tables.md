@@ -99,7 +99,7 @@ Test (시드 3개 평균): MAE 3.123, RMSE 4.393, MAPE 1.104
 | dropout | 0.078 | -0.047 |
 | layers | 0.028 | +0.094 |
 
-Validation Loss 범위: 1.1483 ~ 1.1995, coarse 최저 1.1483, fine 최저 1.1488
+Validation Loss 범위: 1.1483 \~ 1.1995, coarse 최저 1.1483, fine 최저 1.1488
 
 ## 보너스 2
 
