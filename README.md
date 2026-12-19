@@ -2,7 +2,7 @@
 
 > 분야: 딥러닝 · 학습시간: 80시간 · 필수
 >
-> 과제 명세 원문: [docs/A6-2.pdf](docs/A6-2.pdf) · 개념 공부 순서: [STUDY.md](STUDY.md)
+> 개념 공부 순서: [STUDY.md](STUDY.md)
 
 두 트랙에서 **베이스라인 → 딥러닝 → 편향/분산 진단과 오차 분석 → 개선과 측정**의 성능 개선 사이클을 돌렸다.
 
@@ -259,7 +259,6 @@ codyssey_A6-2/
 ├── results/                    # 숫자 결과(JSON, CSV), 분할 목록, 예측값 (모델 가중치 .pt는 git 제외)
 ├── data/                       # 원본 데이터 (git 제외)
 ├── docs/
-│   ├── A6-2.pdf                # 과제 명세
 │   └── presentation.html       # 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
 ├── STUDY.md                    # 공부 순서와 핵심 개념·공식
 ├── pyproject.toml, uv.lock, requirements.txt
@@ -1637,7 +1636,7 @@ uv run --with statsmodels python src/compare_frameworks.py
 
 ## 참고 자료와 출처
 
-- 과제 명세: [docs/A6-2.pdf](docs/A6-2.pdf)
+- 과제 명세: Codyssey 과제 원문 (저장소에 올리지 않음)
 - Parkhi, O. M., Vedaldi, A., Zisserman, A., Jawahar, C. V. (2012). Cats and Dogs. CVPR. https://www.robots.ox.ac.uk/~vgg/publications/2012/parkhi12a/parkhi12a.pdf (Oxford-IIIT Pet, CC BY-SA 4.0)
 - He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR. https://arxiv.org/abs/1512.03385 (ResNet)
 - torchvision ResNet18 문서: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
