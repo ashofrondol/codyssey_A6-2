@@ -16,7 +16,7 @@
 | 트랙 A: LP vs Fine-tuning | 실행 1회 비교에서는 K=5에서 **LP**(Test 0.621, FT보다 3.8\~4.3%p 높음), K≥10에서 Fine-tuning이 앞섰다. 그러나 그 LP에는 증강이 없었다. **LP에도 같은 증강을 넣고 시드 3개로 다시 재자** K=10에서 LP-aug 0.764 ± 0.008, FT-layer4 0.755 ± 0.002, FT-full 0.747 ± 0.016으로 **비슷했다**. K=20, 40에서도 LP-aug(0.827, 0.851)가 FT의 실행 1회 결과와 같거나 조금 높다 ([재실험](docs/03_transfer_learning.md#재실험-lp에도-같은-증강을-넣으면)) |
 | 트랙 A: Scratch 대비 전이 학습 | K=40 Test 0.531 → 0.844 (**+31.3%p**). 전이 학습 K=10(0.772)이 Scratch K=40보다 높다 |
 | 트랙 A: 오차 분석 | 오분류 93건 전부 태깅. **클래스 유사성 60.2%**, 배경/잡음 16.1%, 모델 한계 12.9%, 데이터 품질 9.7%, 라벨 오류 1.1%. 신뢰도 0.9 이상으로 틀린 사진 37건 |
-| 트랙 A: 개선 | 고해상도(320) + 강한 증강. 시드 3개 평균 Test **0.828 ± 0.025 → 0.843 ± 0.006 (+1.5%p)**, Validation 0.859 → 0.891. 시드 간 흔들림이 4분의 1로 줄었다 |
+| 트랙 A: 개선 | 고해상도(320) + 강한 증강. 시드 3개 평균 Test **0.828 ± 0.025 → 0.843 ± 0.006 (+1.5%p)**, Validation 0.859 → 0.891 (±는 표준편차). 시드별 Test 차이가 +4.0, +2.7, −2.2%p로 엇갈려, 시드 3개로는 향상도 흔들림 감소도 확실하지 않다 |
 | 트랙 B: 최고 베이스라인 | **Naive** (Validation MAE 3.021, Test MAE 3.120, RMSE 4.400, MAPE 1.102%) |
 | 트랙 B: 최고 딥러닝 (Validation 기준) | **v2 GRU-수익률** (Test MAE 3.132 ± 0.013, RMSE 4.391, MAPE 1.107%) |
 | 트랙 B: 개선율 (Test MAE) | vs Naive **-0.38%**, vs SMA(5) **+36.65%**, vs EMA(0.5) **+15.43%**, vs SMA(20) +66.80% |
@@ -62,7 +62,7 @@ K=10의 FT도 시드 3개로 다시 재면 평균 0.755(FT-layer4), 0.747(FT-ful
 | 실험 | Train | Validation | 진단 | 처방 → 결과 |
 |---|---|---|---|---|
 | A: LP/FT, K=5 | 정확도 1.000 | 0.65\~0.71 | High Variance (격차 0.29\~0.35) | 많이 얼리기(LP) → K=5에서 최고 |
-| A: LP/FT, K=40 | 정확도 1.000 | 0.87\~0.88 | High Variance (격차 0.12\~0.13) | 데이터↑로 격차가 줄어드는 것 확인. 강한 증강 → 시드 간 흔들림 0.025 → 0.006, 평균 Test +1.5%p |
+| A: LP/FT, K=40 | 정확도 1.000 | 0.87\~0.88 | High Variance (격차 0.12\~0.13) | 데이터↑로 격차가 줄어드는 것 확인. 고해상도 + 강한 증강 → 평균 Test +1.5%p, 시드 간 흔들림 0.025 → 0.006 (시드 3개라 확실하지 않음) |
 | A: Scratch, K=40 | Loss 0.164, 정확도 0.975 | Loss 1.183, 정확도 0.550 | High Bias + High Variance | 사전 학습 가중치 → +31.3%p |
 | B: v0 LSTM-가격 150ep | Loss가 Naive의 1.6배 | Loss가 Naive의 1.8배 | High Bias (최저점이 148\~150 epoch, 덜 학습) | epoch 400(v1) → Test MAE 5.198 → 3.442 |
 | B: v1 LSTM-가격 | Loss ≈ Naive | Loss ≈ Naive | 학습 구간에서는 정상, Test에서 외삽 실패 | 수익률 입력(v2) → Test MAE 8.7% 감소 |
@@ -131,6 +131,8 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 
 개념 설명, 숫자 예시, 원 논문 발췌, 방법의 계보는 주제별로 나눠 `docs/`에 두었다. 1은 공통 기초, 2\~4는 트랙 A, 5는 트랙 B, 6은 두 트랙에 모두 쓰인다.
 
+권장 순서는 1 → 6의 앞부분 → 2, 3, 4 → 5 → 7이고 8과 9는 필요할 때 찾아본다. 역전파와 경사하강법은 안다고 보고 썼다([A6-1](https://github.com/ashofrondol/codyssey_A6-1)). **급하면** 1 → 6의 편향과 분산을 가르는 방법 → 2의 층별 역할과 입력 규격 → 3의 네 전략, 실험 결과, 재실험 → 4의 오차 분석과 개선 → 5의 베이스라인, LSTM, 데이터 누수만 읽는다. "이 방법은 어디서 왔나"와 계보 절은 나중에 읽어도 된다.
+
 | 문서 | 무엇을 알 수 있나 |
 |---|---|
 | [1. 성능 개선 사이클과 기초 개념](docs/01_basics.md) | 왜 베이스라인이 먼저인가, Train/Validation/Test의 역할, Cross-Entropy·MAE·RMSE·MAPE 계산 |
@@ -144,7 +146,7 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 | [9. 용어 사전과 관련 논문](docs/09_papers_glossary.md) | 용어 뜻, 원 논문 목록과 원문 확인 여부, 방법론 계보 |
 | [진단](reports/diagnosis.md), [오차 분석](reports/error_analysis.md), [베이스라인 비교](reports/baseline_comparison.md), [누수 방지](reports/leakage.md) | 제출용 리포트 4개 |
 
-원 논문은 그 방법을 처음 설명하는 곳 바로 뒤에 **이 방법은 어디서 왔나** 표시로 붙였다. **원문에서** 아래의 따옴표 안은 논문 원문 그대로이고, 괄호 안은 그 위치다.
+원 논문은 그 방법을 처음 설명하는 곳 바로 뒤에 **이 방법은 어디서 왔나** 표시로 붙였다(3은 문서 뒤쪽 "더 읽기" 절에 모았다). **원문에서** 아래의 따옴표 안은 논문 원문 그대로이고, 괄호 안은 그 위치다.
 
 ## 명세 기준 통과 여부
 
@@ -224,6 +226,7 @@ codyssey_A6-2/
 ├── docs/
 │   ├── 01_basics.md ~ 09_papers_glossary.md  # 공부용 문서 9개 (위 "공부용 문서" 표)
 │   └── presentation.html       # 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
+├── setup.sh            # 준비 스크립트 (source ./setup.sh)
 ├── pyproject.toml, uv.lock, requirements.txt
 └── README.md
 ```
@@ -232,14 +235,26 @@ codyssey_A6-2/
 
 **환경**: Python 3.12, PyTorch 2.2.2(CPU). 결과는 Intel Core i9-9880H(macOS, GPU 없음)에서 만들었다. Intel Mac용 PyTorch 휠은 2.2.2가 마지막이라 버전을 고정했고, 그래서 NumPy도 2.0 미만이다.
 
+**한 번에 준비하기 (Mac의 zsh·bash)**: 저장소 맨 위 폴더에서 실행한다.
+
+```bash
+source ./setup.sh
+```
+
+[setup.sh](setup.sh)는 [CabinMacSetupFile](https://github.com/Rara-rookie/CabinMacSetupFile)을 `~/.cache/codyssey`에 클론하고, 그 안의 `uv.sh`로 [uv](https://docs.astral.sh/uv/)를 활성화한 뒤 `uv sync --locked`로 라이브러리를 설치한다. uv가 없으면 관리자 권한 없이 `~/.local/bin`에 설치한다. Python은 `.python-version`에 적힌 버전을 uv가 받는다. 터미널 설정을 바꾸므로 `bash`가 아니라 `source`로 실행한다. 준비가 끝나면 이 문서의 `uv run ...` 명령을 그대로 쓴다. 새 터미널을 열어 `uv`를 찾지 못하면 같은 명령을 다시 실행한다.
+
+`uv.sh`는 Python 3.12와 그 pip도 준비하고, 현재 터미널에 바탕 화면으로 가는 별칭 `d`를 만든다. 잠시 꺼 둔 `python`·`pip` 별칭은 `source ./setup.sh off`로 되돌린다.
+
+uv가 이미 있으면 아래 명령만 실행해도 된다.
+
 ```bash
 uv sync
 ```
 
-**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다. 리눅스에서는 `pyproject.toml`의 설정에 따라 CPU 전용 `torch 2.2.2+cpu`, `torchvision 0.17.2+cpu`가 설치된다(GPU용 `nvidia-*` 패키지 없음). pip을 쓰면 `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`.
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgomp1`은 병렬 계산용이다. 리눅스에서는 `pyproject.toml`의 설정에 따라 CPU 전용 `torch 2.2.2+cpu`, `torchvision 0.17.2+cpu`가 설치된다(GPU용 `nvidia-*` 패키지 없음). pip을 쓰면 `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`.
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgomp1
 ```
 
 ```bash

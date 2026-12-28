@@ -178,7 +178,7 @@ body.overview #notes, body.overview #help { display: none; }
     <tr><th>항목</th><th>결과</th></tr>
     <tr><td>A: 전이 학습 vs Scratch</td><td>K=40 Test 0.531 → 0.844 (<b>+31.3%p</b>)</td></tr>
     <tr><td>A: LP vs Fine-tuning</td><td>K=5는 LP(0.621)가 FT(0.578·0.583)보다 높음. K=10은 <b>증강을 맞추면 비슷</b> (LP-aug 0.764, FT-layer4 0.755, FT-full 0.747)</td></tr>
-    <tr><td>A: 오차 분석 → 개선</td><td>93건 중 클래스 유사성 60.2% → 고해상도 + 강한 증강, Test 0.828 ± 0.025 → <b>0.843 ± 0.006</b></td></tr>
+    <tr><td>A: 오차 분석 → 개선</td><td>93건 중 클래스 유사성 60.2% → 고해상도 + 강한 증강, Test 0.828 ± 0.025 → <b>0.843 ± 0.006</b> (시드 3개라 불확실)</td></tr>
     <tr><td>B: 베이스라인 vs 딥러닝</td><td>Naive Test MAE 3.120, GRU 3.132 (<b>−0.38%</b>). SMA(5) 대비 +36.65%</td></tr>
     <tr><td>누수 방지</td><td>자동 검사 <b>20개 모두 PASS</b>. 누수 피쳐는 오차를 38% 줄인 것처럼 속인다</td></tr>
     <tr><td>보너스</td><td>Random Search 36회 · Attention: Adding Problem 길이 120에서 LSTM 0.158 → <b>0.0001</b></td></tr>
@@ -604,7 +604,7 @@ body.overview #notes, body.overview #help { display: none; }
 <!-- 19. 개선 -->
 <section class="slide" data-title="오차 분석 후 개선">
   <div class="kicker"><span class="tag">트랙 A</span>개선: 원인 → 처방 → 측정</div>
-  <h2>고해상도(320) + 강한 증강: 조금 높고 훨씬 안정적</h2>
+  <h2>고해상도(320) + 강한 증강: 평균 +1.5%p, 아직 확실하지 않음</h2>
   <div class="imgwrap" style="flex:none; height:250px"><figure style="width:100%; height:250px"><img style="height:250px" src="../figures/pet_improvement.png" alt="처방별 정확도와 태그별 해결 수"></figure></div>
   <div class="cols c2" style="margin-top:12px">
     <table class="xs">
@@ -613,7 +613,7 @@ body.overview #notes, body.overview #help { display: none; }
       <tr class="em"><td>고해상도 + 강한 증강 (320)</td><td class="num">0.891 ± 0.009</td><td class="num">0.843 ± 0.006</td></tr>
     </table>
     <ul class="xs">
-      <li>Test +1.5%p, 시드 간 흔들림은 4분의 1. 평균 차이가 기준의 흔들림(±2.5%p)보다 작아 "분명한 향상"이라 하지 않는다</li>
+      <li>시드별 Test 차이가 +4.0, +2.7, −2.2%p로 엇갈려 좋아졌다고 말할 수 없다. 흔들림 감소도 시드 3개로는 확실하지 않다(±는 표준편차)</li>
       <li>겨냥한 곳이 잘 풀림: 모델 한계 7/12, 점·마블 무늬 8/12, 가림 6/6. 데이터 품질은 1/9 → 사진을 더 모아야</li>
     </ul>
   </div>
@@ -769,7 +769,7 @@ n = tanh(W<sub>n</sub>x + b<sub>n</sub> + r ⊙ (U<sub>n</sub>h(t−1) + b<sub>h
   <table class="xs nowrap1">
     <tr><th>실험</th><th>Train</th><th>Validation</th><th>진단</th><th>처방 → 결과</th></tr>
     <tr><td>A: LP/FT, K=5</td><td>정확도 1.000</td><td>0.65~0.71</td><td>High Variance</td><td>많이 얼리기(LP) → K=5 최고</td></tr>
-    <tr><td>A: LP/FT, K=40</td><td>정확도 1.000</td><td>0.87~0.88</td><td>High Variance (격차 ↓)</td><td>강한 증강 → 흔들림 0.025 → 0.006</td></tr>
+    <tr><td>A: LP/FT, K=40</td><td>정확도 1.000</td><td>0.87~0.88</td><td>High Variance (격차 ↓)</td><td>고해상도 + 강한 증강 → 평균 +1.5%p (시드 3개, 불확실)</td></tr>
     <tr><td>A: Scratch, K=40</td><td>Loss 0.164</td><td>Loss 1.183</td><td>High Bias + Variance</td><td>사전 학습 → +31.3%p</td></tr>
     <tr><td>B: v0 가격 150ep</td><td>Naive의 1.6배</td><td>Naive의 1.8배</td><td>High Bias (덜 학습)</td><td>epoch 400 → MAE 5.198 → 3.442</td></tr>
     <tr><td>B: v1 가격</td><td>≈ Naive</td><td>≈ Naive</td><td>Test에서 외삽 실패</td><td>수익률 입력 → 8.7% 감소</td></tr>
@@ -958,7 +958,7 @@ n = tanh(W<sub>n</sub>x + b<sub>n</sub> + r ⊙ (U<sub>n</sub>h(t−1) + b<sub>h
       <ul class="small">
         <li><b>전이 학습</b>: 사진 240장으로 처음부터 학습하면 0.531, 사전 학습에서 출발하면 0.844</li>
         <li><b>비교의 조건</b>: "K≥10이면 FT"는 증강 차이였다. 증강을 맞추면 LP가 FT와 비슷하고 훨씬 싸다</li>
-        <li><b>오차 분석</b>: 93건을 직접 보니 60%가 비슷한 품종 → 해상도·증강으로 흔들림 4분의 1</li>
+        <li><b>오차 분석</b>: 93건을 직접 보니 60%가 비슷한 품종 → 해상도·증강으로 평균 +1.5%p (시드 3개라 불확실)</li>
         <li><b>시계열</b>: 딥러닝 = Naive. 남은 오차는 모델이 아니라 데이터의 한계</li>
         <li><b>누수</b>: 규칙을 코드로 검사. 누수 하나가 오차를 38% 줄인 것처럼 속인다</li>
       </ul>

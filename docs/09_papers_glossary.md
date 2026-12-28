@@ -72,13 +72,13 @@
 
 **한 줄 요약**: 트랙 A는 **2014\~2016년의 방법**(사전 학습 CNN + LP/미세 조정)에 서 있고, 그 뒤 연구(2019\~2020)가 "few-shot에서는 얼린 특징 + 선형 분류기가 의외로 강하다"고 확인했다. 트랙 B의 베이스라인은 **1950\~70년대 방법**(이동평균, 지수 평활, 랜덤 워크)이고 딥러닝은 **1997\~2015년 방법**(LSTM, GRU, Attention)이다. 최근 연구(2023)는 "복잡한 Transformer보다 단순 선형이나 '마지막 값 그대로'가 나은 데이터가 있다"고 보고했고, 이 과제의 결과(Naive 3.120 ≈ GRU 3.132)도 그 쪽이다.
 
-주제별 계보는 본문에서 그 방법을 설명한 바로 뒤에 있다. 그림([figures/lineage.png](../figures/lineage.png))은 첫 계보 절에 있다.
+주제별 계보는 본문에서 그 방법을 설명한 뒤에 있다. 그림([figures/lineage.png](../figures/lineage.png))은 첫 계보 절에 있다.
 
 | 트랙 | 계보 | 본문 위치 |
 |---|---|---|
 | A | 손으로 설계한 특징(SIFT, HOG) → CNN(AlexNet, VGG, ResNet) | [계보: 손으로 설계한 특징 → CNN → 깊은 CNN](02_cnn_resnet.md#계보-손으로-설계한-특징--cnn--깊은-cnn) (트랙 A 층별 역할 뒤) |
-| A | CNN → 전이 학습(DeCAF, R-CNN, LP와 미세 조정) | [전이 학습 전략](03_transfer_learning.md#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지)의 "계보에서의 자리" (네 전략 뒤) |
-| A | few-shot 전용 방법(ProtoNet) → "좋은 특징이면 단순해도 된다"(Chen 외, Tian 외) | [계보: few-shot 전용 방법과 단순한 LP](03_transfer_learning.md#계보-few-shot-전용-방법과-단순한-lp) (재실험 뒤) |
+| A | CNN → 전이 학습(DeCAF, R-CNN, LP와 미세 조정) | [전이 학습 전략](03_transfer_learning.md#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지)의 "계보에서의 자리" (문서 뒤쪽 "더 읽기") |
+| A | few-shot 전용 방법(ProtoNet) → "좋은 특징이면 단순해도 된다"(Chen 외, Tian 외) | [계보: few-shot 전용 방법과 단순한 LP](03_transfer_learning.md#계보-few-shot-전용-방법과-단순한-lp) (문서 뒤쪽 "더 읽기") |
 | A | 대규모 사전 학습(ViT, CLIP) | [계보: 대규모 사전 학습(ViT, CLIP)과 남은 한계](04_error_analysis.md#계보-대규모-사전-학습vit-clip과-남은-한계) (오차 분석 뒤) |
 | B | 이동평균·지수 평활 → ARIMA → GARCH → RNN/LSTM/GRU → Transformer → 다시 단순 모델 | [계보: 이동평균·ARIMA → … → 다시 단순 모델](05_time_series.md#계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) (베이스라인과 딥러닝 비교 뒤) |
 

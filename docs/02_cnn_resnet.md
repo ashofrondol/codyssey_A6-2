@@ -15,12 +15,12 @@
 - [잔차 연결(지름길): 깊어도 학습되게](#잔차-연결지름길-깊어도-학습되게)
 - [ResNet18 전체 흐름 한 줄 요약](#resnet18-전체-흐름-한-줄-요약)
 - [층별 역할: ResNet18이 사진을 처리하는 순서](#층별-역할-resnet18이-사진을-처리하는-순서)
+- [사전 학습 모델의 입력 규격](#사전-학습-모델의-입력-규격)
 - [CNN: 같은 필터를 위치마다 다시 쓰는 신경망](#cnn-같은-필터를-위치마다-다시-쓰는-신경망)
 - [ResNet: 층을 깊게 쌓아도 학습이 되게 한 지름길 연결](#resnet-층을-깊게-쌓아도-학습이-되게-한-지름길-연결)
 - [ImageNet: 사전 학습 가중치가 배운 데이터](#imagenet-사전-학습-가중치가-배운-데이터)
 - [계보: 손으로 설계한 특징 → CNN → 깊은 CNN](#계보-손으로-설계한-특징--cnn--깊은-cnn)
 - [BatchNorm: 추론 때는 모집단 통계를 쓴다](#batchnorm-추론-때는-모집단-통계를-쓴다)
-- [사전 학습 모델의 입력 규격](#사전-학습-모델의-입력-규격)
 - [Oxford-IIIT Pet: 이 과제 데이터의 원 논문](#oxford-iiit-pet-이-과제-데이터의-원-논문)
 
 ## CNN이 하는 일
@@ -141,9 +141,22 @@ BasicBlock의 출력은 y = ReLU(F(x) + x)다. F는 3×3 합성곱 → BatchNorm
 - **층마다 찾는 것**(선 → 질감 → 부분 → 물체)은 학습된 신경망의 필터를 시각화한 연구에서 관찰된 경향이다. Zeiler & Fergus(2014)는 "Layer 2 responds to corners and other edge/color conjunctions. Layer 3 has more complex invariances, capturing similar textures ... Layer 4 shows significant variation, but is more class-specific ... Layer 5 shows entire objects with significant pose variation"라고 적었다(Section 4 "Convnet Visualization"의 Feature Visualization 단락, arXiv 1311.2901). 그 논문의 신경망은 합성곱 5층이라 ResNet18의 단계와 번호가 그대로 맞지는 않는다. 앞쪽 특징이 어디에나 쓸모 있다는 것은 [전이 학습 논문 발췌](03_transfer_learning.md#전이-학습-앞쪽-층은-어디에나-쓸모-있다)에 있다.
 - 처방에서 쓴 320×320 입력은 모든 단계의 크기만 커진다(layer4 512 × 10 × 10). 파라미터는 같다.
 
+## 사전 학습 모델의 입력 규격
+
+ResNet18은 ImageNet 사진을 아래처럼 다듬어 학습했으므로 우리 사진도 똑같이 다듬는다.
+
+1. 크기: 짧은 변을 256으로 줄이고 가운데 224×224를 자른다(학습 때는 무작위 위치·크기로 잘라 224로 맞춘다).
+2. 값 범위: 0\~255 픽셀을 0\~1로 바꾼다(`ToTensor`).
+3. 정규화: 채널마다 (x − 평균) ÷ 표준편차. 평균 (0.485, 0.456, 0.406), 표준편차 (0.229, 0.224, 0.225)는 ImageNet 사진 전체의 통계다.
+   - 예: 빨강 채널 값 0.6 → (0.6 − 0.485) ÷ 0.229 ≈ 0.50.
+
+이 규격이 다르면(예: 정규화를 빼면) 앞쪽 필터가 학습 때와 다른 범위의 숫자를 받아 특징을 엉뚱하게 뽑는다.
+
+**이 저장소에서**: `pet_data.eval_transform`, `pet_data.train_transform`, `transfer_learning.build_model`.
+
 ## CNN: 같은 필터를 위치마다 다시 쓰는 신경망
 
-**이 방법은 어디서 왔나** (원 논문에서: LeCun 외 1998). 위 표에서 conv1이 7×7 필터 64개만으로 사진 전체를 훑을 수 있는 것은 "같은 필터를 모든 위치에 다시 쓴다"는 CNN의 생각 덕분이다.
+**이 방법은 어디서 왔나** (원 논문에서: LeCun 외 1998). 위 [층별 역할](#층별-역할-resnet18이-사진을-처리하는-순서) 표에서 conv1이 7×7 필터 64개만으로 사진 전체를 훑을 수 있는 것은 "같은 필터를 모든 위치에 다시 쓴다"는 CNN의 생각 덕분이다.
 
 **논문**: Y. LeCun, L. Bottou, Y. Bengio, P. Haffner 1998, *Gradient-Based Learning Applied to Document Recognition* (Proceedings of the IEEE 86(11)). 확인한 사본은 저자 사본이라 쪽 번호는 사본 기준이다.
 
@@ -257,7 +270,7 @@ SIFT 특징은 사진 크기와 회전이 바뀌어도 같게 나오도록 사�
 
 ## BatchNorm: 추론 때는 모집단 통계를 쓴다
 
-**이 방법은 어디서 왔나** (원 논문에서: Ioffe & Szegedy 2015). [네 전략](03_transfer_learning.md#네-전략은-무엇인가)의 "학습 한 걸음" 표에서 BatchNorm 줄(얼린 부분은 평가 모드)과 "얼린 층의 BatchNorm을 평가 모드로 두는 이유"의 근거다.
+**이 방법은 어디서 왔나** (원 논문에서: Ioffe & Szegedy 2015). [네 전략](03_transfer_learning.md#네-전략은-무엇인가)의 "학습 한 걸음" 표에서 BatchNorm 줄(얼린 부분은 평가 모드)과 [어디까지 얼릴까](03_transfer_learning.md#어디까지-얼릴까-layer-freezing-strategy)의 "얼린 층의 BatchNorm" 문단의 근거다.
 
 **논문**: S. Ioffe, C. Szegedy 2015, *Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift* (ICML, arXiv 1502.03167).
 
@@ -278,19 +291,6 @@ SIFT 특징은 사진 크기와 회전이 바뀌어도 같게 나오도록 사�
 미니배치에 따라 달라지는 정규화는 학습에는 좋지만 추론에는 필요 없고 바람직하지도 않다. 추론 때 출력은 **입력에만** 달려 있어야 한다.
 
 **이 과제와 연결**: LP와 FT-layer4의 얼린 부분을 평가 모드로 두는 이유가 세 번째 인용이다(`src/transfer_learning.py`의 `build_model` 설명). 얼린 층을 학습 모드로 두면 16장짜리 배치의 평균·분산으로 정규화하고 저장해 둔 ImageNet 통계까지 덮어써서, 가중치를 얼렸는데도 같은 사진의 출력이 배치마다 달라진다. 이 저장소는 두 모드를 비교하는 실험은 하지 않았다.
-
-## 사전 학습 모델의 입력 규격
-
-ResNet18은 ImageNet 사진을 아래처럼 다듬어 학습했으므로 우리 사진도 똑같이 다듬는다.
-
-1. 크기: 짧은 변을 256으로 줄이고 가운데 224×224를 자른다(학습 때는 무작위 위치·크기로 잘라 224로 맞춘다).
-2. 값 범위: 0\~255 픽셀을 0\~1로 바꾼다(`ToTensor`).
-3. 정규화: 채널마다 (x − 평균) ÷ 표준편차. 평균 (0.485, 0.456, 0.406), 표준편차 (0.229, 0.224, 0.225)는 ImageNet 사진 전체의 통계다.
-   - 예: 빨강 채널 값 0.6 → (0.6 − 0.485) ÷ 0.229 ≈ 0.50.
-
-이 규격이 다르면(예: 정규화를 빼면) 앞쪽 필터가 학습 때와 다른 범위의 숫자를 받아 특징을 엉뚱하게 뽑는다.
-
-**이 저장소에서**: `pet_data.eval_transform`, `pet_data.train_transform`, `transfer_learning.build_model`.
 
 ## Oxford-IIIT Pet: 이 과제 데이터의 원 논문
 
