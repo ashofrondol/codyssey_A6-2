@@ -1,4 +1,4 @@
-"""직접 만든 부분과 실제 라이브러리를 같은 입력으로 비교한다(README "실제 프레임워크와 비교").
+"""직접 만든 부분과 실제 라이브러리를 같은 입력으로 비교한다(docs/08_frameworks_activations.md).
 
 비교 항목
 1. 직접 만든 Additive Attention vs PyTorch nn.MultiheadAttention (출력 모양, 파라미터 수, 속도)

@@ -413,7 +413,7 @@ body.overview #notes, body.overview #help { display: none; }
     <tr><td>Scratch</td><td>He 외 2019</td><td>사전 학습은 주로 수렴을 빠르게 한다. 아주 적은 데이터에서만 과적합을 줄인다</td></tr>
     <tr><td>(실험 안 함) LP-FT</td><td>Kumar 외 2022</td><td>분포가 바뀐 Test에서 FT가 특징을 뒤틀어 LP보다 7% 낮음 → LP 후 FT 제안</td></tr>
   </table>
-  <p class="xs muted" style="margin-top:10px">인용문 22개는 arXiv PDF에서 뽑은 원문과 대조했다 (README "관련 논문").</p>
+  <p class="xs muted" style="margin-top:10px">인용문 22개는 arXiv PDF에서 뽑은 원문과 대조했다 (docs/09_papers_glossary.md).</p>
   <div class="speaker"><ul>
     <li>이 과제는 같은 분포의 작은 실험이라, 논문들의 결론을 "확인했다"가 아니라 "같은 방향인가, 다른 조건인가"로만 연결했습니다.</li>
     <li>Kornblith의 본문 고정 특징 실험은 증강 없이 했습니다. 우리 본 실험 LP와 같은 조건입니다.</li>
@@ -551,7 +551,7 @@ body.overview #notes, body.overview #help { display: none; }
     </div>
   </div>
   <div class="speaker"><ul>
-    <li>README, diagnosis.md, STUDY.md의 결론 문장을 이 재실험에 맞춰 고쳤습니다. 본 실험 표의 숫자와 오차 분석 모델은 그대로 두었습니다.</li>
+    <li>README, diagnosis.md, 공부용 문서(docs/03)의 결론 문장을 이 재실험에 맞춰 고쳤습니다. 본 실험 표의 숫자와 오차 분석 모델은 그대로 두었습니다.</li>
     <li>Kornblith는 전체 데이터에서는 미세 조정이 192개 중 179개(증강을 넣은 로지스틱 회귀와도 188개)에서 이겼다고 했습니다. 클래스당 최대 40장인 우리 실험으로는 그 부분을 확인할 수 없습니다.</li>
   </ul></div>
 </section>
@@ -968,7 +968,7 @@ n = tanh(W<sub>n</sub>x + b<sub>n</sub> + r ⊙ (U<sub>n</sub>h(t−1) + b<sub>h
       <div class="box green" style="margin-top:12px"><h3>다음 실험</h3><ul class="xs"><li>LP-FT (Kumar 외 2022)</li><li>Train 사진을 다시 뽑아 표본 흔들림 측정</li><li>FT 학습률·epoch 탐색 후 LP-aug와 재비교</li><li>트랙 B: 가격 밖의 새 정보 (모델이 아니라 입력을 바꾸기)</li></ul></div>
     </div>
   </div>
-  <p class="muted" style="margin-top:20px">github.com/ashofrondol/codyssey_A6-2 · README · STUDY.md · reports/</p>
+  <p class="muted" style="margin-top:20px">github.com/ashofrondol/codyssey_A6-2 · README · docs/ · reports/</p>
   <div class="speaker"><ul>
     <li>감사합니다. 질문 받겠습니다.</li>
   </ul></div>
