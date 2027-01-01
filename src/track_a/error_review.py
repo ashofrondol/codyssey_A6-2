@@ -6,16 +6,18 @@
 3) reports/error_tags.csv에 태깅할 빈 칸(tag: 5개 카테고리, subtag: 구체적 원인, note: 메모)을 만든다. 사람이 시트를 보며 채운다.
    이미 태그가 있는 파일은 덮어쓰지 않고, 시트의 사진 위에 파란 글씨로 함께 표시한다(검토용).
 
-실행: uv run python src/error_review.py
+실행: uv run python src/track_a/error_review.py
 """
 
 import csv
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import DATA, REPORTS, RESULTS
-from pet_data import KOREAN, PET_DIR
+from track_a.pet_data import KOREAN, PET_DIR
 
 TILE, COLS, ROWS = 360, 4, 3
 # macOS AppleGothic, Ubuntu NanumGothic(fonts-nanum) 순서로 있는 글꼴 파일을 쓴다

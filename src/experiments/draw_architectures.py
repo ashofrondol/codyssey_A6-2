@@ -8,20 +8,24 @@
 - 색: 회색 계열 = 얼린 층(학습하지 않음), 주황 = 학습하는 층.
 
 층 크기는 실제 코드에서 그대로 가져왔다.
-- 트랙 A: torchvision resnet18, src/transfer_learning.py의 STRATEGIES와 LAYERS (fc 512 → 6)
-- 트랙 B: src/timeseries_rnn.py의 EXPERIMENTS, src/ts_models.py의 RNNRegressor
-- 보너스 2: src/ts_models.py의 AdditiveAttention (proj 32→32, v 32→1, head 64→1)
+- 트랙 A: torchvision resnet18, src/track_a/transfer_learning.py의 STRATEGIES와 LAYERS (fc 512 → 6)
+- 트랙 B: src/track_b/timeseries_rnn.py의 EXPERIMENTS, src/track_b/ts_models.py의 RNNRegressor
+- 보너스 2: src/track_b/ts_models.py의 AdditiveAttention (proj 32→32, v 32→1, head 64→1)
 
-실행: uv run python src/draw_architectures.py
+실행: uv run python src/experiments/draw_architectures.py
 """
+
+import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, ORANGE, RED, save_figure, setup_style
-from timeseries_rnn import EXPERIMENTS, FEATURES
-from transfer_learning import LAYERS, STRATEGIES
+from track_b.timeseries_rnn import EXPERIMENTS, FEATURES
+from track_a.transfer_learning import LAYERS, STRATEGIES
 
 FROZEN = "#B8C4D6"     # 얼린 층
 TRAINED = "#F2A65A"    # 학습하는 층
@@ -186,7 +190,7 @@ def draw_resnet(strategy="FT-layer4"):
     tab.set_ylim(0, len(names) + 0.7)
     tab.text(-1.5, len(names) + 0.35, "전략별 학습 범위", fontsize=10, va="center")
     fig.text(0.5, 0.005, "오차 분석 후 처방(고해상도)은 입력만 320×320으로 바꾼 같은 구조다(layer4 출력 10×10×512). "
-             "층 구성은 torchvision resnet18, 학습 범위는 src/transfer_learning.py의 STRATEGIES(cut) 그대로다.",
+             "층 구성은 torchvision resnet18, 학습 범위는 src/track_a/transfer_learning.py의 STRATEGIES(cut) 그대로다.",
              ha="center", fontsize=9, color="#444444")
     save_figure(fig, "arch_track_a_resnet18")
 
@@ -263,7 +267,7 @@ def draw_track_b():
     tab.axis("off")
     head = ["실험", "입력", "셀", "hidden", "층", "Dropout", "L2", "출력", "학습 파라미터"]
     rows = []
-    from ts_models import RNNRegressor
+    from track_b.ts_models import RNNRegressor
     for name, c in EXPERIMENTS.items():
         n_feat = 1 if c["kind"] == "level" else F
         m = RNNRegressor(n_feat, c["hidden"], c["layers"], c["dropout"], c["cell"])
@@ -281,7 +285,7 @@ def draw_track_b():
             tab.text(xs_[j] + widths[j] / 2, yy + 0.5, cell, ha="center", va="center", fontsize=8.5)
     tab.set_xlim(-0.1, xs_[-1] + 0.1)
     tab.set_ylim(-0.1, len(rows) + 1.1)
-    fig.text(0.5, 0.005, "설정은 src/timeseries_rnn.py의 EXPERIMENTS, 모델은 src/ts_models.py의 RNNRegressor에서 그대로 읽었다. "
+    fig.text(0.5, 0.005, "설정은 src/track_b/timeseries_rnn.py의 EXPERIMENTS, 모델은 src/track_b/ts_models.py의 RNNRegressor에서 그대로 읽었다. "
              "위 그림은 강조 표시한 v2 LSTM-수익률이다(v2 GRU는 셀만 GRU).", ha="center", fontsize=9, color="#444444")
     save_figure(fig, "arch_track_b_lstm")
 

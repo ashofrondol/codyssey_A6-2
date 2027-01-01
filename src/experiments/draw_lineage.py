@@ -4,12 +4,16 @@
 연도와 이름은 docs/09_papers_glossary.md "방법론 계보" 절에서 원문으로 확인한 것만 쓴다.
 빨간 굵은 테두리 + 빨간 글씨가 이 과제에서 쓴 방법이다.
 
-실행: uv run python src/draw_lineage.py
+실행: uv run python src/experiments/draw_lineage.py
 """
+
+import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, GREEN, RED, save_figure, setup_style
 
 

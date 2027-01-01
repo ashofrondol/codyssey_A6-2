@@ -28,7 +28,7 @@
 
 ![트랙 A 모델 구조](../figures/arch_track_a_resnet18.png)
 
-AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다. 이 리포트의 진단은 모두 이 그림의 학습 범위(LP, FT-layer4, FT-full, Scratch)를 비교한 것이다.
+AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/experiments/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다. 이 리포트의 진단은 모두 이 그림의 학습 범위(LP, FT-layer4, FT-full, Scratch)를 비교한 것이다.
 
 ### 실험 결과 (최저 Validation Loss epoch 기준)
 
@@ -193,8 +193,8 @@ Loss 단위: v0·v1은 Train MinMax로 0\~1로 바꾼 종가의 MSE, v2\~v4는 T
 ## 재현
 
 ```bash
-uv run python src/transfer_learning.py
-uv run python src/improve_pet.py
-uv run python src/baselines.py
-uv run python src/timeseries_rnn.py
+uv run python src/track_a/transfer_learning.py
+uv run python src/track_a/improve_pet.py
+uv run python src/track_b/baselines.py
+uv run python src/track_b/timeseries_rnn.py
 ```

@@ -4,15 +4,19 @@
 특히 Validation Loss 곡선이 출렁이면 "최저 epoch"가 바뀌어 Test 정확도가 몇 %p씩 달라진다.
 그래서 처방의 효과는 시드 3개(42, 43, 44) 평균으로 판단한다.
 
-실행: uv run python src/improve_pet_seeds.py   (improve_pet.py 다음에 실행)
+실행: uv run python src/track_a/improve_pet_seeds.py   (improve_pet.py 다음에 실행)
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import Tee, load_json, save_json
-from improve_pet import VARIANTS
-from transfer_learning import MAIN_K, run
+from track_a.improve_pet import VARIANTS
+from track_a.transfer_learning import MAIN_K, run
 
 
 def main():

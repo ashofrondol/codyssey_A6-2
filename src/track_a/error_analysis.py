@@ -8,17 +8,20 @@
 reports/error_analysis.md는 이 스크립트가 다시 만들지 않는다. 그 안의 통계표는 results/error_tables.md를
 옮겨 붙인 것이고, 해석 문장은 사람이 썼다. 태그를 고치면 표를 다시 옮기고 해석 숫자를 손으로 고친다.
 
-실행: uv run python src/error_analysis.py
+실행: uv run python src/track_a/error_analysis.py
 """
 
 import csv
+import sys
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import FIGURES, REPORTS, RESULTS, save_figure, save_json, setup_style
-from pet_data import KOREAN, PET_DIR
+from track_a.pet_data import KOREAN, PET_DIR
 
 CATEGORIES = ["데이터 품질", "배경/잡음", "클래스 유사성", "라벨 오류", "모델 한계"]
 DIRECTION = {

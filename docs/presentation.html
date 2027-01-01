@@ -486,7 +486,7 @@ body.overview #notes, body.overview #help { display: none; }
     </div>
   </div>
   <div class="speaker"><ul>
-    <li>코드는 src/lp_augment_experiment.py로, 본 실험의 run()을 그대로 쓰고 LP-aug 항목만 더했습니다.</li>
+    <li>코드는 src/experiments/lp_augment_experiment.py로, 본 실험의 run()을 그대로 쓰고 LP-aug 항목만 더했습니다.</li>
     <li>시드는 목표 5개였지만 LP-aug가 회당 36~443초라 예산 안에서 3개가 최대였습니다.</li>
   </ul></div>
 </section>
@@ -646,7 +646,7 @@ body.overview #notes, body.overview #help { display: none; }
     <li><b>창을 60일, 120일로 늘려도 파라미터는 그대로</b>. CNN이 같은 필터를 위치마다 재사용하듯, 같은 셀을 시점마다 재사용</li>
   </ul>
   <div class="speaker"><ul>
-    <li>B는 배치 크기입니다. 파라미터 수는 src/ts_models.py의 RNNRegressor를 직접 만들어 셌습니다.</li>
+    <li>B는 배치 크기입니다. 파라미터 수는 src/track_b/ts_models.py의 RNNRegressor를 직접 만들어 셌습니다.</li>
     <li>v3·v4는 hidden 128, 2층으로 LSTM 201,216개 + Output 129개 = 201,345개입니다.</li>
   </ul></div>
 </section>

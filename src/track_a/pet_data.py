@@ -18,12 +18,15 @@
 
 import io
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import DATA, RESULTS, SEED
 
 CLASSES = ["bengal", "egyptian_mau", "birman", "ragdoll", "british_shorthair", "russian_blue"]

@@ -1,6 +1,6 @@
 # 베이스라인 비교 리포트 (트랙 B)
 
-> 코드: [src/baselines.py](../src/baselines.py) (베이스라인), [src/timeseries_rnn.py](../src/timeseries_rnn.py) (딥러닝) · 로그: [logs/baselines.log](../logs/baselines.log), [logs/timeseries_rnn.log](../logs/timeseries_rnn.log) · 표 원본: `src/make_tables.py`가 `results/*.json`에서 만든 표
+> 코드: [src/track_b/baselines.py](../src/track_b/baselines.py) (베이스라인), [src/track_b/timeseries_rnn.py](../src/track_b/timeseries_rnn.py) (딥러닝) · 로그: [logs/baselines.log](../logs/baselines.log), [logs/timeseries_rnn.log](../logs/timeseries_rnn.log) · 표 원본: `src/make_tables.py`가 `results/*.json`에서 만든 표
 >
 > 그림: [figures/ts_baseline_comparison.png](../figures/ts_baseline_comparison.png), [figures/ts_pred_vs_actual.png](../figures/ts_pred_vs_actual.png)
 
@@ -47,7 +47,7 @@ Validation으로 고른 최고 딥러닝 모델(**v2 GRU-수익률**)은 Test MA
 
 ![트랙 B 모델 구조: 시간 방향으로 펼친 LSTM과 실험별 설정](../figures/arch_track_b_lstm.png)
 
-그림 위쪽은 v2 LSTM-수익률의 구조다. 같은 LSTM 셀이 30일 동안 기억(h, c)을 넘겨주며 하루씩 입력을 읽고, 마지막 은닉 상태(32)가 FC(32→1)를 거쳐 내일 로그 수익률이 된다. 아래 표는 `src/timeseries_rnn.py`의 EXPERIMENTS를 그대로 읽은 실험별 설정이다(구조도: `src/draw_architectures.py`).
+그림 위쪽은 v2 LSTM-수익률의 구조다. 같은 LSTM 셀이 30일 동안 기억(h, c)을 넘겨주며 하루씩 입력을 읽고, 마지막 은닉 상태(32)가 FC(32→1)를 거쳐 내일 로그 수익률이 된다. 아래 표는 `src/track_b/timeseries_rnn.py`의 EXPERIMENTS를 그대로 읽은 실험별 설정이다(구조도: `src/experiments/draw_architectures.py`).
 
 | 이름 | 입력 (창 30일) | 출력 | 구조 | 규제 |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Validation으로 고른 최고 딥러닝 모델(**v2 GRU-수익률**)은 Test MA
 
 ## 왜 일반 RNN이 아니라 LSTM/GRU를 썼나
 
-> 코드: [src/ts_models.py](../src/ts_models.py) (`RNNRegressor(cell="RNN" | "LSTM" | "GRU")`) · 실험 근거: [src/attention_experiment.py](../src/attention_experiment.py), [logs/attention_experiment.log](../logs/attention_experiment.log)
+> 코드: [src/track_b/ts_models.py](../src/track_b/ts_models.py) (`RNNRegressor(cell="RNN" | "LSTM" | "GRU")`) · 실험 근거: [src/track_b/attention_experiment.py](../src/track_b/attention_experiment.py), [logs/attention_experiment.log](../logs/attention_experiment.log)
 
 ### 일반 RNN: 기억을 매 시점 "곱해서" 덮어쓴다
 
@@ -213,7 +213,7 @@ Naive 대비 세 지표:
 ## 재현
 
 ```bash
-uv run python src/baselines.py
-uv run python src/timeseries_rnn.py
+uv run python src/track_b/baselines.py
+uv run python src/track_b/timeseries_rnn.py
 uv run python src/make_tables.py
 ```

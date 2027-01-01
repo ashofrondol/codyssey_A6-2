@@ -1,6 +1,6 @@
 # 누수(Data Leakage) 방지 근거 (트랙 B)
 
-> 검사 코드: [src/leakage_check.py](../src/leakage_check.py) · 검사 로그: [logs/leakage_check.log](../logs/leakage_check.log) · 누수 방지 규칙을 담은 코드: [src/ts_data.py](../src/ts_data.py)
+> 검사 코드: [src/track_b/leakage_check.py](../src/track_b/leakage_check.py) · 검사 로그: [logs/leakage_check.log](../logs/leakage_check.log) · 누수 방지 규칙을 담은 코드: [src/track_b/ts_data.py](../src/track_b/ts_data.py)
 >
 > 결과: **20개 검사 모두 PASS**
 
@@ -42,7 +42,7 @@
 - **방법**: 직접 만든 `TrainOnlyScaler`(표준화)와 `TrainOnlyMinMax`(0\~1 변환)가 `fit(x, rows)`로 **Train 행(20\~1214)** 의 평균·표준편차 또는 최솟값·최댓값만 구한다. Validation과 Test에는 `transform()`만 적용한다. 행 0\~19를 빼는 이유는 20일 이동평균이 아직 비어 있기 때문이다.
 - **근거**: 전체 기간으로 fit하면 스케일러의 숫자 안에 Test 정보가 들어간다. 예를 들어 Train 최고가는 $234.34인데 전체 최고가는 $358.54다. 전체로 MinMax를 fit하면 "1.0 = $359"라는 사실, 곧 **앞으로 주가가 $359까지 오른다는 미래 정보**가 Train 입력에 새어 들어간다.
 - **검사**: 세 스케일러(가격 MinMax, 피쳐 표준화, 수익률 표준화) 모두 fit 행의 최댓값이 1214로 Train 경계(1215)보다 작다. 스케일러가 fit에 쓴 행 번호를 `fit_rows`로 기억해 두었다가 검사한다.
-- **베이스라인도 같다**: 학습이 필요한 선형 회귀 두 개는 Train 예측 대상 날짜로만 계수를 맞춘다([src/baselines.py](../src/baselines.py)).
+- **베이스라인도 같다**: 학습이 필요한 선형 회귀 두 개는 Train 예측 대상 날짜로만 계수를 맞춘다([src/track_b/baselines.py](../src/track_b/baselines.py)).
 
 ### 3. 윈도우 생성 규칙 (Look-ahead Bias 방지)
 
@@ -84,7 +84,7 @@
 ## 재현
 
 ```bash
-uv run python src/leakage_check.py
+uv run python src/track_b/leakage_check.py
 ```
 
 모든 검사가 PASS가 아니면 마지막 `assert`에서 멈춘다.

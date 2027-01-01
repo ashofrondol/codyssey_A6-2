@@ -46,25 +46,25 @@ say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 # 과제별 단계
 # -----------------------------------------------------------------------------
 demo_steps() {
-  step '주가 베이스라인 (데이터 자동)' 'uv run python src/baselines.py'
-  step 'RNN 계열 시계열 예측' 'uv run python src/timeseries_rnn.py'
-  step '데이터 누수 점검' 'uv run python src/leakage_check.py'
+  step '주가 베이스라인 (데이터 자동)' 'uv run python src/track_b/baselines.py'
+  step 'RNN 계열 시계열 예측' 'uv run python src/track_b/timeseries_rnn.py'
+  step '데이터 누수 점검' 'uv run python src/track_b/leakage_check.py'
 }
 
 full_steps() {
-  step 'ResNet18 전이 학습 (Oxford-IIIT Pet 자동)' 'uv run python src/transfer_learning.py'
-  step '오분류 확인 시트' 'uv run python src/error_review.py'
-  step '오차 분석' 'uv run python src/error_analysis.py'
-  step '개선 실험' 'uv run python src/improve_pet.py'
-  step '개선 실험 (seed 여러 개)' 'uv run python src/improve_pet_seeds.py'
-  step '하이퍼파라미터 탐색' 'uv run python src/hparam_search.py'
-  step '어텐션 실험' 'uv run python src/attention_experiment.py'
+  step 'ResNet18 전이 학습 (Oxford-IIIT Pet 자동)' 'uv run python src/track_a/transfer_learning.py'
+  step '오분류 확인 시트' 'uv run python src/track_a/error_review.py'
+  step '오차 분석' 'uv run python src/track_a/error_analysis.py'
+  step '개선 실험' 'uv run python src/track_a/improve_pet.py'
+  step '개선 실험 (seed 여러 개)' 'uv run python src/track_a/improve_pet_seeds.py'
+  step '하이퍼파라미터 탐색' 'uv run python src/track_b/hparam_search.py'
+  step '어텐션 실험' 'uv run python src/track_b/attention_experiment.py'
   step '리포트 표' 'uv run python src/make_tables.py'
-  step '구조 그림' 'uv run python src/draw_architectures.py'
-  step '규제 실험' 'uv run python src/experiment_regularization.py'
-  step '선형 탐침 증강 실험' 'uv run python src/lp_augment_experiment.py'
-  step '활성화 함수 그림' 'uv run python src/draw_activations.py'
-  step '계보 그림' 'uv run python src/draw_lineage.py'
+  step '구조 그림' 'uv run python src/experiments/draw_architectures.py'
+  step '규제 실험' 'uv run python src/experiments/experiment_regularization.py'
+  step '선형 탐침 증강 실험' 'uv run python src/experiments/lp_augment_experiment.py'
+  step '활성화 함수 그림' 'uv run python src/experiments/draw_activations.py'
+  step '계보 그림' 'uv run python src/experiments/draw_lineage.py'
 }
 
 serve_app() {

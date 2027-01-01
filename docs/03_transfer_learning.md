@@ -31,7 +31,7 @@
 
 ![트랙 A 모델 구조: ResNet18과 학습 범위](../figures/arch_track_a_resnet18.png)
 
-AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다.
+AlexNet 논문(Krizhevsky et al., 2012) Figure 2 방식으로 직접 그린 구조도(`src/experiments/draw_architectures.py`). 상자는 각 층의 출력 텐서이고 세로·깊이는 H×W, 가로 두께는 채널 수다(길이는 제곱근 비례로 축소). 회색은 얼린 층, 주황은 학습하는 층이고, 아래 표는 네 전략의 학습 범위다.
 
 **층 이름 규칙**: torchvision 모듈 이름(conv1, layer1\~layer4)을 그대로 쓰고 ResNet 논문 Table 1의 단계 이름(conv2_x\~conv5_x)을 괄호로 붙였다. 일반 연산은 관례대로 Input, Conv, BN, ReLU, MaxPool, AvgPool, 시계열 모델은 Input, LSTM(GRU), Attention, Concat으로 쓰고, 마지막 층은 역할대로 Output이라 했다(계산은 fc·FC와 같다). 출력층 앞에 은닉 FC가 있으면 FC1, FC2로 번호를 붙이는 규칙인데, 이 과제 모델에는 은닉 FC가 없다.
 
@@ -81,7 +81,7 @@ ImageNet(사진 120만 장, 1000종)으로 이미 학습한 ResNet18을 가져�
 
 "부분 미세 조정"이라는 이름과 달리 **FT-layer4는 전체의 4분의 3을 학습한다.** 얼리는 앞부분(층 개수로는 대부분)은 파라미터로는 4분의 1뿐이다. 그래서 학습 파라미터 수로 보면 LP(3,078개)와 FT-layer4(8,396,806개)의 차이가 FT-layer4와 FT-full(11,179,590개)의 차이보다 훨씬 크다.
 
-**학습 한 걸음에서 무엇이 다른가** (`src/transfer_learning.py`의 `build_model`, `run`)
+**학습 한 걸음에서 무엇이 다른가** (`src/track_a/transfer_learning.py`의 `build_model`, `run`)
 
 | | LP | FT-layer4 | FT-full | Scratch |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ ImageNet(사진 120만 장, 1000종)으로 이미 학습한 ResNet18을 가져�
 
 ## 재실험: LP에도 같은 증강을 넣으면
 
-> 코드: [src/lp_augment_experiment.py](../src/lp_augment_experiment.py) · 로그: [logs/lp_augment_experiment.log](../logs/lp_augment_experiment.log) · 결과: [results/lp_augment_experiment.json](../results/lp_augment_experiment.json)
+> 코드: [src/experiments/lp_augment_experiment.py](../src/experiments/lp_augment_experiment.py) · 로그: [logs/lp_augment_experiment.log](../logs/lp_augment_experiment.log) · 결과: [results/lp_augment_experiment.json](../results/lp_augment_experiment.json)
 
 **왜 다시 했나**: 위 [실험 설정과 결과](#실험-설정과-결과)의 표에서 FT는 매 배치 증강한 사진(무작위 자르기·좌우 뒤집기)으로 배우고, LP는 증강 없는 사진의 특징으로만 배운다. 그래서 "LP vs FT"의 차이에 "증강 있음 vs 없음"이 섞여 있다. 게다가 실행 1회의 결과라 시드에 따른 흔들림을 모른다.
 

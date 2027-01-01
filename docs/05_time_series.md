@@ -65,7 +65,7 @@
 
 **누수**: 예측 시점에 알 수 없는 정보(미래, Test의 통계)가 학습이나 입력에 섞이는 것. 점수가 실제보다 좋아 보인다.
 
-| 구간 | 누수 예 | 막는 법 | 코드(`src/ts_data.py`) |
+| 구간 | 누수 예 | 막는 법 | 코드(`src/track_b/ts_data.py`) |
 |---|---|---|---|
 | 분할 | 날짜를 섞어서 나눔 | 시간순 7:1:2, shuffle 금지 | `chronological_split` |
 | 스케일링 | 전체 기간 최댓값으로 MinMax | Train 행으로만 fit, 나머지는 transform만 | `TrainOnlyScaler.fit`, `TrainOnlyMinMax.fit` |
@@ -189,7 +189,7 @@ z가 1에 가까우면 어제 상태가 그대로 넘어간다(LSTM의 f ≈ 1�
 
 ## 층별 역할: 시계열 모델이 창 하나를 처리하는 순서
 
-v2 LSTM-수익률(창 30일, 특성 5개, hidden 32) 기준이다. B는 배치 크기이고, 파라미터 수는 `src/ts_models.py`의 `RNNRegressor`를 직접 만들어 셌다. 셀 안의 계산(RNN·LSTM·GRU의 식과 숫자 예시)은 위 [RNN: 한 걸음씩 펼쳐 보기](#rnn-한-걸음씩-펼쳐-보기)부터, Attention은 [Attention의 원리](07_tuning_attention.md#attention의-원리)에 있다.
+v2 LSTM-수익률(창 30일, 특성 5개, hidden 32) 기준이다. B는 배치 크기이고, 파라미터 수는 `src/track_b/ts_models.py`의 `RNNRegressor`를 직접 만들어 셌다. 셀 안의 계산(RNN·LSTM·GRU의 식과 숫자 예시)은 위 [RNN: 한 걸음씩 펼쳐 보기](#rnn-한-걸음씩-펼쳐-보기)부터, Attention은 [Attention의 원리](07_tuning_attention.md#attention의-원리)에 있다.
 
 | 단계 | 하는 일 | 출력 모양 | 파라미터 |
 |---|---|---|---|

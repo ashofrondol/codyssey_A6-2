@@ -27,7 +27,7 @@
 
 ## 보너스 1: Hyperparameter Tuning
 
-> 코드: [src/hparam_search.py](../src/hparam_search.py) · 로그: [logs/hparam_search.log](../logs/hparam_search.log)
+> 코드: [src/track_b/hparam_search.py](../src/track_b/hparam_search.py) · 로그: [logs/hparam_search.log](../logs/hparam_search.log)
 
 v2 수익률 모델의 파라미터 7개(셀 종류, 창 길이, hidden, 층 수, Dropout, 학습률, weight decay)를 탐색했다. Grid로 값을 4개씩만 잡아도 4⁷ = 16,384번 학습해야 한다. 그래서 **Random Search 24회(Coarse)** 로 넓게 본 뒤, 상위 5개가 차지한 범위로 좁혀 **12회 더(Fine)** 찾았다. 학습률과 weight decay는 로그 눈금으로 뽑았다. 선택 기준은 Validation Loss이고, Test는 고른 설정 하나만 시드 3개로 평가했다.
 
@@ -121,7 +121,7 @@ Transformer는 질의(query) q, 열쇠(key) k, 값(value) v를 따로 두고 점
 
 ## 보너스 2: Attention
 
-> 코드: [src/attention_experiment.py](../src/attention_experiment.py), [src/ts_models.py](../src/ts_models.py) (`AdditiveAttention`) · 로그: [logs/attention_experiment.log](../logs/attention_experiment.log)
+> 코드: [src/track_b/attention_experiment.py](../src/track_b/attention_experiment.py), [src/track_b/ts_models.py](../src/track_b/ts_models.py) (`AdditiveAttention`) · 로그: [logs/attention_experiment.log](../logs/attention_experiment.log)
 
 LSTM의 모든 시점 은닉 상태에 점수 eᵢ = vᵀ tanh(W hᵢ)를 매긴다. 이 점수를 softmax 가중치로 바꿔 섞은 context를 마지막 은닉 상태와 이어 붙여 예측한다.
 

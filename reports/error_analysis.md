@@ -2,7 +2,7 @@
 
 > 대상 모델: K=40(클래스당 Train 40장), FT-layer4, Test 597장 중 정확도 0.844 → **오분류 93건 전부 태깅**(명세 최소 30건)
 >
-> 코드: [src/error_review.py](../src/error_review.py) (오분류 추출, 확인용 시트), [src/error_analysis.py](../src/error_analysis.py) (통계, 갤러리), [src/improve_pet.py](../src/improve_pet.py) (처방) · 태그 원본: [reports/error_tags.csv](error_tags.csv) · 갤러리: [figures/pet_error_gallery.png](../figures/pet_error_gallery.png)
+> 코드: [src/track_a/error_review.py](../src/track_a/error_review.py) (오분류 추출, 확인용 시트), [src/track_a/error_analysis.py](../src/track_a/error_analysis.py) (통계, 갤러리), [src/track_a/improve_pet.py](../src/track_a/improve_pet.py) (처방) · 태그 원본: [reports/error_tags.csv](error_tags.csv) · 갤러리: [figures/pet_error_gallery.png](../figures/pet_error_gallery.png)
 
 ## 한 줄 결론
 
@@ -16,7 +16,7 @@
 
 > **누가 태깅했나**: 93건의 태그는 사람이 아니라 이 저장소를 만든 AI 보조 도구(Claude)가 시트의 사진을 한 장씩 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(사진 위 파란 글씨)로 93건을 검토했고, 고친 태그는 없었다(2026-12-04). 명세의 "사람이 직접 확인"은 이 검토로 채웠지만, 처음 판단은 AI가 했다는 점을 밝혀 둔다([명세에서 확인할 점](../README.md#명세에서-확인할-점)).
 >
-> **이 문서를 다시 만드는 법**: `src/error_analysis.py`는 아래 통계표(`results/error_tables.md`)와 갤러리만 다시 만들고, 이 문서는 자동으로 다시 쓰지 않는다. 태그를 고치면 새 `results/error_tables.md`를 이 문서의 표 자리에 옮겨 붙이고, 해석 문장의 숫자와 README·diagnosis의 태그 숫자를 손으로 고친 뒤 `src/improve_pet.py`를 다시 실행한다.
+> **이 문서를 다시 만드는 법**: `src/track_a/error_analysis.py`는 아래 통계표(`results/error_tables.md`)와 갤러리만 다시 만들고, 이 문서는 자동으로 다시 쓰지 않는다. 태그를 고치면 새 `results/error_tables.md`를 이 문서의 표 자리에 옮겨 붙이고, 해석 문장의 숫자와 README·diagnosis의 태그 숫자를 손으로 고친 뒤 `src/track_a/improve_pet.py`를 다시 실행한다.
 
 ### 태그를 고른 기준
 
@@ -213,7 +213,7 @@
 
 ## 가장 큰 실패 패턴에 대한 조치와 결과
 
-> 코드: [src/improve_pet.py](../src/improve_pet.py), [src/improve_pet_seeds.py](../src/improve_pet_seeds.py) · 로그: [logs/improve_pet.log](../logs/improve_pet.log), [logs/improve_pet_seeds.log](../logs/improve_pet_seeds.log) · 그림: [figures/pet_improvement.png](../figures/pet_improvement.png)
+> 코드: [src/track_a/improve_pet.py](../src/track_a/improve_pet.py), [src/track_a/improve_pet_seeds.py](../src/track_a/improve_pet_seeds.py) · 로그: [logs/improve_pet.log](../logs/improve_pet.log), [logs/improve_pet_seeds.log](../logs/improve_pet_seeds.log) · 그림: [figures/pet_improvement.png](../figures/pet_improvement.png)
 
 **처방을 고른 이유**
 

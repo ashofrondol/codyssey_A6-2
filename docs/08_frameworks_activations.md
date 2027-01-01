@@ -14,7 +14,7 @@
 
 ## 활성화 함수의 모양과 쓰임
 
-> 코드: [src/draw_activations.py](../src/draw_activations.py) · 로그: [logs/draw_activations.log](../logs/draw_activations.log)
+> 코드: [src/experiments/draw_activations.py](../src/experiments/draw_activations.py) · 로그: [logs/draw_activations.log](../logs/draw_activations.log)
 
 ![활성화 함수의 모양과 미분](../figures/activations.png)
 
@@ -41,14 +41,14 @@
 
 ## 실제 프레임워크와 비교
 
-> 코드: [src/compare_frameworks.py](../src/compare_frameworks.py) · 로그: [logs/compare_frameworks.log](../logs/compare_frameworks.log) · 숫자: `results/compare_frameworks.json`
+> 코드: [src/experiments/compare_frameworks.py](../src/experiments/compare_frameworks.py) · 로그: [logs/compare_frameworks.log](../logs/compare_frameworks.log) · 숫자: `results/compare_frameworks.json`
 
 이 과제에서는 개념을 보이려고 몇 가지를 직접 만들었다(Attention, 베이스라인, 학습 루프와 조기 종료, 하이퍼파라미터 탐색, Train 전용 스케일러, 층 얼리기). 같은 일을 하는 실제 라이브러리와 무엇이 같고 다른지, 같은 입력으로 잰 결과와 함께 정리했다.
 
 **측정 방법**: 비교용 statsmodels는 이 프로젝트의 의존성에 넣지 않고 실행할 때만 임시로 설치한다. 속도는 같은 입력으로 30번 잰 중앙값이고, CPU 4스레드에서 다른 작업과 함께 잰 것이라 대략적인 값이다.
 
 ```bash
-uv run --with statsmodels python src/compare_frameworks.py
+uv run --with statsmodels python src/experiments/compare_frameworks.py
 ```
 
 ### 같은 입력으로 잰 결과

@@ -9,13 +9,15 @@
 클래스당 Train 장수 K = 5, 10, 20, 40 (모두 50장 미만)마다 위 전략을 돌려,
 "데이터가 적을수록 어디까지 얼리는 것이 좋은가"를 확인한다.
 
-실행: uv run python src/transfer_learning.py         (전체 실험, Intel i9 CPU에서 약 1시간)
-      uv run python src/transfer_learning.py --quick (K=10 LP만, 동작 확인용)
+실행: uv run python src/track_a/transfer_learning.py         (전체 실험, Intel i9 CPU에서 약 1시간)
+      uv run python src/track_a/transfer_learning.py --quick (K=10 LP만, 동작 확인용)
 """
 
 import argparse
 import copy
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -23,11 +25,12 @@ from torch import nn
 from torch.utils.data import DataLoader
 from torchvision.models import ResNet18_Weights, resnet18
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import (
     BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, RESULTS, Tee, save_figure, save_json, set_seed,
     setup_style,
 )
-from pet_data import CLASSES, KOREAN, PetDataset, eval_transform, make_splits, train_transform
+from track_a.pet_data import CLASSES, KOREAN, PetDataset, eval_transform, make_splits, train_transform
 
 SHOTS = (5, 10, 20, 40)
 MAIN_K = 40  # 오차 분석에 쓰는 기본 설정

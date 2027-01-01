@@ -10,15 +10,19 @@
     2) Fine  : Coarse 상위 5개가 차지한 범위로 좁혀서 12번 더
     선택 기준은 Validation Loss(MSE, 표준화 단위)다. Test는 마지막에 고른 설정 하나만 평가한다.
 
-실행: uv run python src/hparam_search.py
+실행: uv run python src/track_b/hparam_search.py
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, GREEN, ORANGE, RED, Tee, load_json, save_figure, save_json, setup_style
-from ts_data import load_prices
-from timeseries_rnn import run_experiment
+from track_b.ts_data import load_prices
+from track_b.timeseries_rnn import run_experiment
 
 N_COARSE, N_FINE, TOP = 24, 12, 5
 SPACE = {  # 이름: (종류, 범위)

@@ -2,16 +2,20 @@
 얼마나 부풀려지는지 일부러 보여 준다.
 
 검사 결과는 logs/leakage_check.log에 PASS/FAIL로 남는다. reports/leakage.md의 근거다.
-실행: uv run python src/leakage_check.py
+실행: uv run python src/track_b/leakage_check.py
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import Tee
-from ts_data import FIRST_TARGET, chronological_split, load_prices, make_features, metrics, target_rows
-from timeseries_rnn import FEATURES, build_dataset
+from track_b.ts_data import FIRST_TARGET, chronological_split, load_prices, make_features, metrics, target_rows
+from track_b.timeseries_rnn import FEATURES, build_dataset
 
 
 def check(name, ok, detail=""):

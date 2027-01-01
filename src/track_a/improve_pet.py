@@ -9,19 +9,22 @@
 모든 설정은 K=40, FT-layer4(오차 분석 모델과 같은 전략), seed 42, 20 epoch로 같게 두고
 Validation 정확도로 하나를 고른 뒤 Test를 비교한다.
 
-실행: uv run python src/improve_pet.py   (Intel i9 CPU에서 약 30분)
+실행: uv run python src/track_a/improve_pet.py   (Intel i9 CPU에서 약 30분)
 """
 
 import csv
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 from torchvision import transforms
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, RED, REPORTS, Tee, load_json, save_figure, save_json, setup_style
-from error_analysis import CATEGORIES
-from pet_data import CLASSES
-from transfer_learning import MAIN_K, run, save_predictions
+from track_a.error_analysis import CATEGORIES
+from track_a.pet_data import CLASSES
+from track_a.transfer_learning import MAIN_K, run, save_predictions
 
 STRONG = dict(
     scale=(0.25, 1.0),

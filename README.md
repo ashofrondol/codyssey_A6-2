@@ -192,27 +192,30 @@ X축은 모델, Y축은 Test MAE와 RMSE다. 빨간 점선이 Naive다.
 ```
 codyssey_A6-2/
 ├── src/
-│   ├── common.py               # 경로, 시드, 로그(Tee), 그림 설정(AppleGothic)
-│   ├── pet_data.py             # 트랙 A 데이터: 6품종 추출, Few-shot 분할, ImageNet 전처리
-│   ├── transfer_learning.py    # 트랙 A: LP / FT-layer4 / FT-full / Scratch × K
-│   ├── error_review.py         # 트랙 A: 오분류 추출, 사람이 볼 확인용 시트, 태그 표 틀
-│   ├── error_analysis.py       # 트랙 A: 태그 통계, 태그별 갤러리
-│   ├── improve_pet.py          # 트랙 A: 오차 분석에 맞춘 처방 4가지 비교
-│   ├── improve_pet_seeds.py    # 트랙 A: 기준 vs 고른 처방을 시드 3개로 확인
-│   ├── ts_data.py              # 트랙 B 데이터: 다운로드, 7/1/2 분할, 피쳐, 윈도우, 스케일러, 지표
-│   ├── baselines.py            # 트랙 B 베이스라인 (딥러닝보다 먼저 실행)
-│   ├── ts_models.py            # 트랙 B 모델: RNN/LSTM/GRU, Attention, 조기 종료 학습
-│   ├── timeseries_rnn.py       # 트랙 B 딥러닝 실험 v0~v4, 개선율, 그림 3종
-│   ├── leakage_check.py        # 트랙 B 누수 자동 검사 20개 + 누수 반례
-│   ├── hparam_search.py        # 보너스 1
-│   ├── attention_experiment.py # 보너스 2
-│   ├── make_tables.py          # results/*.json → 리포트용 표
-│   ├── draw_architectures.py   # 모델 구조 그림 3장 (AlexNet Figure 2 방식)
-│   ├── compare_frameworks.py   # 직접 만든 부분과 실제 라이브러리 비교 측정
-│   ├── experiment_regularization.py # 규제 종류·세기 비교 실험 (트랙 A LP, 시드 5개)
-│   ├── lp_augment_experiment.py # 트랙 A: LP에 FT와 같은 증강을 넣은 재실험 (시드 3개)
-│   ├── draw_activations.py     # 활성화 함수 모양과 autograd 미분 그림
-│   └── draw_lineage.py         # 방법론 계보 그림 (이미지 분류·전이 학습, 시계열 예측)
+│   ├── common.py                         # 경로, 시드, 로그(Tee), 그림 설정(AppleGothic)
+│   ├── make_tables.py                    # results/*.json → 리포트용 표
+│   ├── track_a/                          # 트랙 A: 고양이 6품종 이미지 분류
+│   │   ├── pet_data.py                   #   데이터: 6품종 추출, Few-shot 분할, ImageNet 전처리
+│   │   ├── transfer_learning.py          #   LP / FT-layer4 / FT-full / Scratch × K
+│   │   ├── error_review.py               #   오분류 추출, 사람이 볼 확인용 시트, 태그 표 틀
+│   │   ├── error_analysis.py             #   태그 통계, 태그별 갤러리
+│   │   ├── improve_pet.py                #   오차 분석에 맞춘 처방 4가지 비교
+│   │   └── improve_pet_seeds.py          #   기준 vs 고른 처방을 시드 3개로 확인
+│   ├── track_b/                          # 트랙 B: AAPL 주가 예측
+│   │   ├── ts_data.py                    #   데이터: 다운로드, 7/1/2 분할, 피쳐, 윈도우, 스케일러, 지표
+│   │   ├── baselines.py                  #   베이스라인 (딥러닝보다 먼저 실행)
+│   │   ├── ts_models.py                  #   모델: RNN/LSTM/GRU, Attention, 조기 종료 학습
+│   │   ├── timeseries_rnn.py             #   딥러닝 실험 v0~v4, 개선율, 그림 3종
+│   │   ├── leakage_check.py              #   누수 자동 검사 20개 + 누수 반례
+│   │   ├── hparam_search.py              #   보너스 1
+│   │   └── attention_experiment.py       #   보너스 2
+│   └── experiments/                      # 추가 비교 실험과 설명 그림
+│       ├── experiment_regularization.py  #   규제 종류·세기 비교 실험 (트랙 A LP, 시드 5개)
+│       ├── lp_augment_experiment.py      #   LP에 FT와 같은 증강을 넣은 재실험 (시드 3개)
+│       ├── compare_frameworks.py         #   직접 만든 부분과 실제 라이브러리 비교 측정
+│       ├── draw_architectures.py         #   모델 구조 그림 3장 (AlexNet Figure 2 방식)
+│       ├── draw_activations.py           #   활성화 함수 모양과 autograd 미분 그림
+│       └── draw_lineage.py               #   방법론 계보 그림 (이미지 분류·전이 학습, 시계열 예측)
 ├── reports/
 │   ├── diagnosis.md            # 편향/분산 진단과 해결 전략
 │   ├── error_analysis.md       # 오차 분석표 93건, 통계, 처방과 결과
@@ -282,47 +285,47 @@ pip install -r requirements.txt
 **실행 순서**. 데이터는 처음 실행할 때 자동으로 `data/`에 받는다(인터넷 필요). 트랙 B는 명세 규칙대로 베이스라인을 먼저 실행한다.
 
 ```bash
-uv run python src/baselines.py
+uv run python src/track_b/baselines.py
 ```
 
 ```bash
-uv run python src/timeseries_rnn.py
+uv run python src/track_b/timeseries_rnn.py
 ```
 
 ```bash
-uv run python src/leakage_check.py
+uv run python src/track_b/leakage_check.py
 ```
 
 ```bash
-uv run python src/transfer_learning.py
+uv run python src/track_a/transfer_learning.py
 ```
 
 ```bash
-uv run python src/error_review.py
+uv run python src/track_a/error_review.py
 ```
 
 `error_review.py`가 만든 `data/error_review/sheet_*.png`를 보며 `reports/error_tags.csv`의 `tag`, `subtag`, `note` 칸을 채운 뒤 통계와 갤러리를 만든다. 태그가 있으면 시트의 사진 위에 파란 글씨로 함께 표시된다. `error_analysis.py`는 `results/error_tables.md`(표)와 갤러리만 다시 만들고 `reports/error_analysis.md`는 다시 쓰지 않으므로, 태그를 고쳤다면 표를 리포트에 옮겨 붙인다.
 
 ```bash
-uv run python src/error_analysis.py
+uv run python src/track_a/error_analysis.py
 ```
 
 ```bash
-uv run python src/improve_pet.py
+uv run python src/track_a/improve_pet.py
 ```
 
 ```bash
-uv run python src/improve_pet_seeds.py
+uv run python src/track_a/improve_pet_seeds.py
 ```
 
 보너스와 리포트 표:
 
 ```bash
-uv run python src/hparam_search.py
+uv run python src/track_b/hparam_search.py
 ```
 
 ```bash
-uv run python src/attention_experiment.py
+uv run python src/track_b/attention_experiment.py
 ```
 
 ```bash
@@ -332,35 +335,35 @@ uv run python src/make_tables.py
 모델 구조 그림 3장:
 
 ```bash
-uv run python src/draw_architectures.py
+uv run python src/experiments/draw_architectures.py
 ```
 
 실제 라이브러리와 비교(statsmodels는 실행할 때만 임시 설치):
 
 ```bash
-uv run --with statsmodels python src/compare_frameworks.py
+uv run --with statsmodels python src/experiments/compare_frameworks.py
 ```
 
 규제 비교 실험과 활성화 함수 그림:
 
 ```bash
-uv run python src/experiment_regularization.py
+uv run python src/experiments/experiment_regularization.py
 ```
 
 LP에 미세 조정과 같은 증강을 넣은 재실험(트랙 A):
 
 ```bash
-uv run python src/lp_augment_experiment.py
+uv run python src/experiments/lp_augment_experiment.py
 ```
 
 ```bash
-uv run python src/draw_activations.py
+uv run python src/experiments/draw_activations.py
 ```
 
 방법론 계보 그림([관련 논문: 방법론 계보](docs/09_papers_glossary.md#방법론-계보-이-과제의-방법은-어디쯤인가)):
 
 ```bash
-uv run python src/draw_lineage.py
+uv run python src/experiments/draw_lineage.py
 ```
 
 | 스크립트 | 걸린 시간 (이 컴퓨터, 다른 작업과 CPU를 나눠 쓴 상태) |
@@ -383,11 +386,11 @@ uv run python src/draw_lineage.py
 - **Few-shot 표본 고정**: `make_splits(k, seed=42)`가 품종마다 파일을 같은 순서로 섞고, 뽑힌 파일 목록을 `results/pet_split_k{5,10,20,40}.json`에 저장한다. K가 작은 Train은 큰 Train의 부분집합이다.
 - **주가 고정**: 처음 받은 AAPL 데이터를 `data/AAPL_2020-01-01_2026-11-30.csv`로 저장하고 이후에는 이 파일만 쓴다. 끝 날짜를 2026-11-30으로 고정했다. 받은 시각은 `data/AAPL_2020-01-01_2026-11-30.downloaded_at.txt`에 남는다(2026-12-04 16:36:35). 나중에 받으면 Yahoo의 수정주가 보정 때문에 숫자가 조금 다를 수 있다.
 - **로그 시각**: `logs/baselines.log`(19:27:39)와 `logs/timeseries_rnn.log`(19:27:46)는 로그 표의 열 이름을 "Val MAE"에서 "Validation MAE"로 고친 뒤 다시 실행한 것이다. 처음 실행(베이스라인 16:36:35 → 딥러닝 16:38:23)과 숫자가 완전히 같았다. 보너스 로그(`hparam_search.log` 17:07, `attention_experiment.log` 17:14)는 처음 베이스라인 결과(같은 숫자)를 읽어서 만든 것이라, 지금 저장된 베이스라인 로그보다 시각이 앞선다. 베이스라인이 딥러닝보다 먼저라는 순서는 두 실행 모두 지켰다.
-- **숫자의 출처**: 리포트의 표는 `src/make_tables.py`가 `results/*.json`에서 만든 `results/tables.md`, `src/error_analysis.py`가 만든 `results/error_tables.md`, 그리고 각 `logs/*.log`에서 옮겼다.
+- **숫자의 출처**: 리포트의 표는 `src/make_tables.py`가 `results/*.json`에서 만든 `results/tables.md`, `src/track_a/error_analysis.py`가 만든 `results/error_tables.md`, 그리고 각 `logs/*.log`에서 옮겼다.
 
 ## 명세에서 확인할 점
 
-- **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 처음에 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(`data/error_review/sheet_01~08.png`, 사진 위 파란 글씨)로 93건을 검토했고 고친 태그는 없었다(2026-12-04). 처음 판단을 AI가 했다는 점을 밝혀 둔다. 나중에 태그를 고친다면(`reports/error_analysis.md`는 자동으로 다시 만들어지지 않는다) `uv run python src/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
+- **오차 분석의 Human-in-the-loop**: 명세는 "모델이 틀린 실제 데이터를 사람이 직접 확인"하라고 한다. 이번 93건의 태그는 처음에 이 저장소를 만든 AI 보조 도구(Claude)가 확인용 시트의 사진을 하나씩 직접 보고 붙였다. 그 뒤 사용자가 태그를 함께 표시한 시트(`data/error_review/sheet_01~08.png`, 사진 위 파란 글씨)로 93건을 검토했고 고친 태그는 없었다(2026-12-04). 처음 판단을 AI가 했다는 점을 밝혀 둔다. 나중에 태그를 고친다면(`reports/error_analysis.md`는 자동으로 다시 만들어지지 않는다) `uv run python src/track_a/error_analysis.py`로 `results/error_tables.md`와 갤러리를 다시 만들고, 그 표로 `reports/error_analysis.md`의 통계 부분과 README·diagnosis의 태그 숫자를 고친다. `improve_pet.py`도 다시 실행해야 태그별 해결 수가 맞는다.
 - **오차 분석에 Test를 쓴 것**: 30건 이상을 모으려면 Validation(300장, 오분류 약 36건)보다 Test(597장, 93건)가 넉넉해서 Test 오분류를 분석했다. 대신 처방은 Validation 정확도로 골랐고, Test는 고른 뒤 비교에만 썼다. 그래도 Test 사진을 본 사람이 처방 후보를 정했으므로 Test 개선 폭은 조금 낙관적일 수 있다.
 - **용어 통일 규칙과 명세 자체의 표기**: 제약 사항은 Train/Validation/Test로 통일하라고 하지만, 명세 본문은 "Train/Dev/Test"(과제 목표), "Train/Val Loss"(결과물, 시각화 가이드)를 쓴다. 이 저장소는 규칙대로 Validation으로 적었다.
 - **피쳐 생성 시점**: 체크포인트 4는 "분할 전에 생성"하라고 한다. 분할 전에 만들어도 안전한 것은 과거 값만 쓰는 피쳐뿐이라, 이 저장소는 "잘라 보기 검사"로 그 조건을 확인했다([leakage.md](reports/leakage.md#4-피쳐-생성-시점-분할-전에-과거-값만으로)).

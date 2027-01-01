@@ -12,18 +12,22 @@
   그래야 각 규제의 효과가 조기 종료와 섞이지 않는다.
 - 기존 실험의 숫자(logs/transfer_learning.log 등)는 바꾸지 않는다. 결과는 새 로그·그림에만 쓴다.
 
-실행: uv run python src/experiment_regularization.py   (Intel i9 CPU에서 약 5분, 대부분 증강 특징 계산)
+실행: uv run python src/experiments/experiment_regularization.py   (Intel i9 CPU에서 약 5분, 대부분 증강 특징 계산)
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, TEAL, Tee, save_figure, save_json, setup_style
-from pet_data import PetDataset, train_transform
-from transfer_learning import build_model, cached_prefix
-from pet_data import make_splits
+from track_a.pet_data import PetDataset, train_transform
+from track_a.transfer_learning import build_model, cached_prefix
+from track_a.pet_data import make_splits
 
 SEEDS = (0, 1, 2, 3, 4)
 EPOCHS, BATCH, LR = 60, 16, 3e-3

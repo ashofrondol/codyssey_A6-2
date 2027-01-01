@@ -8,21 +8,24 @@
 5. 직접 만든 평가용 전처리 vs torchvision이 사전 학습 가중치와 함께 주는 전처리(ResNet18_Weights.transforms())
 
 statsmodels는 이 프로젝트의 의존성이 아니다. 비교할 때만 임시로 설치해 실행한다.
-실행: uv run --with statsmodels python src/compare_frameworks.py
+실행: uv run --with statsmodels python src/experiments/compare_frameworks.py
 """
 
+import sys
 import time
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
 from torch import nn
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import Tee, save_json, set_seed
-from ts_data import FIRST_TARGET, chronological_split, load_prices, metrics, target_rows
-from ts_models import AdditiveAttention
-from baselines import ema, naive, sma
+from track_b.ts_data import FIRST_TARGET, chronological_split, load_prices, metrics, target_rows
+from track_b.ts_models import AdditiveAttention
+from track_b.baselines import ema, naive, sma
 
 
 def timeit(fn, repeat=30):
@@ -173,7 +176,7 @@ def compare_transforms(out):
     from PIL import Image
     from torchvision.models import ResNet18_Weights
 
-    from pet_data import eval_transform
+    from track_a.pet_data import eval_transform
 
     rng = np.random.default_rng(0)
     img = Image.fromarray(rng.integers(0, 256, (375, 500, 3), dtype=np.uint8))

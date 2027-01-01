@@ -10,16 +10,20 @@
 실험 2 (실제 데이터, AAPL 수익률)
     timeseries_rnn.py의 v2 설정으로 창 길이 20, 60, 120에서 LSTM과 LSTM+Attention을 비교한다.
 
-실행: uv run python src/attention_experiment.py
+실행: uv run python src/track_b/attention_experiment.py
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, Tee, load_json, save_figure, save_json, set_seed, setup_style
-from ts_data import load_prices
-from ts_models import RNNRegressor, predict, train_model
-from timeseries_rnn import EXPERIMENTS, run_experiment
+from track_b.ts_data import load_prices
+from track_b.ts_models import RNNRegressor, predict, train_model
+from track_b.timeseries_rnn import EXPERIMENTS, run_experiment
 
 LENGTHS = (20, 60, 120)
 MODELS = {

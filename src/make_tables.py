@@ -79,7 +79,7 @@ def bonus_tables():
         for n in sorted(h["rf_importance"], key=h["rf_importance"].get, reverse=True):
             out.append(f"| {n} | {h['rf_importance'][n]:.3f} | {h['spearman'][n]:+.3f} |")
         vl = sorted(t["val_loss"] for t in h["trials"])
-        out += ["", f"Validation Loss 범위: {vl[0]:.4f} ~ {vl[-1]:.4f}, coarse 최저 {min(t['val_loss'] for t in h['trials'] if t['stage'] == 'coarse'):.4f}, fine 최저 {min(t['val_loss'] for t in h['trials'] if t['stage'] == 'fine'):.4f}", ""]
+        out += ["", f"Validation Loss 범위: {vl[0]:.4f} \\~ {vl[-1]:.4f}, coarse 최저 {min(t['val_loss'] for t in h['trials'] if t['stage'] == 'coarse'):.4f}, fine 최저 {min(t['val_loss'] for t in h['trials'] if t['stage'] == 'fine'):.4f}", ""]
     if (RESULTS / "attention_experiment.json").exists():
         a = load_json("attention_experiment")
         out += ["## 보너스 2", "", "| 실험 | 모델 | T=20 | T=60 | T=120 |", "|---|---|---|---|---|"]

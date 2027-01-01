@@ -7,16 +7,19 @@ timeseries_rnn.py는 이 파일이 없으면 실행을 멈춘다. 그래서 순�
 모든 베이스라인은 "t일 종가를 t-1일까지의 실제 종가로 예측"한다. 학습이 필요한 선형 회귀는
 Train 구간 예측 대상 날짜로만 계수를 맞춘다.
 
-실행: uv run python src/baselines.py
+실행: uv run python src/track_b/baselines.py
 """
 
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
+import sys
 from datetime import datetime
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import Tee, save_json, set_seed
-from ts_data import (
+from track_b.ts_data import (
     FIRST_TARGET,
     END,
     START,

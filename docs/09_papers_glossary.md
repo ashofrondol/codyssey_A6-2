@@ -42,28 +42,28 @@
 
 | 방법 | 코드 위치 | 원 논문 | 원문 확인 |
 |---|---|---|---|
-| [합성곱 신경망(가중치 공유)](02_cnn_resnet.md#cnn-같은-필터를-위치마다-다시-쓰는-신경망) | `torchvision.models.resnet18` (`src/transfer_learning.py`) | LeCun 외 1998 | 확인 (저자 사본) |
-| [잔차 연결(ResNet18)](02_cnn_resnet.md#resnet-층을-깊게-쌓아도-학습이-되게-한-지름길-연결) | `src/transfer_learning.py` `build_model` | He 외 2016 | 확인 |
+| [합성곱 신경망(가중치 공유)](02_cnn_resnet.md#cnn-같은-필터를-위치마다-다시-쓰는-신경망) | `torchvision.models.resnet18` (`src/track_a/transfer_learning.py`) | LeCun 외 1998 | 확인 (저자 사본) |
+| [잔차 연결(ResNet18)](02_cnn_resnet.md#resnet-층을-깊게-쌓아도-학습이-되게-한-지름길-연결) | `src/track_a/transfer_learning.py` `build_model` | He 외 2016 | 확인 |
 | [ImageNet 사전 학습 가중치](02_cnn_resnet.md#imagenet-사전-학습-가중치가-배운-데이터) | `ResNet18_Weights.IMAGENET1K_V1` | Deng 외 2009, Russakovsky 외 2015 | 확인 |
-| [BatchNorm(얼린 층은 평가 모드)](02_cnn_resnet.md#batchnorm-추론-때는-모집단-통계를-쓴다) | ResNet18 내부, `src/transfer_learning.py` `build_model` | Ioffe & Szegedy 2015 | 확인 |
+| [BatchNorm(얼린 층은 평가 모드)](02_cnn_resnet.md#batchnorm-추론-때는-모집단-통계를-쓴다) | ResNet18 내부, `src/track_a/transfer_learning.py` `build_model` | Ioffe & Szegedy 2015 | 확인 |
 | [He 초기화(Scratch)](03_transfer_learning.md#he-초기화-처음부터-학습할-때의-시작값) | torchvision ResNet의 `kaiming_normal_` | He 외 2015 | 확인 |
-| [전이 학습(LP, 미세 조정)](03_transfer_learning.md#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지) | `src/transfer_learning.py`, `src/lp_augment_experiment.py` | Yosinski 외 2014, DeCAF, Razavian 외 2014, R-CNN, ULMFiT, Kornblith 외 2019, He 외 2019, Kumar 외 2022, Alain & Bengio 2016 | 확인 |
-| [데이터셋](02_cnn_resnet.md#oxford-iiit-pet-이-과제-데이터의-원-논문) | `src/pet_data.py` | Parkhi 외 2012 | 확인 |
-| [데이터 증강(자르기, 뒤집기, Random Erasing)](04_error_analysis.md#데이터-증강-정답이-바뀌지-않는-변형으로-사진-늘리기) | `src/pet_data.py` `train_transform`, `src/improve_pet.py` | Simard 외 2003, Krizhevsky 외 2012, Szegedy 외 2015, Zhong 외 2020 | 확인 |
-| [Adam](03_transfer_learning.md#adam-파라미터마다-걸음-크기를-맞추는-최적화) | `src/ts_models.py` `train_model`, `src/experiment_regularization.py` | Kingma & Ba 2015 | 확인 |
-| [AdamW, Cosine 학습률 감소](03_transfer_learning.md#adamw와-cosine-학습률-가중치-감소를-기울기와-떼어-놓기) | `src/transfer_learning.py`, `src/experiment_regularization.py` | Loshchilov & Hutter 2019, 2017 | 확인 |
-| [Dropout](06_diagnosis_regularization.md#dropout-학습-때-뉴런을-무작위로-끄기) | `src/ts_models.py` `RNNRegressor`, `src/experiment_regularization.py` | Srivastava 외 2014 | 확인 |
-| [Label smoothing](06_diagnosis_regularization.md#label-smoothing-정답에-100-확신하지-않게) | `src/experiment_regularization.py` | Szegedy 외 2016 | 확인 |
-| [조기 종료](06_diagnosis_regularization.md#조기-종료-언제-멈출까) | `src/ts_models.py` `train_model`(`patience`), `src/transfer_learning.py` `run` | Prechelt 1998 | 확인 (KIT 저장소 사본) |
-| [RNN(Elman), BPTT](05_time_series.md#rnn과-bptt-순환-신경망의-원형과-학습법) | `src/ts_models.py` (`nn.RNN`, `loss.backward()`) | Elman 1990, Werbos 1990 | 확인 |
-| [기울기 소실·폭발, 기울기 클리핑](05_time_series.md#기울기-소실폭발과-기울기-클리핑) | `src/ts_models.py` `train_model`(`clip_grad_norm_`) | Bengio 외 1994, Pascanu 외 2013 | Pascanu 외만 확인 (Bengio 외 1994는 못 함) |
-| [LSTM, Adding Problem](05_time_series.md#lstm과-adding-problem) | `src/ts_models.py`, `src/attention_experiment.py` | Hochreiter & Schmidhuber 1997 | 확인 (망각 문의 Gers 외 1999는 못 함) |
-| [GRU](05_time_series.md#gru-문을-2개로-줄인-lstm) | `src/ts_models.py` | Cho 외 2014, Chung 외 2014 | 확인 |
-| [Additive Attention](07_tuning_attention.md#attention-먼-곳을-직접-보는-장치) | `src/ts_models.py` `AdditiveAttention` | Bahdanau 외 2015 | 확인 |
-| [Random Search](07_tuning_attention.md#random-search-격자보다-무작위가-나은-이유) | `src/hparam_search.py` | Bergstra & Bengio 2012 | 확인 |
-| [Naive(랜덤 워크) 기준선](05_time_series.md#주가-예측에서-naive랜덤-워크를-이기기-어려운-이유) | `src/baselines.py` | Fama 1970, Meese & Rogoff 1983, Makridakis 외 2018 | 확인 |
-| [지수 평활(EMA 베이스라인)](05_time_series.md#계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/baselines.py` `ema` | Holt 1957, Brown 1959, Winters 1960 | 원 논문은 확인 못 함. 연도와 저자는 Hyndman & Athanasopoulos 교과서(fpp3) 8장에서 확인 |
-| [ARIMA(비교용으로만 실행)](05_time_series.md#계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/compare_frameworks.py` | Box & Jenkins 1970 | 원 책은 확인 못 함. fpp3 9장에서 확인 |
+| [전이 학습(LP, 미세 조정)](03_transfer_learning.md#전이-학습-전략-얼린-특징-위의-분류기부터-미세-조정까지) | `src/track_a/transfer_learning.py`, `src/experiments/lp_augment_experiment.py` | Yosinski 외 2014, DeCAF, Razavian 외 2014, R-CNN, ULMFiT, Kornblith 외 2019, He 외 2019, Kumar 외 2022, Alain & Bengio 2016 | 확인 |
+| [데이터셋](02_cnn_resnet.md#oxford-iiit-pet-이-과제-데이터의-원-논문) | `src/track_a/pet_data.py` | Parkhi 외 2012 | 확인 |
+| [데이터 증강(자르기, 뒤집기, Random Erasing)](04_error_analysis.md#데이터-증강-정답이-바뀌지-않는-변형으로-사진-늘리기) | `src/track_a/pet_data.py` `train_transform`, `src/track_a/improve_pet.py` | Simard 외 2003, Krizhevsky 외 2012, Szegedy 외 2015, Zhong 외 2020 | 확인 |
+| [Adam](03_transfer_learning.md#adam-파라미터마다-걸음-크기를-맞추는-최적화) | `src/track_b/ts_models.py` `train_model`, `src/experiments/experiment_regularization.py` | Kingma & Ba 2015 | 확인 |
+| [AdamW, Cosine 학습률 감소](03_transfer_learning.md#adamw와-cosine-학습률-가중치-감소를-기울기와-떼어-놓기) | `src/track_a/transfer_learning.py`, `src/experiments/experiment_regularization.py` | Loshchilov & Hutter 2019, 2017 | 확인 |
+| [Dropout](06_diagnosis_regularization.md#dropout-학습-때-뉴런을-무작위로-끄기) | `src/track_b/ts_models.py` `RNNRegressor`, `src/experiments/experiment_regularization.py` | Srivastava 외 2014 | 확인 |
+| [Label smoothing](06_diagnosis_regularization.md#label-smoothing-정답에-100-확신하지-않게) | `src/experiments/experiment_regularization.py` | Szegedy 외 2016 | 확인 |
+| [조기 종료](06_diagnosis_regularization.md#조기-종료-언제-멈출까) | `src/track_b/ts_models.py` `train_model`(`patience`), `src/track_a/transfer_learning.py` `run` | Prechelt 1998 | 확인 (KIT 저장소 사본) |
+| [RNN(Elman), BPTT](05_time_series.md#rnn과-bptt-순환-신경망의-원형과-학습법) | `src/track_b/ts_models.py` (`nn.RNN`, `loss.backward()`) | Elman 1990, Werbos 1990 | 확인 |
+| [기울기 소실·폭발, 기울기 클리핑](05_time_series.md#기울기-소실폭발과-기울기-클리핑) | `src/track_b/ts_models.py` `train_model`(`clip_grad_norm_`) | Bengio 외 1994, Pascanu 외 2013 | Pascanu 외만 확인 (Bengio 외 1994는 못 함) |
+| [LSTM, Adding Problem](05_time_series.md#lstm과-adding-problem) | `src/track_b/ts_models.py`, `src/track_b/attention_experiment.py` | Hochreiter & Schmidhuber 1997 | 확인 (망각 문의 Gers 외 1999는 못 함) |
+| [GRU](05_time_series.md#gru-문을-2개로-줄인-lstm) | `src/track_b/ts_models.py` | Cho 외 2014, Chung 외 2014 | 확인 |
+| [Additive Attention](07_tuning_attention.md#attention-먼-곳을-직접-보는-장치) | `src/track_b/ts_models.py` `AdditiveAttention` | Bahdanau 외 2015 | 확인 |
+| [Random Search](07_tuning_attention.md#random-search-격자보다-무작위가-나은-이유) | `src/track_b/hparam_search.py` | Bergstra & Bengio 2012 | 확인 |
+| [Naive(랜덤 워크) 기준선](05_time_series.md#주가-예측에서-naive랜덤-워크를-이기기-어려운-이유) | `src/track_b/baselines.py` | Fama 1970, Meese & Rogoff 1983, Makridakis 외 2018 | 확인 |
+| [지수 평활(EMA 베이스라인)](05_time_series.md#계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/track_b/baselines.py` `ema` | Holt 1957, Brown 1959, Winters 1960 | 원 논문은 확인 못 함. 연도와 저자는 Hyndman & Athanasopoulos 교과서(fpp3) 8장에서 확인 |
+| [ARIMA(비교용으로만 실행)](05_time_series.md#계보-이동평균arima--garch--rnnlstm--transformer--다시-단순-모델) | `src/experiments/compare_frameworks.py` | Box & Jenkins 1970 | 원 책은 확인 못 함. fpp3 9장에서 확인 |
 | [방법론 계보에 나오는 앞뒤 연구](#방법론-계보-이-과제의-방법은-어디쯤인가) (SIFT, HOG, VGG, ProtoNet, Chen 외, Tian 외, ViT, CLIP, GARCH, Informer, DLinear) | 코드 없음 (위치 설명용) | 각 절 참고 | 확인 (Engle 1982 ARCH만 못 함) |
 
 ### 방법론 계보: 이 과제의 방법은 어디쯤인가

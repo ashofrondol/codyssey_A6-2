@@ -7,13 +7,17 @@
 - Softmax   : 6품종 확률(트랙 A 출력), Attention 가중치(보너스 2)
 - 항등 함수 : 트랙 B 출력층(FC 32→1). 회귀라 활성화 없이 값을 그대로 낸다
 
-실행: uv run python src/draw_activations.py
+실행: uv run python src/experiments/draw_activations.py
 """
+
+import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import BLUE, GRAY, RED, Tee, save_figure, setup_style
 
 

@@ -16,9 +16,9 @@
 정확도 숫자 하나는 "몇 개 틀렸나"만 말한다. **어떻게 틀렸나**를 알아야 무엇을 고칠지 정할 수 있다.
 
 순서
-1. Test에서 틀린 사진을 모두 뽑는다(`src/error_review.py`).
+1. Test에서 틀린 사진을 모두 뽑는다(`src/track_a/error_review.py`).
 2. 사람이 사진을 하나씩 보고 실패 원인 태그를 붙인다(Human-in-the-loop).
-3. 태그별로 세어 가장 큰 원인을 찾는다(`src/error_analysis.py`).
+3. 태그별로 세어 가장 큰 원인을 찾는다(`src/track_a/error_analysis.py`).
 4. 그 원인에 맞는 처방을 하고 다시 잰다.
 
 | 태그 | 예 | 처방 |
@@ -71,9 +71,9 @@
 | 이 저장소의 증강 | 코드 | 가장 가까운 원전 |
 |---|---|---|
 | 무작위 자르기 + 좌우 뒤집기 | `train_transform`: `RandomResizedCrop(scale=(0.5, 1.0))`, `RandomHorizontalFlip` | Krizhevsky 외 2012(256×256 사진에서 224×224 조각을 무작위로 자르고 좌우 뒤집기), Szegedy 외 2015(넓이 8\~100%, 가로세로 비 3/4\~4/3인 조각. torchvision `RandomResizedCrop`의 기본값이 이 범위다) |
-| 더 작게 자르기 | `src/improve_pet.py`: `scale=(0.25, 1.0)` | Szegedy 외 2015 |
-| 밝기·대비·채도 흔들기 | `src/improve_pet.py`: `ColorJitter(0.4, 0.4, 0.3)` | 원전을 확인하지 않았다 |
-| Random Erasing | `src/improve_pet.py`: `RandomErasing(p=0.5, scale=(0.02, 0.2))` | Zhong 외 2020(논문 실험값은 확률 0.5, 지우는 넓이 비율 0.02\~0.4) |
+| 더 작게 자르기 | `src/track_a/improve_pet.py`: `scale=(0.25, 1.0)` | Szegedy 외 2015 |
+| 밝기·대비·채도 흔들기 | `src/track_a/improve_pet.py`: `ColorJitter(0.4, 0.4, 0.3)` | 원전을 확인하지 않았다 |
+| Random Erasing | `src/track_a/improve_pet.py`: `RandomErasing(p=0.5, scale=(0.02, 0.2))` | Zhong 외 2020(논문 실험값은 확률 0.5, 지우는 넓이 비율 0.02\~0.4) |
 
 **원문에서**
 

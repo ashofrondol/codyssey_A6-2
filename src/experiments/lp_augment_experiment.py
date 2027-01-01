@@ -1,6 +1,6 @@
 """트랙 A 추가 실험: Linear Probing에도 미세 조정과 같은 데이터 증강을 넣으면?
 
-본 실험(src/transfer_learning.py)의 LP는 얼린 몸통이 만든 512차원 특징을 한 번만 계산해 캐시하고,
+본 실험(src/track_a/transfer_learning.py)의 LP는 얼린 몸통이 만든 512차원 특징을 한 번만 계산해 캐시하고,
 fc는 그 고정된 특징으로만 학습한다. 그래서 LP만 데이터 증강(무작위 자르기·좌우 뒤집기)이 없다.
 미세 조정(FT-layer4, FT-full)은 매 배치 증강한 사진을 쓰므로, "LP vs FT" 차이에 증강 유무가 섞여 있다.
 
@@ -13,17 +13,20 @@ fc는 그 고정된 특징으로만 학습한다. 그래서 LP만 데이터 증�
 본 실험의 결과·그림·로그는 건드리지 않는다(STRATEGIES 사전에 실행 중에만 항목을 더한다).
 Few-shot 표본(Train/Validation/Test)은 본 실험과 같고(seed 42 고정), 시드는 초기값·미니배치 순서·증강만 바꾼다.
 
-실행: uv run python src/lp_augment_experiment.py            (Intel i9 CPU에서 약 54분)
-      uv run python src/lp_augment_experiment.py --plot-only (저장된 결과로 그림만 다시)
+실행: uv run python src/experiments/lp_augment_experiment.py            (Intel i9 CPU에서 약 54분)
+      uv run python src/experiments/lp_augment_experiment.py --plot-only (저장된 결과로 그림만 다시)
 """
 
 import argparse
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
 
-import transfer_learning as tl
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
+import track_a.transfer_learning as tl
 from common import BLUE, GREEN, ORANGE, RED, Tee, load_json, save_figure, save_json, setup_style
 
 SEEDS = (0, 1, 2)

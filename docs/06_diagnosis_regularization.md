@@ -42,7 +42,7 @@
 
 ## 규제 종류별 설명과 비교 실험
 
-> 코드: [src/experiment_regularization.py](../src/experiment_regularization.py) · 로그: [logs/experiment_regularization.log](../logs/experiment_regularization.log) · 숫자: `results/experiment_regularization.json`
+> 코드: [src/experiments/experiment_regularization.py](../src/experiments/experiment_regularization.py) · 로그: [logs/experiment_regularization.log](../logs/experiment_regularization.log) · 숫자: `results/experiment_regularization.json`
 
 **규제(regularization)란**: 모델이 Train 데이터를 "외우지" 못하게 일부러 제약을 거는 방법이다. 이 과제의 전이 학습 모델은 Train 정확도가 거의 모두 1.000인데 Validation은 0.65\~0.88이다([편향/분산 진단](../README.md#편향분산-진단)). 이 차이가 외운 몫(High Variance)이고, 규제는 이 차이를 줄여 처음 보는 사진에서 더 잘 맞히려는 것이다.
 

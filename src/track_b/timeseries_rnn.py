@@ -10,21 +10,25 @@
 - v4 LSTM-규제   : v3와 같은 크기 + Dropout 0.3 + L2(weight decay) + 조기 종료 → v3 처방
 
 실행 순서: baselines.py를 먼저 실행해야 한다(results/baselines.json이 없으면 멈춘다).
-실행: uv run python src/timeseries_rnn.py
+실행: uv run python src/track_b/timeseries_rnn.py
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import (
     BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, RESULTS, Tee, load_json, save_figure, save_json,
     set_seed, setup_style,
 )
-from ts_data import (
+from track_b.ts_data import (
     FIRST_TARGET, TrainOnlyMinMax, TrainOnlyScaler, chronological_split, load_prices,
     make_features, make_windows, metrics, target_rows,
 )
-from ts_models import RNNRegressor, predict, train_model
+from track_b.ts_models import RNNRegressor, predict, train_model
 
 SEEDS = (42, 43, 44)
 FEATURES = ["log_ret", "vol_chg", "hl_range", "sma5_gap", "sma20_gap"]
@@ -119,7 +123,7 @@ def improvement(base, model):
 
 def main():
     if not (RESULTS / "baselines.json").exists():
-        raise SystemExit("먼저 베이스라인을 실행하세요: uv run python src/baselines.py")
+        raise SystemExit("먼저 베이스라인을 실행하세요: uv run python src/track_b/baselines.py")
     base = load_json("baselines")
     tee = Tee("timeseries_rnn")
     print(f"베이스라인 측정 시각(딥러닝보다 먼저): {base['meta']['measured_at']}")

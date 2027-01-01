@@ -9,11 +9,14 @@
   Validation 구간 날짜면 Validation, Test 구간 날짜면 Test 예측이다.
 """
 
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from common import DATA
 
 TICKER = "AAPL"
